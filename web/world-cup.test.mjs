@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createWorldCup, loadWorldCup } from './world-cup.mjs';
+import { createWorldCup, loadWorldCup } from './cup.mjs';
 
 const participants = ['Player 1', 'Player 2', 'Player 3'];
 const hillId = 'raven-ridge';

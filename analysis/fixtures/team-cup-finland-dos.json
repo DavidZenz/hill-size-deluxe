@@ -1,0 +1,59 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "mode": "Team Cup",
+  "kPoint": 105,
+  "gateTimeouts": {
+    "team": 1,
+    "turns": [
+      {"round": 1, "slot": 1, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -129},
+      {"round": 1, "slot": 5, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -258},
+      {"round": 1, "slot": 9, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -387},
+      {"round": 1, "slot": 13, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -516},
+      {"round": 2, "slot": 1, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -645},
+      {"round": 2, "slot": 5, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -774},
+      {"round": 2, "slot": 9, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -903},
+      {"round": 2, "slot": 13, "contactOrTimeoutTick": 1085, "distance": 0, "scoringDistance": 0, "marks": [20, 20, 20, 20, 20], "counted": [0, 0, 0, 0, 0], "teamScore": -1032}
+    ],
+    "teamScore": -1032
+  },
+  "scoredEvent": {
+    "humanTeam": 1,
+    "turns": [
+      {"round": 1, "slot": 1, "tickAfterJump": 874, "distance": 78.08999633789062, "scoringDistance": 78, "marks": [5.5, 3, 3, 4, 4.5], "counted": [0, 0, 1, 1, 1], "teamScore": 22.799999237060547},
+      {"round": 1, "slot": 2, "tickAfterJump": 596, "distance": 76.73999786376953, "scoringDistance": 76.5, "marks": [17.5, 18.5, 17.5, 18, 18.5], "counted": [0, 0, 1, 1, 1], "teamScore": 62.70000076293945},
+      {"round": 1, "slot": 3, "tickAfterJump": 684, "distance": 104.80000305175781, "scoringDistance": 104.5, "marks": [19.5, 20, 20, 20, 19.5], "counted": [0, 0, 1, 1, 1], "teamScore": 118.5},
+      {"round": 1, "slot": 4, "tickAfterJump": 684, "distance": 106.45999908447266, "scoringDistance": 106, "marks": [18, 18.5, 18.5, 18, 18], "counted": [0, 0, 1, 1, 1], "teamScore": 116.30000305175781},
+      {"round": 1, "slot": 5, "tickAfterJump": 871, "distance": 75.61000061035156, "scoringDistance": 75.5, "marks": [16.5, 15, 15.5, 16.5, 17], "counted": [1, 0, 1, 1, 0], "teamScore": 78.0999984741211},
+      {"round": 1, "slot": 6, "tickAfterJump": 652, "distance": 95.44000244140625, "scoringDistance": 95, "marks": [19.5, 18.5, 19, 19, 18.5], "counted": [0, 0, 1, 1, 1], "teamScore": 161.10000610351562},
+      {"round": 1, "slot": 7, "tickAfterJump": 683, "distance": 103.08999633789062, "scoringDistance": 103, "marks": [9.5, 10, 9, 9.5, 10], "counted": [1, 0, 0, 1, 1], "teamScore": 203.8000030517578},
+      {"round": 1, "slot": 8, "tickAfterJump": 694, "distance": 109.38999938964844, "scoringDistance": 109, "marks": [19.5, 20, 20, 19.5, 20], "counted": [0, 0, 1, 1, 1], "teamScore": 243},
+      {"round": 1, "slot": 9, "tickAfterJump": 863, "distance": 69.26000213623047, "scoringDistance": 69, "marks": [17, 17.5, 16, 16.5, 15], "counted": [1, 0, 1, 1, 0], "teamScore": 122.69999694824219},
+      {"round": 1, "slot": 10, "tickAfterJump": 629, "distance": 87.70999908447266, "scoringDistance": 87.5, "marks": [18.5, 18.5, 17.5, 18, 18], "counted": [0, 1, 0, 1, 1], "teamScore": 244.10000610351562},
+      {"round": 1, "slot": 11, "tickAfterJump": 673, "distance": 101.87999725341797, "scoringDistance": 101.5, "marks": [19, 19.5, 20, 19.5, 19.5], "counted": [0, 1, 0, 1, 1], "teamScore": 316},
+      {"round": 1, "slot": 12, "tickAfterJump": 675, "distance": 104.26000213623047, "scoringDistance": 104, "marks": [19.5, 20, 20, 19.5, 19.5], "counted": [0, 0, 1, 1, 1], "teamScore": 360.20001220703125},
+      {"round": 1, "slot": 13, "tickAfterJump": 874, "distance": 75.33999633789062, "scoringDistance": 75, "marks": [16, 15.5, 16.5, 15.5, 16.5], "counted": [1, 0, 0, 1, 1], "teamScore": 176.60000610351562},
+      {"round": 1, "slot": 14, "tickAfterJump": 633, "distance": 88.27999877929688, "scoringDistance": 88, "marks": [18, 18, 18.5, 18, 18], "counted": [0, 1, 0, 1, 1], "teamScore": 327.5},
+      {"round": 1, "slot": 15, "tickAfterJump": 681, "distance": 104.5999984741211, "scoringDistance": 104.5, "marks": [9, 10, 9, 9.5, 9.5], "counted": [0, 0, 1, 1, 1], "teamScore": 403.1000061035156},
+      {"round": 1, "slot": 16, "tickAfterJump": 684, "distance": 105.7699966430664, "scoringDistance": 105.5, "marks": [20, 19.5, 19.5, 19, 20], "counted": [0, 1, 1, 0, 1], "teamScore": 480.1000061035156},
+      {"round": 2, "slot": 1, "tickAfterJump": 893, "distance": 79.83999633789062, "scoringDistance": 79.5, "marks": [5, 4.5, 4, 4.5, 6.5], "counted": [1, 1, 0, 1, 0], "teamScore": 204.6999969482422},
+      {"round": 2, "slot": 2, "tickAfterJump": 622, "distance": 84.87000274658203, "scoringDistance": 84.5, "marks": [18, 18.5, 18, 17.5, 18], "counted": [1, 0, 1, 0, 1], "teamScore": 404.6000061035156},
+      {"round": 2, "slot": 3, "tickAfterJump": 690, "distance": 105.91000366210938, "scoringDistance": 105.5, "marks": [9, 8.5, 9.5, 9.5, 9], "counted": [1, 0, 0, 1, 1], "teamScore": 491.5},
+      {"round": 2, "slot": 4, "tickAfterJump": 688, "distance": 106.22000122070312, "scoringDistance": 106, "marks": [19.5, 20, 19.5, 20, 19.5], "counted": [0, 0, 1, 1, 1], "teamScore": 600.9000244140625},
+      {"round": 2, "slot": 5, "tickAfterJump": 895, "distance": 80.80000305175781, "scoringDistance": 80.5, "marks": [17, 17, 15, 17, 16], "counted": [0, 1, 0, 1, 1], "teamScore": 270.5},
+      {"round": 2, "slot": 6, "tickAfterJump": 672, "distance": 101.45999908447266, "scoringDistance": 101, "marks": [19.5, 19, 19, 19, 19], "counted": [0, 0, 1, 1, 1], "teamScore": 514.4000244140625},
+      {"round": 2, "slot": 7, "tickAfterJump": 704, "distance": 110.37999725341797, "scoringDistance": 110, "marks": [9, 9.5, 7, 8.5, 10], "counted": [1, 1, 0, 1, 0], "teamScore": 587.5},
+      {"round": 2, "slot": 8, "tickAfterJump": 694, "distance": 107.83999633789062, "scoringDistance": 107.5, "marks": [19.5, 19.5, 19, 19, 19.5], "counted": [0, 1, 0, 1, 1], "teamScore": 723.4000244140625},
+      {"round": 2, "slot": 9, "tickAfterJump": 843, "distance": 79.05999755859375, "scoringDistance": 79, "marks": [16.5, 16.5, 14.5, 16, 16.5], "counted": [0, 1, 0, 1, 1], "teamScore": 332.70001220703125},
+      {"round": 2, "slot": 10, "tickAfterJump": 628, "distance": 87.16000366210938, "scoringDistance": 87, "marks": [19.5, 19, 19, 19, 19.5], "counted": [0, 0, 1, 1, 1], "teamScore": 599.5},
+      {"round": 2, "slot": 11, "tickAfterJump": 687, "distance": 106.5999984741211, "scoringDistance": 106.5, "marks": [20, 20, 19.5, 19.5, 20], "counted": [0, 1, 0, 1, 1], "teamScore": 709.7000122070312},
+      {"round": 2, "slot": 12, "tickAfterJump": 676, "distance": 103.58000183105469, "scoringDistance": 103.5, "marks": [19, 19, 18.5, 18.5, 19], "counted": [0, 1, 0, 1, 1], "teamScore": 837.2000122070312},
+      {"round": 2, "slot": 13, "tickAfterJump": 847, "distance": 79.70999908447266, "scoringDistance": 79.5, "marks": [16, 16, 16, 15, 15.5], "counted": [0, 1, 1, 0, 1], "teamScore": 394.29998779296875},
+      {"round": 2, "slot": 14, "tickAfterJump": 668, "distance": 99.5999984741211, "scoringDistance": 99.5, "marks": [18.5, 18.5, 19, 18.5, 18.5], "counted": [0, 1, 0, 1, 1], "teamScore": 705},
+      {"round": 2, "slot": 15, "tickAfterJump": 699, "distance": 110.16999816894531, "scoringDistance": 110, "marks": [20, 20, 20, 20, 19.5], "counted": [0, 1, 1, 1, 0], "teamScore": 838.7000122070312},
+      {"round": 2, "slot": 16, "tickAfterJump": 692, "distance": 108.37999725341797, "scoringDistance": 108, "marks": [19, 19, 19.5, 19, 19.5], "counted": [0, 1, 0, 1, 1], "teamScore": 960.0999755859375}
+    ],
+    "teamScores": [394.29998779296875, 705, 838.7000122070312, 960.0999755859375],
+    "places": [4, 3, 2, 1],
+    "cupPoints": [100, 120, 160, 200]
+  }
+}

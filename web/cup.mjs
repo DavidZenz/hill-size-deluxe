@@ -1,0 +1,144 @@
+import { jumpPoints } from '../analysis/jump-judging.mjs';
+import { hills } from './hills.mjs';
+
+const worldCupPoints = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15];
+const teamCupPoints = [200, 160, 120, 100];
+const version = 1;
+const kPoints = new Map(hills.map(hill => [hill.id, hill.kPoint]));
+
+function validName(name) {
+  return typeof name === 'string' && Boolean(name.trim()) && name.length <= 40;
+}
+
+function rank(scores) {
+  const order = scores.map((score, player) => ({ player, score })).sort((a, b) => b.score - a.score);
+  let place = 0;
+  return order.map((entry, index) => {
+    if (index === 0 || entry.score !== order[index - 1].score) place = index + 1;
+    return { ...entry, place };
+  });
+}
+
+export function createWorldCup(names, hillIds, history = []) {
+  if (!Array.isArray(names) || names.length < 1 || names.length > 16 || !names.every(validName)) {
+    throw new Error('Enter one to sixteen player names, up to 40 characters each.');
+  }
+  const players = names.map(name => name.trim());
+  const entrants = players.map(name => ({ name, members: [name] }));
+  return createCup(entrants, hillIds, history, false, { players });
+}
+
+export function createTeamCup(teams, hillIds, history = []) {
+  if (!Array.isArray(teams) || teams.length < 1 || teams.length > 4 || teams.some(team =>
+    !validName(team?.name) || !Array.isArray(team.members) || team.members.length !== 4 || !team.members.every(validName))) {
+    throw new Error('Enter one to four teams with four jumper names each. Names can be up to 40 characters.');
+  }
+  const entrants = teams.map(team => ({ name: team.name.trim(), members: team.members.map(name => name.trim()) }));
+  return createCup(entrants, hillIds, history, true, { teams: entrants });
+}
+
+function createCup(entrants, hillIds, history, teamCup, roster) {
+  const title = teamCup ? 'Team Cup' : 'World Cup';
+  const pointsByPlace = teamCup ? teamCupPoints : worldCupPoints;
+  const teamSize = entrants[0].members.length;
+  if (!Array.isArray(hillIds) || !hillIds.length || hillIds.length > 2 * hills.length
+      || hillIds.some(id => !kPoints.has(id))) {
+    throw new Error(`Choose the hills for this ${title}.`);
+  }
+  const schedule = hillIds.slice();
+  const cupScores = entrants.map(() => 0);
+  const events = [];
+  const jumps = [];
+  let eventScores = entrants.map(() => 0);
+  let attempts = entrants.map(() => []);
+  let order = entrants.map((_, index) => index);
+  let round = 1;
+  let member = 0;
+  let turn = 0;
+
+  function nextJump() {
+    if (events.length === schedule.length) return null;
+    const player = order[turn];
+    const entrant = entrants[player];
+    const next = { player, name: entrant.members[member], hillId: schedule[events.length], event: events.length + 1, round,
+      jumpNumber: jumps.length + 1 };
+    if (teamCup) return { ...next, teamName: entrant.name, member: member + 1 };
+    return next;
+  }
+
+  function recordJump(result) {
+    const next = nextJump();
+    if (!next) throw new Error(`This ${title} is complete.`);
+    const { distance, scoringDistance, countedMarks, disqualified, fell } = result ?? {};
+    if (!Number.isFinite(distance) || !Number.isFinite(Math.fround(distance)) || distance < 0
+        || !Number.isFinite(scoringDistance) || scoringDistance < 0 || scoringDistance > distance
+        || !Array.isArray(countedMarks) || countedMarks.length !== (disqualified ? 0 : 3)
+        || countedMarks.some(mark => typeof mark !== 'number' || !Number.isInteger(mark * 2) || mark < 0 || mark > 20)) {
+      throw new Error('Invalid jump result.');
+    }
+    const jump = {
+      distance, scoringDistance, countedMarks: countedMarks.slice(),
+      disqualified: Boolean(disqualified), fell: Boolean(fell),
+    };
+    const { player, hillId } = next;
+    // DOS applies length and style to the existing entrant total before truncation.
+    const total = jumpPoints(kPoints.get(hillId), scoringDistance, countedMarks, eventScores[player]);
+    jumps.push(jump);
+    attempts[player].push(jump);
+    eventScores[player] = total;
+    turn++;
+    if (turn < entrants.length) return;
+
+    turn = 0;
+    member++;
+    if (member < teamSize) return;
+    member = 0;
+    if (round === 1) {
+      round = 2;
+      // World Cup reverses round-one positions. Team Cup holds its order for the entire hill.
+      if (!teamCup) order = rank(eventScores).map(entry => entry.player).reverse();
+      return;
+    }
+
+    const results = rank(eventScores).map(entry => {
+      const points = pointsByPlace[entry.place - 1];
+      cupScores[entry.player] += points;
+      return { ...entry, name: entrants[entry.player].name, points, jumps: attempts[entry.player] };
+    });
+    events.push({ hillId, results });
+    round = 1;
+    order = rank(cupScores).map(entry => entry.player).reverse();
+    eventScores = entrants.map(() => 0);
+    attempts = entrants.map(() => []);
+  }
+
+  for (const result of history) recordJump(result);
+  return {
+    nextJump,
+    recordJump,
+    get eventCount() { return schedule.length; },
+    get eventResults() {
+      const scores = eventScores.map((score, player) => attempts[player].length ? score : -Infinity);
+      return rank(scores).filter(entry => attempts[entry.player].length).map(entry => ({
+        ...entry, name: entrants[entry.player].name, jumps: attempts[entry.player].slice(),
+      }));
+    },
+    get lastEvent() { return events.at(-1); },
+    get standings() {
+      return rank(cupScores).map(entry => ({ ...entry, name: entrants[entry.player].name }));
+    },
+    save() { return JSON.stringify({ version, ...roster, schedule, jumps }); },
+  };
+}
+
+export function loadWorldCup(json) {
+  const saved = JSON.parse(json);
+  if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid World Cup save.');
+  return createWorldCup(saved.players, saved.schedule, saved.jumps);
+}
+
+export function loadTeamCup(json) {
+  const saved = JSON.parse(json);
+  if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid Team Cup save.');
+  return createTeamCup(saved.teams, saved.schedule, saved.jumps);
+}
