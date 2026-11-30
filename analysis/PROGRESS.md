@@ -733,22 +733,20 @@ Fresh playback in the unmodified DOS executable verified all **1,273 consecutive
 
 ## Checkpoint verification status
 
-This table records the scope of the original four checkpoints. The [current project goal](../GOAL.md) defines acceptance for physics and game rules on Northline's independently designed hills and presentation.
+The four checkpoints pass for the scope in the [project goal](../GOAL.md). The full suite passed **562 tests**, including **148 web tests**, and the production build succeeded. The Finland terrain check matched **359 terrain coordinates** and **347 inrun height and angle samples**. [Terrain verifier](verify-finland-geometry.mjs)
 
-The DOS reference suite passed all **361 tests**. The standalone Finland terrain check also matched **359 terrain coordinates** and **347 inrun height and angle samples**. [Terrain verifier](verify-finland-geometry.mjs)
-
-| Checkpoint | Verified | Outstanding |
+| Checkpoint | Verified | Verification limits |
 | --- | --- | --- |
-| 1. Finland takeoff and flight | The 96 timing schedules, right-first cases and five stress replays match through first contact. The two baselines contact at 109.25 m on tick 693 and 54.59 m on tick 529. | Evidence covers the recorded input schedules and initial conditions. |
-| 2. Rollout, falls and judges | All 96 timing cases match through full stop. Dedicated probes cover five fall types. Five-judge scoring and result RNG match across the sweep, scoring replays and live Practice cases. | Coverage is measured against the archived runs. |
-| 3. Hill roster | All 32 hills are available in the registered game. Each has a verified clean and fall replay through full stop, 19 verified terrain initializer fields, and direct DOS measurements at both inrun joins, the takeoff lip and the outrun transition. Finland K105 also has a verified terrain profile. | Independent full terrain profiles beyond Finland K105. The cross-hill comparisons use terrain readings captured along each native run. |
-| 4. Browser input | The 70 Hz loop and recorder reproduce native DOS trajectories from scripted Chromium input. Fresh DOS playback verifies a clean browser export and a fall on each additional hill, and all 73 registered DOS replays pass fixed-tick input round-trip checks. A Finland export with physical mouse input after a seeded takeoff matches DOS through full stop. Physical left and native trackpad right holds register in both Chromium and DOS. | A standalone browser run on an exact original DSJ hill that exports directly to DOS Replay Studio. Northline exports its own JSON replay format, and the archived DOS-format export checks run in the analysis harness. The tests document live button holds that the compact DOS replay format cannot preserve. |
+| 1. Finland takeoff and flight | All 96 timing schedules, the right-first cases and five stress replays match through first contact. The two baselines contact at 109.25 m on tick 693 and 54.59 m on tick 529. | Exact agreement is measured for the archived inputs, initial conditions and fields. |
+| 2. Rollout, falls and judges | All 96 timing cases match through full stop. Dedicated probes cover all five fall types, later rebounds and scoring. Native Practice, World Cup and Team Cup comparisons also cover result dismissal, turn order, scoring and save progression. | The DOS captures exercise selected inputs, rosters and competition schedules. |
+| 3. Hill roster | All 32 DOS reference hills have a matching clean landing and fall through full stop, verified terrain initializer fields and direct join measurements. All 32 Hill Size Deluxe hills pass their own deterministic clean and fall replay tests through full stop. | The cross-hill DOS comparisons use native terrain readings. Hill Size Deluxe supplies independently designed layouts for browser play. |
+| 4. Browser input | The 70 Hz input loop preserves sampled controls across render cadences and generates deterministic replays. Fresh DOS playback verifies Chromium exports and a Finland replay driven by physical input after a seeded takeoff. Physical left and native trackpad right holds register in both paths. | The compact DOS format supports a subset of live controls. Hill Size Deluxe JSON preserves the full timeline. Physical timing observations cover the recorded hardware and settings. |
 
 ## Standalone browser game
 
-Northline Ski Jumping uses the shared 70 Hz simulation and 32 independently designed K50–K250 hills. Each hill supplies the same terrain functions to the simulation and Three.js renderer. The production browser build uses Northline's own course definitions, graphics and replay format. The DOS fixtures remain the reference for the measured original behavior.
+Hill Size Deluxe uses the shared 70 Hz simulation and 32 independently designed K50–K250 hills. Each hill supplies the same terrain functions to the simulation and Three.js renderer. The production browser build uses the game's own course definitions, graphics and replay format. The DOS fixtures serve as reference evidence.
 
-All **434 tests** pass, including 73 Northline tests. Those tests verify the new roster, replay validation and tick-by-tick playback through full stop for one clean landing and one fall on each hill. [Northline regressions](../web/simulation.test.mjs) · [Run instructions](../README.md)
+The browser regressions verify the roster, replay validation and tick-by-tick playback through full stop for one clean landing and one fall on each hill. [Replay regressions](../web/simulation.test.mjs) · [Run instructions](../README.md)
 
 The production build passed Chromium checks for WebGL rendering, the K50 and K250 hill selections, a keyboard-controlled clean jump, personal best persistence, pointer lock, and a clean multi-touch jump at a mobile viewport. A downloaded Raven Ridge demo replay reproduced the original Northline distance of 93.92 m and the same score after import.
 
