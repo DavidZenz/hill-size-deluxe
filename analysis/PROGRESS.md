@@ -919,3 +919,21 @@ Four native starts cover World Cup and Team Cup after a fresh DOS launch and aft
 The comparisons match the final RNG, resolved difficulties, base biases and hill tendencies for **40 CPU profiles**. They also match all five first-hill wind values in each case. Northline combines roster and hill settings in one setup form. Opening the form or committing a settings change samples the setup seed. Starting the Cup uses that stored seed for the roster and samples the clock separately for the hill. Chromium reproduced the native first-hill wind and saved CPU profiles in all four sequences, with different clocks at setup and Start. [Native observations](fixtures/dos-cup-setup-clock.json) · [Regression](../web/cpu-profile-setup.test.mjs)
 
 All **538 tests** passed and the production build succeeded.
+
+### Sustained jump and landing controls
+
+Five Finland K105 DOS Practice runs match across **5,978 consecutive ticks** from the gate through full stop, including both ski angles, landing posture, rollout, all 25 judge marks and the five totals. A temporary guest hook supplied button states and signed mouse counts at the input sampler at EXE `0x1982d`. The original game then clamped the mouse counts and ran the jump. The captures use the starting wind from the bundled replay and the RNG observed on the first completed draw. Each archived run contains a completed drawing sample for every tick. [DOS and Chromium evidence](fixtures/finland-k105-held-controls-dos.json.gz) · [Regression](finland-held-controls.test.mjs)
+
+| Input schedule | Observed transition | Distance | Contact | Full stop |
+| --- | --- | ---: | ---: | ---: |
+| Hold the gate button, then swap buttons | The inrun release latch stays set until a type-5 fall | 24.62 m | 431 | 1235 |
+| Hold both takeoff buttons until just before contact | Landing preparation becomes available one tick before a type-4 fall | 79.79 m | 636 | 1235 |
+| Hold both buttons through contact | Landing preparation stays locked through a type-4 fall | 80.83 m | 633 | 1224 |
+| Release and press the same landing button again | Preparation continues until the opposite button triggers landing | 79.04 m | 633 | 1162 |
+| Swap which button is held during flight | The release latch clears only when a tick samples both buttons up | 81.29 m | 620 | 1127 |
+
+Chromium pointer-lock recordings preserve the full button and mouse timelines. The swap case preserves raw vertical counts of −300 and +300 in the Northline JSON replay and applies DOS's −128 and +127 limits when sampling them for physics. Each Northline replay reproduces its live state on every tick.
+
+Four schedules cannot round-trip through the compact DOS format with the same jump phase. The repeated landing-button schedule can because the extra samples have no effect on the simulated state. Fresh playback of its Chromium export in unmodified DOS matches **123 state fields at every one of 1,161 ticks**. The compact playback keeps only the button and motion samples consumed by the jump controller.
+
+All **543 tests** passed and the production build succeeded.

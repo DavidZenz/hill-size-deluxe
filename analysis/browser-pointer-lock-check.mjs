@@ -1,6 +1,7 @@
 // Run with a Playwright Chromium page on the same host as the workspace.
 // A control can list successive button masks in buttonChanges for a single tick.
 // liveClock paces input on the host and lets Chromium supply event timestamps.
+// fixedTickOnly records input schedules that the compact DOS format cannot reproduce.
 export async function verifyBrowserPointerLock(page, workspace, scenario, { liveClock = false } = {}) {
   const tab = await page.context().newPage();
   const origin = 'https://ski-input.test';
@@ -222,13 +223,16 @@ export async function verifyBrowserPointerLock(page, workspace, scenario, { live
           },
         }).finally(restoreFrames).then(async json => {
           const { frames } = decodeFixedTickReplay(json);
-          const dosReplay = scenario?.practiceReplay
-            ? encodeDosPracticeReplay(json, initial, courseAtTick)
-            : encodeDosReplayFromFixedTicks(json, {
+          let dosReplay;
+          if (scenario?.practiceReplay) {
+            dosReplay = encodeDosPracticeReplay(json, initial, courseAtTick);
+          } else if (!scenario?.fixedTickOnly) {
+            dosReplay = encodeDosReplayFromFixedTicks(json, {
               ...initial, distanceText: jump.result.distance.toFixed(2), sampleLiveMouse: Boolean(scenario),
             });
-          const replay = scenario?.practiceReplay ? null : decodeReplay(dosReplay);
-          if (replay) {
+          }
+          if (dosReplay && !scenario?.practiceReplay) {
+            const replay = decodeReplay(dosReplay);
             for (const { tick, buttons } of frames) {
               const { left, right, motionY } = replay.inputAt(tick + 1);
               if (buttons !== (left | (right << 1)) || expectedAt(tick).sampledY !== motionY) {
@@ -276,7 +280,8 @@ export async function verifyBrowserPointerLock(page, workspace, scenario, { live
             })) });
           }
           return {
-            jsonGzip: btoa(String.fromCharCode(...bytes)), dosReplay: btoa(String.fromCharCode(...dosReplay)),
+            jsonGzip: btoa(String.fromCharCode(...bytes)),
+            ...(dosReplay && { dosReplay: btoa(String.fromCharCode(...dosReplay)) }),
             ticks: frames.length, contact: rollout ? jump.tick : null, stop: rollout?.tick ?? jump.tick,
             distance: jump.result.distance, fall: jump.animation.impact?.fallType ?? null,
             marks: score?.marks ?? [], points: score?.total ?? jump.result.total, fields, sha256,
