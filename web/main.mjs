@@ -582,7 +582,7 @@ elements['replay-save'].addEventListener('click', () => {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${lastReplay.hill.id}-northline.json`;
+  link.download = `${lastReplay.hill.id}-hill-size-deluxe.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

@@ -64,3 +64,13 @@ test('replay import requires a known hill, a valid seed and 70 Hz input', () => 
     assert.throws(() => readReplay(JSON.stringify({ ...json, skiWobble })), /Invalid replay ski wobble/);
   }
 });
+
+test('new replay files use the Hill Size Deluxe format and legacy recordings still play', () => {
+  const run = createRun(hills[0], seed);
+  run.step();
+  const json = JSON.parse(run.exportReplay());
+  assert.equal(json.format, 'hill-size-deluxe');
+  const original = readReplay(JSON.stringify(json));
+  assert.deepEqual(readReplay(JSON.stringify({ ...json, format: 'northline' })), original);
+  assert.throws(() => readReplay(JSON.stringify({ ...json, format: 'other' })), /Choose a Hill Size Deluxe replay file/);
+});

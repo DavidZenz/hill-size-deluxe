@@ -8,6 +8,7 @@ import { hills } from './hills.mjs';
 
 export const gateTick = 65;
 const maxTicks = 4_200;
+const replayFormat = 'hill-size-deluxe';
 const replayVersion = 1;
 const practicePose = -0.28;
 const single = Math.fround;
@@ -112,7 +113,7 @@ export function createRun(hill, seed, {
     const through = state.tick - 1;
     const wait = { through, frames: waitingFrames };
     const scoredAttempt = result?.contactTick !== undefined;
-    return JSON.stringify({ format: 'northline', version: replayVersion, hill: hill.id, seed,
+    return JSON.stringify({ format: replayFormat, version: replayVersion, hill: hill.id, seed,
       wind: wind && encodeWind(initialWind),
       ...(initialSkiWobble.some(value => value !== 0) && { skiWobble: initialSkiWobble }),
       ...(entryButtons && { entryButtons }),
@@ -195,7 +196,9 @@ function readResultInput(wait, input, name) {
 
 export function readReplay(json) {
   const replay = JSON.parse(json);
-  if (replay?.format !== 'northline' || replay.version !== replayVersion) throw new Error('Choose a Northline replay file.');
+  if (![replayFormat, 'northline'].includes(replay?.format) || replay.version !== replayVersion) {
+    throw new Error('Choose a Hill Size Deluxe replay file.');
+  }
   const hill = hills.find(candidate => candidate.id === replay.hill);
   if (!hill || !Number.isInteger(replay.seed) || replay.seed < 0 || replay.seed > 0xffffffff) throw new Error('Invalid hill or seed.');
   const { entryButtons = 0 } = replay;
