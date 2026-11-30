@@ -955,3 +955,13 @@ Two DOS Replay Studio captures supplied Escape at the keyboard polling boundary 
 Northline now consumes elapsed replay ticks through the Escape event before switching sessions. Chromium suppressed rendering between ticks **500 and 520** and verified that the next Practice recording carries tick 520's ski wobble. Stopping through the pause menu after a 60-second wait carries the same pair from the frozen tick. [Chromium verification](browser-replay-exit-check.mjs)
 
 All **545 tests** passed and the production build succeeded.
+
+### Airflow when forward speed nearly matches the wind
+
+Five Finland K105 replays use a one-tick, two-button takeoff at tick **91** and vary the initial tailwind around **3.40774 m/s**. All five leave the inrun on tick **101**. On the first airborne integration at tick 102, the observed forward speed relative to the wind ranges from approximately **−0.000100136 to +0.000100136 m/s**, including exact cancellation. At or below a magnitude of **0.0001**, DOS uses **+π/2** for the airflow angle. Just outside the cutoff it uses the signed arctangent. The negative case switches to **−1.570762 radians** and reverses all three signed force magnitudes on that tick. [DOS traces and replay bytes](fixtures/finland-k105-airflow-cutoff-dos.json.gz) · [Regression](airflow-cutoff.test.mjs)
+
+The production simulator matches **6,940 consecutive native draws** summed across the five cases. The comparison checks airflow angle, airspeed, and all five force outputs on **2,225 airborne integration steps**, including rebounds. All five contact the inrun on tick **112**, score **−129**, and stop on tick **1389**. Two Chromium pointer-lock runs reproduce the exact-cancellation and negative-outside trajectories and export byte-identical DOS replays.
+
+To repeat the native measurements, extract a case's replay bytes and pass them to the reference capture driver with `--replay path/to/case.RPL --through-rollout --judging --landing-side --airflow --frame-samples`. The airflow option reads the two stored binary32 values at `DS:426a` and `DS:426e`. An independent replay of the exact-cancellation case reproduced all **1,388** draws with this option. [Reference capture driver](reference-capture.cjs)
+
+All **550 tests** passed and the production build succeeded.

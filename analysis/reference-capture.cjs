@@ -155,7 +155,7 @@ async function openDosGame(dist, files, { cycles = 40000 } = {}) {
 
 async function capture(dist, outputPath, {
   oneButton, replayPath, throughContact, throughRollout, judging, landingSide, hillK, scoreSeed, brakingSlopes, jumpTerrain,
-  distanceProbe, recordedJumpCheck, hostClock, cycles, untilTick, frameSamples, pollMs, gameDir, terrainParameters, boundaryProbe,
+  distanceProbe, recordedJumpCheck, hostClock, cycles, untilTick, frameSamples, pollMs, gameDir, terrainParameters, boundaryProbe, airflow,
 }) {
   const columns = [...fields];
   if (oneButton || replayPath || throughRollout || judging) columns.push(...landingFields);
@@ -165,6 +165,7 @@ async function capture(dist, outputPath, {
   if (brakingSlopes) columns.push(...brakingSlopeFields);
   if (jumpTerrain) columns.push(...jumpTerrainFields);
   if (terrainParameters) columns.push(...additionalTerrainFields);
+  if (airflow) columns.push(['air_angle', 0x426a], ['air_speed', 0x426e]);
   if (throughRollout) columns.push(...rolloutFields);
   const captureContact = throughContact || judging;
   const qualified = captureContact || throughRollout || untilTick !== undefined;
@@ -356,6 +357,7 @@ if (require.main === module) {
     'braking-slopes': { type: 'boolean' },
     'jump-terrain': { type: 'boolean' },
     'terrain-parameters': { type: 'boolean' },
+    airflow: { type: 'boolean' },
     'outrun-boundary': { type: 'boolean' },
     'outrun-interior': { type: 'boolean' },
     'inrun-boundaries': { type: 'boolean' },
@@ -386,7 +388,7 @@ if (require.main === module) {
       || (pollMs !== undefined && (!Number.isSafeInteger(pollMs) || pollMs < 1 || pollMs > 0x7fffffff))
       || (distanceProbe && !values['through-contact'] && !values['through-rollout'])
       || (values['verify-recorded-jump'] && !values.replay)) {
-    console.error('Usage: node analysis/reference-capture.cjs <emulators-dist> <new-output-path> [--game-dir directory] [--one-button | --replay path] [--through-contact | --through-rollout | --outrun-boundary | --outrun-interior | --inrun-boundaries] [--judging] [--landing-side] [--hill-k number] [--score-seed] [--braking-slopes] [--jump-terrain] [--terrain-parameters] [--distance-probe | --verify-recorded-jump] [--host-clock] [--cycles count] [--until-tick tick] [--frame-samples] [--poll-ms interval]');
+    console.error('Usage: node analysis/reference-capture.cjs <emulators-dist> <new-output-path> [--game-dir directory] [--one-button | --replay path] [--through-contact | --through-rollout | --outrun-boundary | --outrun-interior | --inrun-boundaries] [--judging] [--landing-side] [--hill-k number] [--score-seed] [--braking-slopes] [--jump-terrain] [--terrain-parameters] [--airflow] [--distance-probe | --verify-recorded-jump] [--host-clock] [--cycles count] [--until-tick tick] [--frame-samples] [--poll-ms interval]');
     process.exit(2);
   }
   capture(path.resolve(positionals[0]), positionals[1], {
@@ -397,7 +399,7 @@ if (require.main === module) {
     hillK, scoreSeed: values['score-seed'], brakingSlopes: values['braking-slopes'] || verifyFreshCapture,
     jumpTerrain: values['jump-terrain'],
     terrainParameters: values['terrain-parameters'],
-    boundaryProbe,
+    boundaryProbe, airflow: values.airflow,
     distanceProbe, recordedJumpCheck: values['verify-recorded-jump'], hostClock: values['host-clock'],
     cycles: values.cycles === undefined ? undefined : Number(values.cycles), untilTick, frameSamples: values['frame-samples'], pollMs,
   }).then(
