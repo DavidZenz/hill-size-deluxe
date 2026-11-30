@@ -11,6 +11,11 @@ const modes = {
 const hillNames = new Map(hills.map(hill => [hill.id, hill.name]));
 const readNames = field => field.value.split('\n').map(name => name.trim()).filter(Boolean);
 
+function cupResult(result) {
+  const countedMarks = result.disqualified ? [] : result.marks.filter((_, index) => result.counted[index]);
+  return { ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 };
+}
+
 function renderRows(table, rows) {
   const body = table.tBodies[0];
   body.replaceChildren();
@@ -248,6 +253,7 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
 
   return {
     observeSeed(seed) { sessionSeed = seed; },
+    previewJump(result) { return slot.cup.previewJump(cupResult(result)); },
     abortJump(seed) {
       sessionSeed = seed;
       slot.cup = undefined;
@@ -255,8 +261,7 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
       slot.warning = '';
     },
     finishJump(result, wind, open) {
-      const countedMarks = result.disqualified ? [] : result.marks.filter((_, index) => result.counted[index]);
-      slot.cup.recordJump({ ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 }, wind);
+      slot.cup.recordJump(cupResult(result), wind);
       sessionSeed = wind.seed;
       if (open) {
         render();

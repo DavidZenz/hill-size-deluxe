@@ -12,7 +12,7 @@ const elements = Object.fromEntries([
   'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-select', 'fullscreen',
   'phase-label', 'gate-light', 'gate-seconds', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status',
   'hill-select', 'hill-count', 'setup-class', 'pause-jump', 'pause-dialog', 'resume-jump', 'end-jump',
-  'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'judges',
+  'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'result-points-label', 'judges',
   'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
   'replay-description', 'replay-watch', 'replay-save', 'replay-file', 'replay-notice', 'open-cup', 'open-team-cup', 'cup-dialog',
 ].map(id => [id, byId(id)]));
@@ -50,6 +50,7 @@ let heldMouse = 0;
 let session = null;
 let lastReplay;
 let resultShown = null;
+let cupResultShown = null;
 let lastFrame = performance.now();
 let view;
 const guide = elements['guide-toggle'];
@@ -314,6 +315,7 @@ pauseDialog.addEventListener('cancel', event => {
 function showResult(result, finalSummary = false) {
   if (result !== resultShown) {
     resultShown = result;
+    cupResultShown = result && session?.cupTurn ? cupView.previewJump(result) : null;
     if (result && run.recordSeed !== undefined) {
       cupRecords.set(hill.id, result.distance);
       savePreferences();
@@ -328,9 +330,15 @@ function showResult(result, finalSummary = false) {
         : result.disqualified ? 'Return to the gate and try the takeoff again.' : 'Rollout in progress.'
       : 'Your results appear after the first landing.');
   }
-  if (!result) return;
+  const pointsLabel = elements['result-points-label'];
+  const caption = session?.cupTurn ? 'Hill total' : 'Points';
+  if (!result) {
+    write(pointsLabel, caption);
+    return;
+  }
   const { marks, showPoints } = resultPresentation(result, run.lastJudgeTick, finalSummary ? Infinity : run.lastMotionTick);
-  if (showPoints) write(elements['result-points'], number.format(result.total));
+  if (showPoints) write(elements['result-points'], number.format(cupResultShown?.score ?? result.total));
+  write(pointsLabel, cupResultShown && showPoints ? `${caption} · Place ${cupResultShown.place}` : caption);
   for (const [index, mark] of marks.entries()) {
     const cell = judgeCells[index];
     write(cell, mark === 'pending' ? '—' : result.marks[index].toFixed(1));

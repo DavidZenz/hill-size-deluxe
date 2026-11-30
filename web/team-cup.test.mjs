@@ -20,7 +20,9 @@ test('Team Cup matches the DOS order, cumulative score and awards for all 32 jum
     const { player, round, member } = cup.nextJump();
     assert.deepEqual([round, player + 1 + 4 * (member - 1)], [observed.round, observed.slot]);
     const countedMarks = observed.marks.filter((_, index) => observed.counted[index]);
-    cup.recordJump({ ...observed, countedMarks, disqualified: !countedMarks.length });
+    const result = { ...observed, countedMarks, disqualified: !countedMarks.length };
+    assert.equal(cup.previewJump(result).score, observed.teamScore);
+    cup.recordJump(result);
     const rows = cup.nextJump() ? cup.eventResults : cup.lastEvent.results;
     assert.equal(rows.find(row => row.player === player).score, observed.teamScore,
       `round ${observed.round}, slot ${observed.slot}`);

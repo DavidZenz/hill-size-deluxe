@@ -118,6 +118,7 @@ select { width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid #
 .result-summary div + div { border-left: 1px solid #2e434b; padding-left: 14px; }
 .result-summary b { font-size: 21px; font-weight: 720; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
 .result-summary small { margin-top: 5px; }
+#result-points-label { text-transform: uppercase; }
 .muted { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .result-panel .muted { margin: 10px 0 12px; }
 .judges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 11px 0 0; }

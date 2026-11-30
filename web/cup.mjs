@@ -161,6 +161,20 @@ function createCup(entrants, hillIds, history, teamCup, roster, {
     return next;
   }
 
+  function hillScore({ player, hillId }, { scoringDistance, countedMarks }) {
+    // DOS applies length and style to the existing entrant total before truncation.
+    return jumpPoints(kPoints.get(hillId), scoringDistance, countedMarks, eventScores[player]);
+  }
+
+  function previewJump(result) {
+    const next = nextJump();
+    if (!next) throw new Error(`This ${title} is complete.`);
+    const score = hillScore(next, result);
+    const place = 1 + eventScores.filter((otherScore, player) =>
+      player !== next.player && attempts[player].length && otherScore > score).length;
+    return { score, place };
+  }
+
   function recordJump(result, finalWind) {
     const next = nextJump();
     if (!next) throw new Error(`This ${title} is complete.`);
@@ -176,8 +190,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, {
       disqualified: Boolean(disqualified), fell: Boolean(fell),
     };
     const { player, hillId } = next;
-    // DOS applies length and style to the existing entrant total before truncation.
-    const total = jumpPoints(kPoints.get(hillId), scoringDistance, countedMarks, eventScores[player]);
+    const total = hillScore(next, jump);
     if (finalWind !== undefined) wind = decodeWind(encodeWind(finalWind));
     jumps.push(jump);
     attempts[player].push(jump);
@@ -223,6 +236,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, {
   return {
     beginHill,
     nextJump,
+    previewJump,
     recordJump,
     get canSave() { return canSave(); },
     get rosterSeed() { return opponentRandom.seed; },

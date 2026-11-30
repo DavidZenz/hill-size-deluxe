@@ -15,6 +15,10 @@ test('World Cup matches DOS turn order, timeout scores, placement and awards on 
   for (const turn of fixture.turns) {
     assert.equal(cup.nextJump().player + 1, turn.player);
     assert.equal(cup.nextJump().round, turn.round);
+    assert.deepEqual(cup.previewJump(disqualified), {
+      score: turn.scores[turn.player - 1], place: turn.places[turn.player - 1],
+    });
+    assert.equal(cup.nextJump().player + 1, turn.player);
     cup.recordJump(disqualified);
     const byPlayer = new Map((cup.nextJump() ? cup.eventResults : cup.lastEvent.results).map(row => [row.player, row]));
     for (const [player, score] of turn.scores.entries()) {
