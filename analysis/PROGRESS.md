@@ -896,10 +896,18 @@ All **521 tests** passed and the production build succeeded.
 
 ### CPU trajectories and ski wobble between jumps
 
-The DOS gate initializer at EXE `0x209d4–0x209ec` clears `DS:4c70` and `DS:4c74`. The ski wobble fields at `DS:4c78` and `DS:4c7c` carry over. On K250, the second CPU jumper entered with **0.006258759181946516** and **0.021337002515792847**, the preceding jumper's final values. Resetting them to zero changed the ski animation once flight started. Three native Practice sequences also carried both values from Finland K105 to Switzerland K170 after dismissal.
+The DOS gate initializer at EXE `0x209d4–0x209ec` clears `DS:4c70` and `DS:4c74`. The ski wobble fields at `DS:4c78` and `DS:4c7c` carry over. On K250, the second CPU jumper entered with **0.006258759181946516** and **0.021337002515792847**, the preceding jumper's final values. These fields contribute to the flight-style calculation at EXE `0x1a03c–0x1a063`. Three native Practice sequences also carried both values from Finland K105 to Switzerland K170 after dismissal.
 
 Northline carries the ski pair between live jumps in Practice and Cup. Its JSON replay stores the initial pair when either value is nonzero. Older Northline replays start with zero for both fields. The compact DOS replay format has no starting ski wobble field. Chromium verified the carried values in downloaded replays after both watched and skipped CPU jumps and after switching to Practice on another hill.
 
 Eight end-to-end CPU jumps on K50, K170, K220 and K250 match through full stop across **10,143 consecutive ticks**. The production runner gets the initial weather, seed, CPU profile, ski wobble and measured terrain queries. It computes the controls, motion, animation, style and all five judge marks. Distance calculation integrates **10,465 native midpoint slopes** from zero. The controlled-seed K170 case landed at **171.92 m** on tick **884**, fell with type 2, and stopped on tick **1392**. The eight Northline replays reproduce every computed state and score. [DOS traces](fixtures/cross-hill-cpu-motion-dos.json.gz) · [End-to-end regression](cross-hill-cpu-motion.test.mjs)
 
 All **531 tests** passed and the production build succeeded.
+
+### Ski wobble after replay playback
+
+Unmodified DOS Replay Studio carried the two values after a Finland K105 replay ended at tick **1131** and after the viewer was closed in flight at tick **520**. Reopening the same `.RPL` restored its recorded RNG seed. The motion, ski pitches, wobble and score match the simulator across **3,909 consecutive ticks** summed over both sequences. In the repeated full replay, the carried value first changes the flight-style cost on tick **349**, from `0.002624999964609742` to `0.002649432048201561`. The replay still lands at **109.25 m** and scores **126.6**. A separate native run supplies **2,259** style and timing samples from the two completed playbacks.
+
+After another replay was stopped on tick **527**, the session carried `0.00114980130456388` and `0` through the menus to tick **2** of Switzerland K170 Practice. Returning to the main menu reseeded the native RNG from the clock. Northline starts each imported JSON replay from its recorded values and passes the playback's last wobble state to the next live jump. Chromium verified repeatable distance and score on successive imports and verified the Practice handoff after both full playback and stopping in flight. [Native traces](fixtures/replay-wobble-dos.json.gz) · [Regression](replay-wobble.test.mjs)
+
+All **534 tests** passed and the production build succeeded.

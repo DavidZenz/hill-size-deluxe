@@ -45,7 +45,7 @@ const best = new Map(Object.entries(preferences.best ?? {}).filter(([, value]) =
 const cupRecords = new Map(Object.entries(preferences.cupRecords ?? {}).filter(([, value]) => Number.isFinite(value) && value > 0));
 let hill = hills.find(candidate => candidate.id === preferences.hill) ?? defaultHill;
 let run = createRun(hill, defaultSeed);
-let liveWobble;
+let sessionWobble;
 let heldKeyboard = 0;
 let heldMouse = 0;
 let session = null;
@@ -369,13 +369,14 @@ function start(mode, recorded, cupTurn) {
   pitchInputs.keyboard = 0;
   pitchInputs.touch = 0;
   const entryButtons = hasLiveInput ? inputs.keyboard | inputs.mouse | inputs.touch : 0;
-  const skiWobble = liveWobble?.slice(2);
+  const skiWobble = sessionWobble?.slice(2);
   if (recorded) updateHill(recorded.hill);
   if (cupTurn) updateHill(hills.find(candidate => candidate.id === cupTurn.hillId));
   if (cupTurn) run = createCupRun(hill, { ...cupTurn, entryButtons, hillRecord: cupRecords.get(hill.id), skiWobble });
   else if (mode === 'live') run = createPracticeRun(hill, { entryButtons, skiWobble });
   else run = createRun(hill, recorded?.seed ?? defaultSeed, { automaticGate: !recorded, wind: recorded?.wind,
     entryButtons: recorded?.entryButtons, dismissResults: Boolean(recorded?.timeout), skiWobble: recorded?.skiWobble });
+  if (recorded) sessionWobble = run.state.wobble;
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
     input: hasLiveInput ? createLiveJumpInput(entryButtons) : null,
@@ -389,7 +390,7 @@ function start(mode, recorded, cupTurn) {
   showResult(null);
   if (cupTurn?.cpu && !cupTurn.watchOpponent) {
     while (run.phase !== 'finished') run.step();
-    liveWobble = run.state.wobble;
+    sessionWobble = run.state.wobble;
     finish();
   }
 }
@@ -438,7 +439,7 @@ function advance(timestamp) {
       run.step(frame, 0, frame.confirm);
     }
   }
-  if (session.mode === 'live' || session.cupTurn) liveWobble = run.state.wobble;
+  if (session.mode !== 'demo') sessionWobble = run.state.wobble;
   showResult(run.result);
   if (session.input && run.result && run.phase !== 'finished') {
     elements['start-jump'].disabled = !run.canDismissResult;
