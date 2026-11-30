@@ -2,6 +2,7 @@ import { decodeFixedTickReplay, tickHz } from '../analysis/fixed-tick-input.mjs'
 import { createSkiJump, stepSkiJump } from '../analysis/ski-jump.mjs';
 import { advanceFlightStyle, evaluateJumpJudging } from '../analysis/jump-judging.mjs';
 import { startSkiRollout, stepSkiRollout } from '../analysis/ski-rollout.mjs';
+import { initializeCpuControls, sampleCpuControls } from '../analysis/cpu-controls.mjs';
 import { hills } from './hills.mjs';
 
 export const gateTick = 65;
@@ -9,6 +10,7 @@ const maxTicks = 4_200;
 const replayVersion = 1;
 const practicePose = -0.28;
 const single = Math.fround;
+const idleInput = { buttons: 0, dx: 0, dy: 0, buttonChanges: [] };
 
 export function practiceWind(seed) {
   const x = single(-1.7 + (seed % 19) * 0.08);
@@ -17,7 +19,7 @@ export function practiceWind(seed) {
     angle: single(Math.atan2(y, x)), seed };
 }
 
-export function createRun(hill, seed, { automaticGate = true } = {}) {
+export function createRun(hill, seed, { automaticGate = true, sampleInput } = {}) {
   const wind = practiceWind(seed);
   let state = createSkiJump(wind, hill.geometry);
   let flight = { cost: 0, airSeconds: 0, prepSeconds: 0 };
@@ -27,22 +29,23 @@ export function createRun(hill, seed, { automaticGate = true } = {}) {
   let held = 0;
   const frames = [];
 
-  function step(frame, steering = 0) {
+  function step(frame = idleInput, steering = 0) {
     if (phase === 'finished') return false;
     let { buttons, dx, dy } = frame;
     if (automaticGate && state.tick === gateTick - 1) buttons |= 1;
     dy += steering;
-    const buttonChanges = frame.buttonChanges.filter((mask, index, changes) => mask !== (changes[index - 1] ?? held));
-    const lastChange = buttonChanges.at(-1) ?? held;
-    if (lastChange !== buttons) buttonChanges.push(buttons);
-    frames.push({ tick: frames.length + 1, dx, dy, buttons, buttonChanges });
-    held = buttons;
     previous = state;
     if (phase === 'rollout') {
       state = stepSkiRollout(state);
       if (state.status === 'stopped') phase = 'finished';
     } else {
-      state = stepSkiJump(state, { left: Boolean(buttons & 1), right: Boolean(buttons & 2), motionY: dy });
+      const input = sampleInput ? jump => {
+        const controls = sampleInput(jump);
+        buttons = Number(controls.left) + 2 * Number(controls.right);
+        dy = controls.motionY;
+        return controls;
+      } : { left: Boolean(buttons & 1), right: Boolean(buttons & 2), motionY: dy };
+      state = stepSkiJump(state, input);
       flight = advanceFlightStyle(flight, previous, state.motion);
       phase = state.motion.airborne ? 'flight' : state.phase === 1 ? 'ready' : 'inrun';
       if (state.finished && state.motion.touchedGround) {
@@ -55,6 +58,11 @@ export function createRun(hill, seed, { automaticGate = true } = {}) {
         phase = 'finished';
       }
     }
+    const buttonChanges = frame.buttonChanges.filter((mask, index, changes) => mask !== (changes[index - 1] ?? held));
+    const lastChange = buttonChanges.at(-1) ?? held;
+    if (lastChange !== buttons) buttonChanges.push(buttons);
+    frames.push({ tick: frames.length + 1, dx, dy, buttons, buttonChanges });
+    held = buttons;
     if (frames.length >= maxTicks) {
       result ??= { distance: 0, marks: [], total: 0, disqualified: true };
       phase = 'finished';
@@ -69,6 +77,19 @@ export function createRun(hill, seed, { automaticGate = true } = {}) {
 
   return { step, exportReplay, get state() { return state; }, get previous() { return previous; },
     get phase() { return phase; }, get result() { return result; }, get ticks() { return frames.length; } };
+}
+
+export function createCpuRun(hill, seed, profile) {
+  const initial = initializeCpuControls(profile, hill.kPoint, seed);
+  let controller = initial.controller;
+  return createRun(hill, initial.seed, {
+    automaticGate: false,
+    sampleInput(jump) {
+      const sample = sampleCpuControls(controller, jump);
+      controller = sample.controller;
+      return sample;
+    },
+  });
 }
 
 export function readReplay(json) {

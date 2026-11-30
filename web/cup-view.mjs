@@ -24,6 +24,8 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   const progress = byId('cup-progress');
   const jumpButton = byId('cup-jump');
   const selectAll = byId('all-cup-hills');
+  const opponentCount = byId('cup-opponents');
+  const watchOpponents = byId('cup-watch-cpu');
   const notice = byId('cup-notice');
   const slots = new Map();
   let slot;
@@ -56,18 +58,28 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   byId('cup-hills').addEventListener('change', syncSelectAll);
   syncSelectAll();
 
+  for (let count = 0; count <= 8; count++) opponentCount.add(new Option(String(count), String(count)));
+  opponentCount.addEventListener('change', syncCpuOptions);
   const teamCount = byId('cup-team-count');
   const teamFields = Array.from({ length: 4 }, (_, index) => {
     const fields = byId('cup-team-fields').content.firstElementChild.cloneNode(true);
-    const name = fields.querySelector('input');
+    const name = fields.querySelector('input[type="text"]');
     const jumpers = fields.querySelector('textarea');
+    const cpu = fields.querySelector('input[type="checkbox"]');
     name.value = fields.querySelector('legend').textContent = `Team ${index + 1}`;
     jumpers.value = Array.from({ length: 4 }, (_, member) => `Jumper ${member + 1}`).join('\n');
     byId('cup-teams').append(fields);
-    return { fields, name, jumpers };
+    cpu.addEventListener('change', syncCpuOptions);
+    return { fields, name, jumpers, cpu };
   });
+  const activeTeamFields = () => teamFields.slice(0, Number(teamCount.value));
+  function syncCpuOptions() {
+    const hasOpponents = slot?.team ? activeTeamFields().some(({ cpu }) => cpu.checked) : Number(opponentCount.value) > 0;
+    byId('cup-cpu-options').hidden = !hasOpponents;
+  }
   function syncTeams() {
     teamFields.forEach(({ fields }, index) => { fields.hidden = index >= Number(teamCount.value); });
+    syncCpuOptions();
   }
   teamCount.addEventListener('change', syncTeams);
   syncTeams();
@@ -92,6 +104,7 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     byId('new-cup').textContent = `New ${title}`;
     byId('world-cup-setup').hidden = team;
     byId('team-cup-setup').hidden = !team;
+    syncCpuOptions();
     showNotice(slot.warning);
     if (showSetup) return;
 
@@ -100,7 +113,8 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
       : `${title} complete`;
     byId('cup-next').textContent = turn && team ? `${nextLabel} · ${turn.teamName} · Jumper ${turn.member}` : nextLabel;
     jumpButton.hidden = !turn;
-    jumpButton.textContent = turn ? `Jump as ${turn.name}` : '';
+    const action = turn?.cpu ? (turn.watchOpponent ? 'Watch' : 'Simulate') : 'Jump as';
+    jumpButton.textContent = turn ? `${action} ${turn.name}` : '';
 
     const last = cup.lastEvent;
     const current = cup.eventResults;
@@ -136,6 +150,7 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
       slots.set(mode, entry);
     }
     slot = slots.get(mode);
+    watchOpponents.checked = !slot.team;
     render();
     showDialog(dialog);
   }
@@ -145,13 +160,17 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   byId('cancel-cup-setup').addEventListener('click', () => render(false));
   setup.addEventListener('submit', event => {
     event.preventDefault();
-    const entrants = slot.team ? teamFields.slice(0, Number(teamCount.value)).map(({ name, jumpers }) => ({
-      name: name.value, members: readNames(jumpers),
+    const level = Number(byId('cup-cpu-level').value);
+    const entrants = slot.team ? activeTeamFields().map(({ name, jumpers, cpu }) => ({
+      name: name.value, members: readNames(jumpers), ...(cpu.checked ? { cpuLevel: level } : {}),
     })) : readNames(byId('cup-names'));
+    const opponents = Array.from({ length: Number(opponentCount.value) }, (_, index) => ({
+      name: `Opponent ${index + 1}`, level,
+    }));
     const selected = hillOptions.filter(option => option.checked).map(option => option.value);
     const schedule = byId('double-cup').checked ? [...selected, ...selected] : selected;
     try {
-      slot.cup = slot.create(entrants, schedule);
+      slot.cup = slot.create(entrants, schedule, [], { opponents, watchOpponents: watchOpponents.checked });
       save();
       render();
       jumpButton.focus();

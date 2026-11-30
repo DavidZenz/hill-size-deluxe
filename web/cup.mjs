@@ -1,4 +1,6 @@
 import { jumpPoints } from '../analysis/jump-judging.mjs';
+import { createCpuProfile, cpuProfileForHill } from '../analysis/cpu-controls.mjs';
+import { GameRandom } from '../analysis/game-random.mjs';
 import { hills } from './hills.mjs';
 
 const worldCupPoints = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15];
@@ -10,6 +12,10 @@ function validName(name) {
   return typeof name === 'string' && Boolean(name.trim()) && name.length <= 40;
 }
 
+function validLevel(level) {
+  return Number.isInteger(level) && level >= 0 && level <= 4;
+}
+
 function rank(scores) {
   const order = scores.map((score, player) => ({ player, score })).sort((a, b) => b.score - a.score);
   let place = 0;
@@ -19,22 +25,36 @@ function rank(scores) {
   });
 }
 
-export function createWorldCup(names, hillIds, history = []) {
-  if (!Array.isArray(names) || names.length < 1 || names.length > 16 || !names.every(validName)) {
-    throw new Error('Enter one to sixteen player names, up to 40 characters each.');
+export function createWorldCup(names, hillIds, history = [], { opponents = [], watchOpponents = true } = {}) {
+  if (!Array.isArray(opponents) || opponents.length > 8 || opponents.some(opponent =>
+    !validName(opponent?.name) || !validLevel(opponent.level))) {
+    throw new Error('Choose up to eight CPU opponents.');
+  }
+  if (!Array.isArray(names) || names.length + opponents.length < 1 || names.length + opponents.length > 16
+    || !names.every(validName)) {
+    throw new Error('Choose one to sixteen competitors. Player names can be up to 40 characters.');
   }
   const players = names.map(name => name.trim());
   const entrants = players.map(name => ({ name, members: [name] }));
-  return createCup(entrants, hillIds, history, false, { players });
+  const cpuOpponents = opponents.map(({ name, level }) => ({ name: name.trim(), level }));
+  entrants.push(...cpuOpponents.map(({ name, level }) => ({ name, members: [name], cpuLevel: level })));
+  const roster = cpuOpponents.length ? { players, opponents: cpuOpponents, watchOpponents } : { players };
+  return createCup(entrants, hillIds, history, false, roster);
 }
 
-export function createTeamCup(teams, hillIds, history = []) {
-  if (!Array.isArray(teams) || teams.length < 1 || teams.length > 4 || teams.some(team =>
-    !validName(team?.name) || !Array.isArray(team.members) || team.members.length !== 4 || !team.members.every(validName))) {
+export function createTeamCup(teams, hillIds, history = [], { watchOpponents = false } = {}) {
+  if (!Array.isArray(teams) || teams.length < 1 || teams.length > 4 || teams.some(team => !validName(team?.name)
+    || !Array.isArray(team.members) || team.members.length !== 4 || !team.members.every(validName))) {
     throw new Error('Enter one to four teams with four jumper names each. Names can be up to 40 characters.');
   }
-  const entrants = teams.map(team => ({ name: team.name.trim(), members: team.members.map(name => name.trim()) }));
-  return createCup(entrants, hillIds, history, true, { teams: entrants });
+  if (teams.some(team => team.cpuLevel !== undefined && !validLevel(team.cpuLevel))) throw new Error('Invalid CPU level.');
+  const entrants = teams.map(team => ({
+    name: team.name.trim(), members: team.members.map(name => name.trim()),
+    ...(team.cpuLevel === undefined ? {} : { cpuLevel: team.cpuLevel }),
+  }));
+  const roster = entrants.some(team => team.cpuLevel !== undefined)
+    ? { teams: entrants, watchOpponents } : { teams: entrants };
+  return createCup(entrants, hillIds, history, true, roster);
 }
 
 function createCup(entrants, hillIds, history, teamCup, roster) {
@@ -46,6 +66,12 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
     throw new Error(`Choose the hills for this ${title}.`);
   }
   const schedule = hillIds.slice();
+  // Northline seeds its local roster reproducibly, including when the cup is resumed.
+  const opponentRandom = new GameRandom(502);
+  const baseProfiles = entrants.map(({ members, cpuLevel }) => cpuLevel === undefined ? []
+    : members.map(() => createCpuProfile(opponentRandom, cpuLevel)));
+  const nextProfiles = () => baseProfiles.map(profiles => profiles.map(profile => cpuProfileForHill(opponentRandom, profile)));
+  let profiles = nextProfiles();
   const cupScores = entrants.map(() => 0);
   const events = [];
   const jumps = [];
@@ -62,7 +88,10 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
     const entrant = entrants[player];
     const next = { player, name: entrant.members[member], hillId: schedule[events.length], event: events.length + 1, round,
       jumpNumber: jumps.length + 1 };
-    if (teamCup) return { ...next, teamName: entrant.name, member: member + 1 };
+    if (teamCup) Object.assign(next, { teamName: entrant.name, member: member + 1 });
+    if (profiles[player][member]) Object.assign(next, {
+      cpu: profiles[player][member], watchOpponent: roster.watchOpponents !== false,
+    });
     return next;
   }
 
@@ -106,6 +135,7 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
       return { ...entry, name: entrants[entry.player].name, points, jumps: attempts[entry.player] };
     });
     events.push({ hillId, results });
+    if (events.length < schedule.length) profiles = nextProfiles();
     round = 1;
     order = rank(cupScores).map(entry => entry.player).reverse();
     eventScores = entrants.map(() => 0);
@@ -134,11 +164,11 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
 export function loadWorldCup(json) {
   const saved = JSON.parse(json);
   if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid World Cup save.');
-  return createWorldCup(saved.players, saved.schedule, saved.jumps);
+  return createWorldCup(saved.players, saved.schedule, saved.jumps, saved);
 }
 
 export function loadTeamCup(json) {
   const saved = JSON.parse(json);
   if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid Team Cup save.');
-  return createTeamCup(saved.teams, saved.schedule, saved.jumps);
+  return createTeamCup(saved.teams, saved.schedule, saved.jumps, saved);
 }

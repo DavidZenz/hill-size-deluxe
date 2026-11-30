@@ -1,7 +1,7 @@
 import { attachBrowserMouse, tickHz } from '../analysis/fixed-tick-input.mjs';
 import { hills, defaultHill } from './hills.mjs';
 import { createLiveJumpInput } from './live-jump-input.mjs';
-import { createRun, demoInput, readReplay, timingCue } from './simulation.mjs';
+import { createCpuRun, createRun, demoInput, readReplay, timingCue } from './simulation.mjs';
 import { createSlopeView } from './slope-view.mjs';
 import { createCupView } from './cup-view.mjs';
 
@@ -242,13 +242,14 @@ function setCupControls(jumping) {
 
 function start(mode, recorded, cupTurn) {
   resetControls(performance.now());
-  const isLive = mode === 'live' || Boolean(cupTurn);
+  const isLive = mode === 'live' || Boolean(cupTurn && !cupTurn.cpu);
   if (recorded) updateHill(recorded.hill);
   if (cupTurn) updateHill(hills.find(candidate => candidate.id === cupTurn.hillId));
   if (mode === 'live') seed = (seed + 23) >>> 0;
   const runSeed = cupTurn ? defaultSeed + 23 * cupTurn.jumpNumber
     : recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed);
-  run = createRun(hill, runSeed, { automaticGate: !recorded && !cupTurn });
+  run = cupTurn?.cpu ? createCpuRun(hill, runSeed, cupTurn.cpu)
+    : createRun(hill, runSeed, { automaticGate: !recorded && !cupTurn });
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
     input: isLive ? createLiveJumpInput() : null,
@@ -259,6 +260,11 @@ function start(mode, recorded, cupTurn) {
   notify('');
   write(elements['start-jump'].firstChild, cupTurn ? 'Cup jump ' : 'Restart jump ');
   showResult(null);
+  if (cupTurn?.cpu && !cupTurn.watchOpponent) {
+    while (run.phase !== 'finished') run.step();
+    showResult(run.result);
+    finish();
+  }
 }
 
 function finish() {
@@ -287,6 +293,10 @@ function advance(timestamp) {
   } else {
     const through = Math.floor(elapsed / tickMs);
     while (run.ticks < through && run.phase !== 'finished') {
+      if (session.cupTurn?.cpu) {
+        run.step();
+        continue;
+      }
       const frame = session.mode === 'demo' ? demoInput(run, hill, session.demoHeld) : session.recorded[run.ticks];
       if (!frame) {
         finish();
@@ -366,8 +376,9 @@ function frame(timestamp) {
       ? session.cupTurn.name : cue.label);
   write(elements['profile-status'], cue.label);
   write(cueTitle, cue.label);
-  const awaitingCupStart = session?.cupTurn && run.phase === 'ready';
-  write(cueHelp, awaitingCupStart ? 'Press Z to leave the gate' : guide.checked ? cue.action : '');
+  const watchingOpponent = Boolean(session?.cupTurn?.cpu);
+  const awaitingCupStart = session?.cupTurn && !watchingOpponent && run.phase === 'ready';
+  write(cueHelp, awaitingCupStart ? 'Press Z to leave the gate' : !watchingOpponent && guide.checked ? cue.action : '');
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
   write(elements['speed-value'], Math.round(run.state.motion.speed * 3.6).toString());
   write(elements['live-distance'], run.result && !run.result.disqualified ? run.result.distance.toFixed(2) : '—');

@@ -128,7 +128,9 @@
         <div id="world-cup-setup">
           <label class="field-label" for="cup-names">Player names</label>
           <textarea id="cup-names" rows="3" spellcheck="false" aria-describedby="cup-names-help">Player 1</textarea>
-          <p class="muted" id="cup-names-help">Enter one name per line for up to 16 local players.</p>
+          <p class="muted" id="cup-names-help">Enter one name per line. A cup can have up to 16 competitors.</p>
+          <label class="field-label" for="cup-opponents">CPU opponents</label>
+          <select id="cup-opponents"></select>
         </div>
         <div id="team-cup-setup" hidden>
           <label class="field-label" for="cup-team-count">Number of teams</label>
@@ -140,6 +142,17 @@
           </select>
           <p class="muted">Enter one jumper name per line. Each team has four jumpers.</p>
           <div id="cup-teams"></div>
+        </div>
+        <div id="cup-cpu-options" hidden>
+          <label class="field-label" for="cup-cpu-level">CPU level</label>
+          <select id="cup-cpu-level">
+            <option value="0">1 · Most variable</option>
+            <option value="1">2</option>
+            <option value="2">3</option>
+            <option value="3">4</option>
+            <option value="4" selected>5 · Most consistent</option>
+          </select>
+          <label class="switch-label"><input type="checkbox" id="cup-watch-cpu" checked><span>Watch CPU jumps</span></label>
         </div>
         <fieldset class="cup-hills">
           <legend>Hills</legend>
@@ -172,6 +185,7 @@
         <legend></legend>
         <label class="field-label">Team name<input type="text" maxlength="40" autocomplete="off"></label>
         <label class="field-label">Jumper names<textarea rows="4" spellcheck="false"></textarea></label>
+        <label class="switch-label"><input type="checkbox"><span>CPU-controlled team</span></label>
       </fieldset>
     </template>
 

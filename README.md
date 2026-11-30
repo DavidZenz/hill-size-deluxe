@@ -21,7 +21,7 @@ Use **Watch demo** to see the timing on the selected hill. Personal bests save i
 
 The camera selector offers **Follow**, **Wide**, **Classic** and **First person**. Use **C** to cycle views during a jump or replay. Classic tracks the jumper from the side with framing measured from the DOS game. First person follows the skier's head and shows the skis and slope ahead.
 
-**World Cup** supports up to sixteen local players. **Team Cup** supports up to four local teams of four jumpers each. Pick the hills and complete two rounds at each hill. Press **Z** or click the left mouse button with mouse lock to leave the gate. The browser saves both cups separately after each completed jump.
+**World Cup** supports up to sixteen competitors, including up to eight CPU opponents. **Team Cup** supports up to four teams of four jumpers, with local or CPU controls per team. Pick the hills and complete two rounds at each hill. Press **Z** or click the left mouse button with mouse lock to leave the gate. You can watch CPU opponents or simulate their jumps immediately. The browser saves both cups separately after each completed jump.
 
 ## Build and verify
 

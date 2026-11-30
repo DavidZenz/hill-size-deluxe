@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createTeamCup, createWorldCup, loadTeamCup, loadWorldCup } from './cup.mjs';
+import { defaultHill, hills } from './hills.mjs';
+import { createCpuRun, createRun, readReplay } from './simulation.mjs';
+
+const hillId = defaultHill.id;
+const opponent = { name: 'Opponent', level: 4 };
+const disqualified = { distance: 0, scoringDistance: 0, countedMarks: [], disqualified: true };
+
+test('CPU opponents keep their cup profile and display preference after reloading', () => {
+  const cup = createWorldCup(['Player'], [hillId], [], { opponents: [opponent], watchOpponents: false });
+  assert.equal(cup.nextJump().cpu, undefined);
+  cup.recordJump(disqualified);
+  const cpuTurn = cup.nextJump();
+  assert.equal(cpuTurn.cpu.level, 4);
+  assert.equal(cpuTurn.watchOpponent, false);
+  assert.deepEqual(loadWorldCup(cup.save()).nextJump(), cpuTurn);
+
+  const team = createTeamCup([
+    { name: 'Local team', members: ['A', 'B', 'C', 'D'] },
+    { name: 'CPU team', members: ['E', 'F', 'G', 'H'], cpuLevel: 2 },
+  ], [hillId]);
+  team.recordJump(disqualified);
+  assert.equal(team.nextJump().name, 'E');
+  assert.equal(team.nextJump().cpu.level, 2);
+  assert.deepEqual(loadTeamCup(team.save()).nextJump(), team.nextJump());
+  team.recordJump(disqualified);
+  assert.equal(team.nextJump().name, 'B');
+  assert.equal(team.nextJump().cpu, undefined);
+});
+
+test('CPU jumps use the normal fixed-tick replay format', () => {
+  for (const hill of [hills[0], defaultHill, hills.at(-1)]) {
+    const cup = createWorldCup([], [hill.id], [], { opponents: [opponent] });
+    const run = createCpuRun(hill, 525, cup.nextJump().cpu);
+    while (run.step()) {}
+    const replay = readReplay(run.exportReplay());
+    const playback = createRun(replay.hill, replay.seed, { automaticGate: false });
+    for (const frame of replay.frames) playback.step(frame);
+    assert.deepEqual(replay.frames.find(frame => frame.buttons !== 0), {
+      tick: 69, dx: 0, dy: 0, buttons: 1, buttonChanges: [1],
+    });
+    assert.deepEqual(playback.result, run.result);
+    assert.deepEqual(playback.state, run.state);
+  }
+});

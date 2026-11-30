@@ -138,12 +138,13 @@ kbd { display: inline-flex; justify-content: center; align-items: center; min-wi
 .dialog dt { font-weight: 740; }
 .dialog dd { margin: 0; color: #bed0d8; }
 .dialog .muted { margin-bottom: 16px; }
-#cup-dialog textarea, .cup-team-fields input { width: 100%; border: 1px solid #3a535d; border-radius: 6px; background: var(--inset);
+#cup-dialog textarea, .cup-team-fields input[type="text"] { width: 100%; border: 1px solid #3a535d; border-radius: 6px; background: var(--inset);
   color: var(--ink); font-size: 13px; padding: 8px 10px; }
 #cup-dialog textarea { resize: vertical; }
+#cup-opponents { margin-bottom: 12px; }
 #cup-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .cup-team-fields, .cup-hills { min-width: 0; margin: 0; padding: 5px 10px 10px; border: 1px solid #3a535d; border-radius: 6px; }
-.cup-team-fields :is(input, textarea) { display: block; margin-top: 3px; }
+.cup-team-fields :is(input[type="text"], textarea) { display: block; margin-top: 3px; }
 .cup-team-fields label:last-child { margin-bottom: 0; }
 .cup-team-fields legend, .cup-hills legend, .cup-table caption { color: #d6e3e8; font-size: 13px; font-weight: 700; }
 #cup-hills { overflow: auto; max-height: 145px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 10px; }
