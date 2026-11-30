@@ -937,3 +937,13 @@ Chromium pointer-lock recordings preserve the full button and mouse timelines. T
 Four schedules cannot round-trip through the compact DOS format with the same jump phase. The repeated landing-button schedule can because the extra samples have no effect on the simulated state. Fresh playback of its Chromium export in unmodified DOS matches **123 state fields at every one of 1,161 ticks**. The compact playback keeps only the button and motion samples consumed by the jump controller.
 
 All **543 tests** passed and the production build succeeded.
+
+### World Cup ties across hills
+
+A three-player DOS World Cup covered all **12 attempts** on Finland K105 and Switzerland K170. Each hill had two scored falls for its winner and four inrun disqualifications. A temporary guest hook set the roster and hill selection at EXE `0x89b3` before the native counts. The observed schedule count stayed at two through the final awards. Scripted mouse presses went through the original input handler. The regression matches every turn, cumulative hill score, provisional place and positive gate target against the native observations. [DOS observations](fixtures/dos-world-cup-two-hill-ties.json) · [Regression](../web/world-cup-ties.test.mjs)
+
+Player 1 won Finland and Players 2 and 3 shared second with −258.0 each. Switzerland started in slot order **3, 2, 1**. Its second round started **3, 1, 2** after Player 2 took the lead. Players 1 and 2 finished tied for first on **180 Cup points**, and Player 3 took third with **160**. The final sorted slots and shared places match the native standings table.
+
+Chromium completed the same outcomes on Raven Ridge K105 and Iron Ledge K170. It saved after the first hill, reloaded the page and verified the resumed starting order, the second-round order and the final tie.
+
+All **544 tests** passed and the production build succeeded.
