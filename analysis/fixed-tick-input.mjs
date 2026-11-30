@@ -8,12 +8,13 @@ const secondary = 2;
 // events from startTime through its end boundary. Later ticks include events
 // after the previous boundary through their own. A late event goes into the
 // next unprocessed tick, so previously emitted frames stay final.
-export function createFixedTickInput(startTime) {
+export function createFixedTickInput(startTime, { retainFrames = true } = {}) {
   if (!Number.isFinite(startTime) || startTime + 1000 / tickHz === startTime) {
     throw new RangeError('Expected a start time with tick resolution');
   }
   const pending = [];
   const frames = [];
+  let lastTick = 0;
   let held = 0;
 
   function enqueue(time, event) {
@@ -44,7 +45,7 @@ export function createFixedTickInput(startTime) {
   function advanceTo(now, consume) {
     if (!Number.isFinite(now)) throw new RangeError('Expected a finite sample time');
     const tickEnd = tick => startTime + (1000 * tick) / tickHz;
-    let tick = frames.length + 1;
+    let tick = lastTick + 1;
     let end = tickEnd(tick);
     if (end > now) return [];
     if (!Number.isSafeInteger(Math.ceil((now - startTime) * tickHz / 1000))) {
@@ -82,13 +83,15 @@ export function createFixedTickInput(startTime) {
       if (consume?.(frame) === false) break;
       end = tickEnd(++tick);
     }
-    for (const frame of emitted) frames.push(frame);
+    lastTick += emitted.length;
+    if (retainFrames) for (const frame of emitted) frames.push(frame);
     pending.splice(0, consumed);
     held = buttons;
     return emitted;
   }
 
   function exportReplay(throughTick = frames.length) {
+    if (!retainFrames) throw new Error('Input history is not retained.');
     if (!Number.isSafeInteger(throughTick) || throughTick < 0 || throughTick > frames.length) {
       throw new RangeError('Expected a replay end within the recorded ticks');
     }

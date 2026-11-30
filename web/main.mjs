@@ -1,7 +1,7 @@
 import { attachBrowserMouse, tickHz } from '../analysis/fixed-tick-input.mjs';
 import { hills, defaultHill } from './hills.mjs';
 import { createLiveJumpInput } from './live-jump-input.mjs';
-import { createCupRun, createRun, demoInput, readReplay, timingCue } from './simulation.mjs';
+import { createCupRun, createRun, demoInput, readReplay, replayInput, timingCue } from './simulation.mjs';
 import { createSlopeView } from './slope-view.mjs';
 import { createCupView } from './cup-view.mjs';
 
@@ -158,6 +158,14 @@ function keyboard(event, pressed) {
   const direction = pitchButtons.get(event.key);
   const editing = controlDialog.open || replayDialog.open || cupDialog.open || event.target.closest?.('input, select, textarea');
   if (pressed && editing) return;
+  const activatesControl = (event.key === 'Enter' || event.code === 'Space') && event.target.closest?.('button, a');
+  if (pressed && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey
+      && session?.input && !session.ended && run.phase === 'gate-timeout' && !action && event.code !== 'KeyC'
+      && (event.key.length === 1 || event.key === 'Enter') && !activatesControl) {
+    event.preventDefault();
+    session.input.confirm(timeline(event.timeStamp));
+    return;
+  }
   if (pressed && event.code === 'KeyC' && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && view) {
     cameraSelect.value = cameraModes[(cameraSelect.selectedIndex + 1) % cameraModes.length];
     savePreferences();
@@ -223,7 +231,8 @@ function showResult(result) {
     return cell;
   }));
   write(elements['result-note'], result
-    ? result.disqualified ? 'Return to the gate and try the takeoff again.' : run.phase === 'finished' ? 'Run complete.' : 'Rollout in progress.'
+    ? run.phase === 'gate-timeout' ? 'The gate closed before the jumper started.'
+      : result.disqualified ? 'Return to the gate and try the takeoff again.' : run.phase === 'finished' ? 'Run complete.' : 'Rollout in progress.'
     : 'Your results appear after the first landing.');
 }
 
@@ -248,11 +257,11 @@ function start(mode, recorded, cupTurn) {
   if (mode === 'live') seed = (seed + 23) >>> 0;
   const runSeed = recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed);
   run = cupTurn ? createCupRun(hill, cupTurn)
-    : createRun(hill, runSeed, { automaticGate: !recorded, wind: recorded?.wind });
+    : createRun(hill, runSeed, { automaticGate: !recorded, wind: recorded?.wind, waitForGateDismissal: Boolean(recorded?.timeout) });
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
     input: isLive ? createLiveJumpInput() : null,
-    recorded: recorded?.frames, demoHeld: 0, cupTurn,
+    recorded, demoHeld: 0, cupTurn,
   };
   setCupControls(Boolean(cupTurn));
   if (coarsePointer.matches) elements.stage.scrollIntoView({ block: 'start' });
@@ -296,17 +305,22 @@ function advance(timestamp) {
         run.step();
         continue;
       }
-      const frame = session.mode === 'demo' ? demoInput(run, hill, session.demoHeld) : session.recorded[run.ticks];
+      const frame = session.mode === 'demo' ? demoInput(run, hill, session.demoHeld)
+        : replayInput(session.recorded, run.ticks + 1, session.demoHeld);
       if (!frame) {
         finish();
         notify('Replay finished.');
         break;
       }
       session.demoHeld = frame.buttons;
-      run.step(frame);
+      run.step(frame, 0, frame.confirm);
     }
   }
   showResult(run.result);
+  if (session.cupTurn && run.phase === 'gate-timeout') {
+    elements['start-jump'].disabled = false;
+    write(elements['start-jump'].firstChild, 'Continue ');
+  }
   if (run.phase === 'finished' && !session.ended) finish();
   return session.ended ? 1 : Math.min(1, Math.max(0, (elapsed - run.ticks * tickMs) / tickMs));
 }
@@ -377,7 +391,8 @@ function frame(timestamp) {
   write(cueTitle, cue.label);
   const watchingOpponent = Boolean(session?.cupTurn?.cpu);
   const awaitingCupStart = session?.cupTurn && !watchingOpponent && run.phase === 'ready';
-  write(cueHelp, awaitingCupStart ? 'Press Z to leave the gate' : !watchingOpponent && guide.checked ? cue.action : '');
+  write(cueHelp, awaitingCupStart ? 'Press Z to leave the gate'
+    : !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '');
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
   write(elements['speed-value'], Math.round(run.state.motion.speed * 3.6).toString());
   write(elements['live-distance'], run.result && !run.result.disqualified ? run.result.distance.toFixed(2) : '—');
@@ -386,7 +401,11 @@ function frame(timestamp) {
   write(elements['wind-value'], direction === 'Calm' ? direction : `${Math.abs(wind).toFixed(1)} m/s ${direction}`);
 }
 
-elements['start-jump'].addEventListener('click', () => start('live'));
+elements['start-jump'].addEventListener('click', event => {
+  if (session?.cupTurn && !session.ended) {
+    if (run.phase === 'gate-timeout') session.input.confirm(timeline(event.timeStamp));
+  } else start('live');
+});
 elements['watch-demo'].addEventListener('click', () => start('demo'));
 guide.addEventListener('change', savePreferences);
 elements['hill-select'].addEventListener('change', () => {

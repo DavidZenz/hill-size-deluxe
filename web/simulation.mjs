@@ -20,7 +20,7 @@ export function practiceWind(seed) {
     angle: single(Math.atan2(y, x)), seed };
 }
 
-export function createRun(hill, seed, { automaticGate = true, sampleInput, wind } = {}) {
+export function createRun(hill, seed, { automaticGate = true, sampleInput, wind, waitForGateDismissal = false } = {}) {
   const initialWind = wind ? { ...wind, seed } : practiceWind(seed);
   let state = createSkiJump(initialWind, hill.geometry);
   let flight = { cost: 0, airSeconds: 0, prepSeconds: 0 };
@@ -28,15 +28,22 @@ export function createRun(hill, seed, { automaticGate = true, sampleInput, wind 
   let result = null;
   let phase = 'ready';
   let held = 0;
+  let dismissAfter = 0;
   const frames = [];
+  const timeoutFrames = [];
 
-  function step(frame = idleInput, steering = 0) {
+  function step(frame = idleInput, steering = 0, confirm = false) {
     if (phase === 'finished') return false;
     let { buttons, dx, dy } = frame;
     if (automaticGate && state.tick === gateTick - 1) buttons |= 1;
     dy += steering;
     previous = state;
-    if (phase === 'rollout') {
+    const waiting = phase === 'gate-timeout';
+    if (waiting) {
+      // DOS keeps polling on the result screen, with motion and wind frozen.
+      state = { ...state, tick: state.tick + 1 };
+      if (state.tick > dismissAfter && (buttons || confirm)) phase = 'finished';
+    } else if (phase === 'rollout') {
       state = stepSkiRollout(state);
       if (state.status === 'stopped') phase = 'finished';
     } else {
@@ -56,13 +63,20 @@ export function createRun(hill, seed, { automaticGate = true, sampleInput, wind 
         phase = state.status === 'stopped' ? 'finished' : 'rollout';
       } else if (state.finished) {
         result = { ...state.result, marks: [], fell: false };
-        phase = 'finished';
+        phase = waitForGateDismissal && state.phase === 1 ? 'gate-timeout' : 'finished';
+        // DSJ stores the timeout tick minus 30 in the last-judge field.
+        // The shared result handler accepts input strictly after that field + 60.
+        dismissAfter = state.tick + 30;
       }
     }
     const buttonChanges = frame.buttonChanges.filter((mask, index, changes) => mask !== (changes[index - 1] ?? held));
     const lastChange = buttonChanges.at(-1) ?? held;
     if (lastChange !== buttons) buttonChanges.push(buttons);
-    frames.push({ tick: frames.length + 1, dx, dy, buttons, buttonChanges });
+    const recorded = { tick: state.tick - 1, dx, dy, buttons, buttonChanges };
+    if (!waiting) frames.push(recorded);
+    else if (dx || dy || buttonChanges.length || confirm) {
+      timeoutFrames.push({ ...recorded, ...(confirm && { confirm: true }) });
+    }
     held = buttons;
     if (frames.length >= maxTicks) {
       result ??= { distance: 0, marks: [], total: 0, disqualified: true };
@@ -72,13 +86,15 @@ export function createRun(hill, seed, { automaticGate = true, sampleInput, wind 
   }
 
   function exportReplay() {
+    const through = state.tick - 1;
     return JSON.stringify({ format: 'northline', version: replayVersion, hill: hill.id, seed,
       wind: wind && encodeWind(initialWind),
-      input: { version: 1, tickHz, frames } });
+      input: { version: 1, tickHz, frames },
+      ...(through > frames.length && { timeout: { through, frames: timeoutFrames } }) });
   }
 
   return { step, exportReplay, get state() { return state; }, get previous() { return previous; },
-    get phase() { return phase; }, get result() { return result; }, get ticks() { return frames.length; } };
+    get phase() { return phase; }, get result() { return result; }, get ticks() { return state.tick - 1; } };
 }
 
 export function createCpuRun(hill, seed, profile, { wind } = {}) {
@@ -99,7 +115,29 @@ export function createCupRun(hill, turn, time = new Date()) {
   const seed = dosTimeSeed(time);
   const wind = turn.wind ?? initializeWind(seed);
   return turn.cpu ? createCpuRun(hill, seed, turn.cpu, { wind })
-    : createRun(hill, seed, { automaticGate: false, wind });
+    : createRun(hill, seed, { automaticGate: false, wind, waitForGateDismissal: true });
+}
+
+function readTimeout(timeout, input) {
+  const { through, frames } = timeout ?? {};
+  if (!Number.isSafeInteger(through) || through <= input.frames.length || !Array.isArray(frames)) {
+    throw new Error('Invalid replay timeout.');
+  }
+  let lastTick = input.frames.length;
+  const compact = frames.map((frame, index) => {
+    if (!Number.isSafeInteger(frame?.tick) || frame.tick <= lastTick || frame.tick > through
+        || (frame.confirm !== undefined && frame.confirm !== true)) {
+      throw new Error('Invalid replay timeout.');
+    }
+    lastTick = frame.tick;
+    return { ...frame, tick: input.frames.length + index + 1 };
+  });
+  const validated = decodeFixedTickReplay(JSON.stringify({ ...input, frames: [...input.frames, ...compact] }));
+  const sparse = validated.frames.slice(input.frames.length).map((frame, index) => {
+    const { tick, confirm } = frames[index];
+    return [tick, { ...frame, tick, confirm }];
+  });
+  return { through, frames: new Map(sparse) };
 }
 
 export function readReplay(json) {
@@ -110,7 +148,13 @@ export function readReplay(json) {
   const input = decodeFixedTickReplay(JSON.stringify(replay.input));
   if (input.frames.length < 1 || input.frames.length > maxTicks) throw new Error('Invalid replay duration.');
   const wind = replay.wind === undefined ? undefined : decodeWind(replay.wind);
-  return { hill, seed: replay.seed, frames: input.frames, ...(wind && { wind }) };
+  const timeout = replay.timeout === undefined ? undefined : readTimeout(replay.timeout, input);
+  return { hill, seed: replay.seed, frames: input.frames, ...(wind && { wind }), ...(timeout && { timeout }) };
+}
+
+export function replayInput(replay, tick, held) {
+  if (tick <= replay.frames.length) return replay.frames[tick - 1];
+  if (tick <= replay.timeout?.through) return replay.timeout.frames.get(tick) ?? { ...idleInput, buttons: held };
 }
 
 export function timingCue(run, hill) {
@@ -136,6 +180,7 @@ export function timingCue(run, hill) {
     return { label: 'Flight', action: 'Hold this pitch' };
   }
   if (phase === 'rollout') return { label: run.result.fell ? 'Fall' : 'Rollout', action: 'Waiting for full stop' };
+  if (phase === 'gate-timeout') return { label: 'Gate time expired', action: 'Press either jump control or choose Continue' };
   return { label: 'Jump complete', action: 'Start another jump or watch the replay' };
 }
 

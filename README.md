@@ -25,6 +25,8 @@ The camera selector offers **Follow**, **Wide**, **Classic** and **First person*
 
 On the standings screen between hills, choose **Save cup** or press **S**. Open the cup menu and choose **Resume saved World Cup** or **Resume saved Team Cup** to return to those standings. Each cup has its own save, and the next hill starts with fresh wind.
 
+If the gate closes before you start a cup jump, the result stays on screen. Press either jump control or choose **Continue** to advance.
+
 ## Build and verify
 
 ```sh
