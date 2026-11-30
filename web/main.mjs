@@ -292,6 +292,7 @@ function finish() {
   lastReplay = { hill, distance: run.result.distance, json: run.exportReplay() };
   syncReplayButtons();
   if (session.cupTurn) cupView.finishJump(run.result, run.state.wind, !controlDialog.open && !replayDialog.open);
+  if (session.mode === 'live') cupView.observeSeed(run.state.wind.seed);
   if (session.mode === 'live' && !run.result.fell && !run.result.disqualified
     && run.result.distance > (best.get(hill.id) ?? 0)) {
     best.set(hill.id, run.result.distance);

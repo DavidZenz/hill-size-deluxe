@@ -9,9 +9,12 @@ export function dosTimeSeed(time) {
   return ((time.getSeconds() << 24) | (hundredths << 16) | (time.getHours() << 8) | time.getMinutes()) >>> 0;
 }
 
-// EXE 0x185c2–0x186ef. The first two draws set the snow color.
 export function initializeWind(seed) {
-  const random = new GameRandom(seed);
+  return drawInitialWind(new GameRandom(seed));
+}
+
+// EXE 0x185c2–0x186ef. The first two draws set the snow color.
+export function drawInitialWind(random) {
   random.below(2);
   random.below(255);
   const speed = Math.min(4.5, Math.max(0,

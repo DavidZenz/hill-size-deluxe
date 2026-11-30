@@ -1,6 +1,8 @@
 import { hills } from './hills.mjs';
 import { createTeamCup, createWorldCup, loadTeamCup, loadWorldCup } from './cup.mjs';
-import { dosTimeSeed, initializeWind } from '../analysis/wind.mjs';
+import { teamCupCpuLevels, worldCupCpuLevels } from '../analysis/cpu-controls.mjs';
+import { GameRandom } from '../analysis/game-random.mjs';
+import { dosTimeSeed, drawInitialWind, initializeWind } from '../analysis/wind.mjs';
 
 const modes = {
   world: { title: 'World Cup', storageKey: 'northline.world-cup.v1', create: createWorldCup, load: loadWorldCup },
@@ -31,6 +33,8 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   const watchOpponents = byId('cup-watch-cpu');
   const notice = byId('cup-notice');
   const slots = new Map();
+  let sessionSeed = dosTimeSeed(new Date());
+  let profileScratch = 0;
   let slot;
 
   function showNotice(message) {
@@ -87,8 +91,16 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   teamCount.addEventListener('change', syncTeams);
   syncTeams();
 
-  function beginHill(cup) {
-    cup.beginHill(initializeWind(dosTimeSeed(new Date())));
+  function beginHill(cup, resumedWind) {
+    const seed = dosTimeSeed(new Date());
+    if (resumedWind) {
+      // DOS loads the hill, then the restored standings reseed the generator.
+      sessionSeed = cup.beginHill(resumedWind, seed);
+      return;
+    }
+    const random = new GameRandom(seed);
+    const wind = drawInitialWind(random);
+    sessionSeed = cup.beginHill(wind, random.seed);
   }
 
   function save() {
@@ -187,25 +199,31 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   resumeButton.addEventListener('click', () => {
     if (!slot.saved) return;
     slot.cup = slot.load(slot.saved);
+    slot.resumedWind = slot.cup.canSave ? initializeWind(dosTimeSeed(new Date())) : undefined;
     slot.warning = '';
     render();
     if (!jumpButton.hidden) jumpButton.focus();
   });
   setup.addEventListener('submit', event => {
     event.preventDefault();
-    const level = Number(byId('cup-cpu-level').value);
-    const entrants = slot.team ? activeTeamFields().map(({ name, jumpers, cpu }) => ({
-      name: name.value, members: readNames(jumpers), ...(cpu.checked ? { cpuLevel: level } : {}),
+    const selection = byId('cup-cpu-level').value;
+    const level = selection === 'standard' ? undefined : Number(selection);
+    const entrants = slot.team ? activeTeamFields().map(({ name, jumpers, cpu }, index) => ({
+      name: name.value, members: readNames(jumpers), ...(cpu.checked ? { cpuLevel: level ?? teamCupCpuLevels[index] } : {}),
     })) : readNames(byId('cup-names'));
     const opponents = Array.from({ length: Number(opponentCount.value) }, (_, index) => ({
-      name: `Opponent ${index + 1}`, level,
+      name: `Opponent ${index + 1}`, level: level ?? worldCupCpuLevels[index],
     }));
     const selected = hillOptions.filter(option => option.checked).map(option => option.value);
     const schedule = byId('double-cup').checked ? [...selected, ...selected] : selected;
     try {
-      const cup = slot.create(entrants, schedule, [], { opponents, watchOpponents: watchOpponents.checked });
+      const cup = slot.create(entrants, schedule, [], {
+        opponents, watchOpponents: watchOpponents.checked, profileSeed: sessionSeed, profileScratch,
+      });
       beginHill(cup);
+      profileScratch = cup.profileScratch;
       slot.cup = cup;
+      slot.resumedWind = undefined;
       slot.warning = '';
       render();
       jumpButton.focus();
@@ -217,7 +235,8 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     const turn = slot.cup.nextJump();
     if (!turn) return;
     if (slot.cup.canSave) {
-      beginHill(slot.cup);
+      beginHill(slot.cup, slot.resumedWind);
+      slot.resumedWind = undefined;
       slot.warning = '';
       render();
       jumpButton.focus();
@@ -228,9 +247,11 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   });
 
   return {
+    observeSeed(seed) { sessionSeed = seed; },
     finishJump(result, wind, open) {
       const countedMarks = result.disqualified ? [] : result.marks.filter((_, index) => result.counted[index]);
       slot.cup.recordJump({ ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 }, wind);
+      sessionSeed = wind.seed;
       if (open) {
         render();
         showDialog(dialog);

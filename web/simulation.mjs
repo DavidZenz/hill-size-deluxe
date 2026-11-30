@@ -117,6 +117,9 @@ export function createRun(hill, seed, {
 }
 
 export function createCpuRun(hill, seed, profile, { wind } = {}) {
+  if (!Number.isFinite(profile?.takeoffTendency) || !Number.isFinite(profile.flightTendency)) {
+    throw new Error('Start the hill before simulating a CPU jump.');
+  }
   const initial = initializeCpuControls(profile, hill.kPoint, seed);
   let controller = initial.controller;
   return createRun(hill, initial.seed, {

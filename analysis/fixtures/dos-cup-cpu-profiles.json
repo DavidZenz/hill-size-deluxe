@@ -1,0 +1,947 @@
+{
+  "exeSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "cycles": 100000,
+  "runs": [
+    {
+      "name": "world-first-942279691",
+      "mode": "world",
+      "preset": 942279691,
+      "menuSeed": 942279691,
+      "rosterSeed": 942279691,
+      "scratch": 0,
+      "afterRoster": 3571960974,
+      "afterScratch": 3,
+      "hills": [
+        {
+          "k": 105,
+          "tick": 2,
+          "wind": [
+            3210804022,
+            3221449709,
+            1048703424,
+            1074721694,
+            1082776355
+          ],
+          "tendencySeed": 1292750537,
+          "afterTendencies": 1079923945,
+          "slots": [
+            {
+              "slot": 1,
+              "cpu": false
+            },
+            {
+              "slot": 2,
+              "cpu": false
+            },
+            {
+              "slot": 9,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.011091035790741444,
+              "flightBias": 0.07026073336601257,
+              "takeoffTendency": 0.207302063703537,
+              "flightTendency": 0.12350331991910934
+            },
+            {
+              "slot": 10,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": 0.2402610331773758,
+              "flightBias": -0.3333730101585388,
+              "takeoffTendency": -0.32279935479164124,
+              "flightTendency": -0.19282612204551697
+            },
+            {
+              "slot": 11,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": 0.5203543305397034,
+              "flightBias": -0.6964130401611328,
+              "takeoffTendency": 0.2070223093032837,
+              "flightTendency": -0.19982503354549408
+            },
+            {
+              "slot": 12,
+              "cpu": true,
+              "difficulty": 1,
+              "level": 1,
+              "takeoffBias": -0.8255104422569275,
+              "flightBias": 0.7360149025917053,
+              "takeoffTendency": 0.020025229081511497,
+              "flightTendency": 0.11822870373725891
+            },
+            {
+              "slot": 13,
+              "cpu": true,
+              "difficulty": 0,
+              "level": 0,
+              "takeoffBias": 1.3611621856689453,
+              "flightBias": -1.075856328010559,
+              "takeoffTendency": 0.11606697738170624,
+              "flightTendency": 0.03494369238615036
+            },
+            {
+              "slot": 14,
+              "cpu": true,
+              "difficulty": 5,
+              "level": 0,
+              "takeoffBias": 1.2244606018066406,
+              "flightBias": -1.011949062347412,
+              "takeoffTendency": 0.06891588121652603,
+              "flightTendency": 0.10216579586267471
+            },
+            {
+              "slot": 15,
+              "cpu": true,
+              "difficulty": 5,
+              "level": 2,
+              "takeoffBias": 0.5963581204414368,
+              "flightBias": -0.6292494535446167,
+              "takeoffTendency": 0.13687551021575928,
+              "flightTendency": 0.15537990629673004
+            },
+            {
+              "slot": 16,
+              "cpu": true,
+              "difficulty": 5,
+              "level": 3,
+              "takeoffBias": 0.3287545442581177,
+              "flightBias": 0.2498011291027069,
+              "takeoffTendency": 0.071886345744133,
+              "flightTendency": -0.22706279158592224
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "team-first-83888389",
+      "mode": "team",
+      "preset": 83888389,
+      "menuSeed": 83888389,
+      "rosterSeed": 83888389,
+      "scratch": 0,
+      "afterRoster": 2330007229,
+      "afterScratch": 0,
+      "hills": [
+        {
+          "k": 105,
+          "tick": 2,
+          "wind": [
+            1059978437,
+            3230554403,
+            1039300137,
+            1083179008,
+            1083942371
+          ],
+          "tendencySeed": 3484833971,
+          "afterTendencies": 2733244771,
+          "slots": [
+            {
+              "slot": 1,
+              "cpu": false
+            },
+            {
+              "slot": 2,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": 1.0000035762786865,
+              "flightBias": -0.39785659313201904,
+              "takeoffTendency": 0.034572385251522064,
+              "flightTendency": -0.3666239380836487
+            },
+            {
+              "slot": 3,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": -0.2680801749229431,
+              "flightBias": -0.43961402773857117,
+              "takeoffTendency": -0.4505752623081207,
+              "flightTendency": -0.016357921063899994
+            },
+            {
+              "slot": 4,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.27869969606399536,
+              "flightBias": -0.07145054638385773,
+              "takeoffTendency": -0.6245867013931274,
+              "flightTendency": -0.14951017498970032
+            },
+            {
+              "slot": 5,
+              "cpu": false
+            },
+            {
+              "slot": 6,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": -1.0192195177078247,
+              "flightBias": 0.4187602400779724,
+              "takeoffTendency": 0.16455580294132233,
+              "flightTendency": 0.16353851556777954
+            },
+            {
+              "slot": 7,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": 0.5250409245491028,
+              "flightBias": 0.45296233892440796,
+              "takeoffTendency": 0.05299539119005203,
+              "flightTendency": -0.2875809967517853
+            },
+            {
+              "slot": 8,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.27978211641311646,
+              "flightBias": -0.09713593870401382,
+              "takeoffTendency": -0.05305134132504463,
+              "flightTendency": 0.31476283073425293
+            },
+            {
+              "slot": 9,
+              "cpu": false
+            },
+            {
+              "slot": 10,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": 0.6807698011398315,
+              "flightBias": 0.4570568799972534,
+              "takeoffTendency": 0.04380932077765465,
+              "flightTendency": -0.06747642159461975
+            },
+            {
+              "slot": 11,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": 0.38695791363716125,
+              "flightBias": -0.16085951030254364,
+              "takeoffTendency": 0.05689667537808418,
+              "flightTendency": -0.04425692558288574
+            },
+            {
+              "slot": 12,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.10160364210605621,
+              "flightBias": -0.1460314840078354,
+              "takeoffTendency": 0.4461602568626404,
+              "flightTendency": -0.2943306863307953
+            },
+            {
+              "slot": 13,
+              "cpu": false
+            },
+            {
+              "slot": 14,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": -0.5659617185592651,
+              "flightBias": -0.5807057023048401,
+              "takeoffTendency": -0.20988087356090546,
+              "flightTendency": 0.04274626076221466
+            },
+            {
+              "slot": 15,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": 0.36586910486221313,
+              "flightBias": -0.46850743889808655,
+              "takeoffTendency": 0.26787620782852173,
+              "flightTendency": -0.20193588733673096
+            },
+            {
+              "slot": 16,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.2557523250579834,
+              "flightBias": 0.00571316946297884,
+              "takeoffTendency": 0.05311238020658493,
+              "flightTendency": 0.2472609579563141
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "team-first-83888389-scratch",
+      "mode": "team",
+      "preset": 83888389,
+      "menuSeed": 83888389,
+      "rosterSeed": 83888389,
+      "scratch": 3,
+      "afterRoster": 2330007229,
+      "afterScratch": 3,
+      "hills": [
+        {
+          "k": 105,
+          "tick": 0,
+          "wind": [
+            1059978437,
+            3230554403,
+            1039300137,
+            1083179008,
+            1083942371
+          ],
+          "tendencySeed": 3484833971,
+          "afterTendencies": 2733244771,
+          "slots": [
+            {
+              "slot": 1,
+              "cpu": false
+            },
+            {
+              "slot": 2,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": 0.82857346534729,
+              "flightBias": -0.48448947072029114,
+              "takeoffTendency": 0.034572385251522064,
+              "flightTendency": -0.3666239380836487
+            },
+            {
+              "slot": 3,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": -0.2817600965499878,
+              "flightBias": -0.3797794580459595,
+              "takeoffTendency": -0.4505752623081207,
+              "flightTendency": -0.016357921063899994
+            },
+            {
+              "slot": 4,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.18497125804424286,
+              "flightBias": -0.06654316931962967,
+              "takeoffTendency": -0.6245867013931274,
+              "flightTendency": -0.14951017498970032
+            },
+            {
+              "slot": 5,
+              "cpu": false
+            },
+            {
+              "slot": 6,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": -0.8395540118217468,
+              "flightBias": 0.49643442034721375,
+              "takeoffTendency": 0.16455580294132233,
+              "flightTendency": 0.16353851556777954
+            },
+            {
+              "slot": 7,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": 0.42859482765197754,
+              "flightBias": 0.3874070346355438,
+              "takeoffTendency": 0.05299539119005203,
+              "flightTendency": -0.2875809967517853
+            },
+            {
+              "slot": 8,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.1855897754430771,
+              "flightBias": -0.08122053742408752,
+              "takeoffTendency": -0.05305134132504463,
+              "flightTendency": 0.31476283073425293
+            },
+            {
+              "slot": 9,
+              "cpu": false
+            },
+            {
+              "slot": 10,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": 0.6461541652679443,
+              "flightBias": 0.518318235874176,
+              "takeoffTendency": 0.04380932077765465,
+              "flightTendency": -0.06747642159461975
+            },
+            {
+              "slot": 11,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": 0.3496902287006378,
+              "flightBias": -0.22049114108085632,
+              "takeoffTendency": 0.05689667537808418,
+              "flightTendency": -0.04425692558288574
+            },
+            {
+              "slot": 12,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.032344937324523926,
+              "flightBias": -0.057732272893190384,
+              "takeoffTendency": 0.4461602568626404,
+              "flightTendency": -0.2943306863307953
+            },
+            {
+              "slot": 13,
+              "cpu": false
+            },
+            {
+              "slot": 14,
+              "cpu": true,
+              "difficulty": 2,
+              "level": 2,
+              "takeoffBias": -0.5805495381355286,
+              "flightBias": -0.58897465467453,
+              "takeoffTendency": -0.20988087356090546,
+              "flightTendency": 0.04274626076221466
+            },
+            {
+              "slot": 15,
+              "cpu": true,
+              "difficulty": 3,
+              "level": 3,
+              "takeoffBias": 0.3376395106315613,
+              "flightBias": -0.39628997445106506,
+              "takeoffTendency": 0.26787620782852173,
+              "flightTendency": -0.20193588733673096
+            },
+            {
+              "slot": 16,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.17185847461223602,
+              "flightBias": 0.028978955000638962,
+              "takeoffTendency": 0.05311238020658493,
+              "flightTendency": 0.2472609579563141
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "world-two-live",
+      "mode": "world",
+      "menuSeed": 690883856,
+      "rosterSeed": 690883856,
+      "scratch": 0,
+      "afterRoster": 2948525972,
+      "afterScratch": 0,
+      "hills": [
+        {
+          "k": 105,
+          "tick": 0,
+          "wind": [
+            1075414482,
+            1055583788,
+            1043302956,
+            1075596895,
+            1044482359
+          ],
+          "tendencySeed": 171852038,
+          "afterTendencies": 494845486,
+          "slots": [
+            {
+              "slot": 9,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.011764883063733578,
+              "flightBias": -0.020902536809444427,
+              "takeoffTendency": 0.14503413438796997,
+              "flightTendency": -0.13252153992652893
+            },
+            {
+              "slot": 13,
+              "cpu": true,
+              "difficulty": 0,
+              "level": 0,
+              "takeoffBias": 1.2889232635498047,
+              "flightBias": -1.0705868005752563,
+              "takeoffTendency": -0.43186742067337036,
+              "flightTendency": -0.23461103439331055
+            }
+          ]
+        },
+        {
+          "k": 170,
+          "tick": 0,
+          "wind": [
+            3207262942,
+            3214337205,
+            1045761826,
+            1068329896,
+            1082543571
+          ],
+          "tendencySeed": 2486780166,
+          "afterTendencies": 3814309422,
+          "slots": [
+            {
+              "slot": 9,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.011764883063733578,
+              "flightBias": -0.020902536809444427,
+              "takeoffTendency": -0.1433098316192627,
+              "flightTendency": 0.0718965232372284
+            },
+            {
+              "slot": 13,
+              "cpu": true,
+              "difficulty": 0,
+              "level": 0,
+              "takeoffBias": 1.2889232635498047,
+              "flightBias": -1.0705868005752563,
+              "takeoffTendency": 0.269875168800354,
+              "flightTendency": 0.17213456332683563
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "team-two-live",
+      "mode": "team",
+      "menuSeed": 674172176,
+      "rosterSeed": 674172176,
+      "scratch": 0,
+      "afterRoster": 2864796248,
+      "afterScratch": 0,
+      "hills": [
+        {
+          "k": 105,
+          "tick": 0,
+          "wind": [
+            1054382362,
+            3205822490,
+            1044377506,
+            1060646103,
+            1084942713
+          ],
+          "tendencySeed": 2199339270,
+          "afterTendencies": 1300724822,
+          "slots": [
+            {
+              "slot": 4,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.09252510219812393,
+              "flightBias": -0.10873531550168991,
+              "takeoffTendency": 0.039211198687553406,
+              "flightTendency": 0.08433789759874344
+            },
+            {
+              "slot": 8,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.00351562793366611,
+              "flightBias": 0.12023285776376724,
+              "takeoffTendency": 0.37654244899749756,
+              "flightTendency": 0.08527380228042603
+            },
+            {
+              "slot": 12,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.07487502694129944,
+              "flightBias": 0.19107170403003693,
+              "takeoffTendency": -0.10006002336740494,
+              "flightTendency": -0.13306578993797302
+            },
+            {
+              "slot": 16,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.37173110246658325,
+              "flightBias": 0.22904863953590393,
+              "takeoffTendency": -0.10839665681123734,
+              "flightTendency": -0.2720165550708771
+            }
+          ]
+        },
+        {
+          "k": 170,
+          "tick": 0,
+          "wind": [
+            3205197338,
+            3222576302,
+            1044028141,
+            1075356977,
+            1083141259
+          ],
+          "tendencySeed": 3222749446,
+          "afterTendencies": 3397876822,
+          "slots": [
+            {
+              "slot": 4,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.09252510219812393,
+              "flightBias": -0.10873531550168991,
+              "takeoffTendency": 0.25015512108802795,
+              "flightTendency": -0.017232785001397133
+            },
+            {
+              "slot": 8,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.00351562793366611,
+              "flightBias": 0.12023285776376724,
+              "takeoffTendency": 0.12914416193962097,
+              "flightTendency": -0.14128543436527252
+            },
+            {
+              "slot": 12,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.07487502694129944,
+              "flightBias": 0.19107170403003693,
+              "takeoffTendency": 0.19421979784965515,
+              "flightTendency": -0.1513005942106247
+            },
+            {
+              "slot": 16,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.37173110246658325,
+              "flightBias": 0.22904863953590393,
+              "takeoffTendency": 0.060879338532686234,
+              "flightTendency": -0.08191168308258057
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "team-two-942279691-checkpoint",
+      "mode": "team",
+      "preset": 942279691,
+      "menuSeed": 942279691,
+      "rosterSeed": 942279691,
+      "scratch": 0,
+      "afterRoster": 522784691,
+      "afterScratch": 0,
+      "hills": [
+        {
+          "k": 105,
+          "tick": 0,
+          "wind": [
+            3210804022,
+            3221449709,
+            1048703424,
+            1074721694,
+            1082776355
+          ],
+          "tendencySeed": 1292750537,
+          "afterTendencies": 3905648601,
+          "slots": [
+            {
+              "slot": 4,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.09551164507865906,
+              "flightBias": 0.08244534581899643,
+              "takeoffTendency": 0.207302063703537,
+              "flightTendency": 0.12350331991910934
+            },
+            {
+              "slot": 8,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.04454318434000015,
+              "flightBias": -0.11840276420116425,
+              "takeoffTendency": -0.32279935479164124,
+              "flightTendency": -0.19282612204551697
+            },
+            {
+              "slot": 12,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.051503948867321014,
+              "flightBias": -0.1949782818555832,
+              "takeoffTendency": 0.2070223093032837,
+              "flightTendency": -0.19982503354549408
+            },
+            {
+              "slot": 16,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.026904508471488953,
+              "flightBias": -0.13131596148014069,
+              "takeoffTendency": 0.020025229081511497,
+              "flightTendency": 0.11822870373725891
+            }
+          ]
+        },
+        {
+          "k": 170,
+          "tick": 0,
+          "wind": [
+            3210804022,
+            3221449709,
+            1048703424,
+            1074721694,
+            1082776355
+          ],
+          "tendencySeed": 1292750537,
+          "afterTendencies": 3905648601,
+          "slots": [
+            {
+              "slot": 4,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.09551164507865906,
+              "flightBias": 0.08244534581899643,
+              "takeoffTendency": 0.207302063703537,
+              "flightTendency": 0.12350331991910934
+            },
+            {
+              "slot": 8,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.04454318434000015,
+              "flightBias": -0.11840276420116425,
+              "takeoffTendency": -0.32279935479164124,
+              "flightTendency": -0.19282612204551697
+            },
+            {
+              "slot": 12,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": -0.051503948867321014,
+              "flightBias": -0.1949782818555832,
+              "takeoffTendency": 0.2070223093032837,
+              "flightTendency": -0.19982503354549408
+            },
+            {
+              "slot": 16,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.026904508471488953,
+              "flightBias": -0.13131596148014069,
+              "takeoffTendency": 0.020025229081511497,
+              "flightTendency": 0.11822870373725891
+            }
+          ]
+        }
+      ],
+      "resume": {
+        "k": 170,
+        "tick": 0,
+        "wind": [
+          3175554412,
+          1058983579,
+          1046569787,
+          1059015486,
+          1070797423
+        ],
+        "tendencySeed": 129315839,
+        "afterTendencies": 951219343,
+        "slots": [
+          {
+            "slot": 4,
+            "cpu": true,
+            "difficulty": 4,
+            "level": 4,
+            "takeoffBias": 0.09551164507865906,
+            "flightBias": 0.08244534581899643,
+            "takeoffTendency": -0.2943612039089203,
+            "flightTendency": -0.04635252803564072
+          },
+          {
+            "slot": 8,
+            "cpu": true,
+            "difficulty": 4,
+            "level": 4,
+            "takeoffBias": -0.04454318434000015,
+            "flightBias": -0.11840276420116425,
+            "takeoffTendency": 0.1822667121887207,
+            "flightTendency": -0.3506067991256714
+          },
+          {
+            "slot": 12,
+            "cpu": true,
+            "difficulty": 4,
+            "level": 4,
+            "takeoffBias": -0.051503948867321014,
+            "flightBias": -0.1949782818555832,
+            "takeoffTendency": -0.50656658411026,
+            "flightTendency": 0.6151971817016602
+          },
+          {
+            "slot": 16,
+            "cpu": true,
+            "difficulty": 4,
+            "level": 4,
+            "takeoffBias": 0.026904508471488953,
+            "flightBias": -0.13131596148014069,
+            "takeoffTendency": 0.0868912860751152,
+            "flightTendency": -0.18410290777683258
+          }
+        ],
+        "clockSeed": 129315839,
+        "saveSha256": "8003b25c036f3e4da5bf8ab359a0af1f648961892fec4c390c75584ef7ab92a6"
+      }
+    },
+    {
+      "name": "world-two-83888389-checkpoint",
+      "mode": "world",
+      "preset": 83888389,
+      "menuSeed": 83888389,
+      "rosterSeed": 83888389,
+      "scratch": 0,
+      "afterRoster": 2328983769,
+      "afterScratch": 0,
+      "hills": [
+        {
+          "k": 105,
+          "tick": 0,
+          "wind": [
+            1059978437,
+            3230554403,
+            1039300137,
+            1083179008,
+            1083942371
+          ],
+          "tendencySeed": 3484833971,
+          "afterTendencies": 2236099323,
+          "slots": [
+            {
+              "slot": 9,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.24285876750946045,
+              "flightBias": 0.03240841627120972,
+              "takeoffTendency": 0.034572385251522064,
+              "flightTendency": -0.3666239380836487
+            },
+            {
+              "slot": 13,
+              "cpu": true,
+              "difficulty": 0,
+              "level": 0,
+              "takeoffBias": -1.16808021068573,
+              "flightBias": -1.3396140336990356,
+              "takeoffTendency": -0.4505752623081207,
+              "flightTendency": -0.016357921063899994
+            }
+          ]
+        },
+        {
+          "k": 170,
+          "tick": 0,
+          "wind": [
+            1059978437,
+            3230554403,
+            1039300137,
+            1083179008,
+            1083942371
+          ],
+          "tendencySeed": 3484833971,
+          "afterTendencies": 2236099323,
+          "slots": [
+            {
+              "slot": 9,
+              "cpu": true,
+              "difficulty": 4,
+              "level": 4,
+              "takeoffBias": 0.24285876750946045,
+              "flightBias": 0.03240841627120972,
+              "takeoffTendency": 0.034572385251522064,
+              "flightTendency": -0.3666239380836487
+            },
+            {
+              "slot": 13,
+              "cpu": true,
+              "difficulty": 0,
+              "level": 0,
+              "takeoffBias": -1.16808021068573,
+              "flightBias": -1.3396140336990356,
+              "takeoffTendency": -0.4505752623081207,
+              "flightTendency": -0.016357921063899994
+            }
+          ]
+        }
+      ],
+      "resume": {
+        "k": 170,
+        "tick": 0,
+        "wind": [
+          3210804022,
+          3221449709,
+          1048703424,
+          1074721694,
+          1082776355
+        ],
+        "tendencySeed": 942279691,
+        "afterTendencies": 1124166995,
+        "slots": [
+          {
+            "slot": 9,
+            "cpu": true,
+            "difficulty": 4,
+            "level": 4,
+            "takeoffBias": 0.24285876750946045,
+            "flightBias": 0.03240841627120972,
+            "takeoffTendency": 0.09990233927965164,
+            "flightTendency": 0.31423890590667725
+          },
+          {
+            "slot": 13,
+            "cpu": true,
+            "difficulty": 0,
+            "level": 0,
+            "takeoffBias": -1.16808021068573,
+            "flightBias": -1.3396140336990356,
+            "takeoffTendency": -0.34621214866638184,
+            "flightTendency": 0.207302063703537
+          }
+        ],
+        "clockSeed": 942279691,
+        "saveSha256": "b1e6abf2261c47d25aec3adaa38b47b56252e9f1406b26464731fdcd1585cbbb"
+      }
+    }
+  ]
+}

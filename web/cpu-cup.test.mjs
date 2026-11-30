@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTeamCup, createWorldCup, loadTeamCup, loadWorldCup } from './cup.mjs';
+import { initializeWind } from '../analysis/wind.mjs';
 import { defaultHill, hills } from './hills.mjs';
 import { createCpuRun, createRun, readReplay } from './simulation.mjs';
 
@@ -37,7 +38,8 @@ test('CPU opponents keep their cup profile and display preference after reloadin
 
 test('CPU jumps use the normal fixed-tick replay format', () => {
   for (const hill of [hills[0], defaultHill, hills.at(-1)]) {
-    const cup = createWorldCup([], [hill.id], [], { opponents: [opponent] });
+    const cup = createWorldCup([], [hill.id], [], { opponents: [opponent], profileSeed: 502 });
+    cup.beginHill(initializeWind(525), 525);
     const run = createCpuRun(hill, 525, cup.nextJump().cpu);
     while (run.step()) {}
     const replay = readReplay(run.exportReplay());

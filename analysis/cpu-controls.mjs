@@ -2,13 +2,15 @@ import { centeredNoise, GameRandom } from './game-random.mjs';
 
 const single = Math.fround;
 const difficultyNoise = [4, 3, 2, 1, single(0.2)];
+export const worldCupCpuLevels = [4, 3, 2, 1, 0, 5, 5, 5];
+export const teamCupCpuLevels = [2, 2, 3, 4];
 
 // The two biases are chosen once per cup. Noise at each hill is a separate draw.
-export function createCpuProfile(random, level) {
+export function createCpuProfile(random, level, noiseLevel = level) {
   const scale = difficultyNoise[level];
   const bias = () => {
     const sign = 2 * random.below(2) - 1;
-    return single(sign * scale * 0.3 + centeredNoise(random, 6) * (scale / 10 + 0.3));
+    return single(sign * scale * 0.3 + centeredNoise(random, 6) * (difficultyNoise[noiseLevel] / 10 + 0.3));
   };
   return { takeoffBias: bias(), flightBias: bias(), level };
 }

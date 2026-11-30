@@ -1,12 +1,12 @@
 import { jumpPoints } from '../analysis/jump-judging.mjs';
 import { createCpuProfile, cpuProfileForHill } from '../analysis/cpu-controls.mjs';
 import { GameRandom } from '../analysis/game-random.mjs';
-import { decodeWind, encodeWind } from '../analysis/wind.mjs';
+import { decodeWind, dosTimeSeed, encodeWind } from '../analysis/wind.mjs';
 import { hills } from './hills.mjs';
 
 const worldCupPoints = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15];
 const teamCupPoints = [200, 160, 120, 100];
-const version = 2;
+const version = 3;
 const kPoints = new Map(hills.map(hill => [hill.id, hill.kPoint]));
 
 function validName(name) {
@@ -15,6 +15,27 @@ function validName(name) {
 
 function validLevel(level) {
   return Number.isInteger(level) && level >= 0 && level <= 4;
+}
+
+function validDifficulty(level) {
+  return validLevel(level) || level === 5;
+}
+
+function restoreCpuProfiles(profiles, entrants) {
+  if (!Array.isArray(profiles) || profiles.length !== entrants.length) throw new Error('Invalid saved CPU profiles.');
+  return entrants.map((entrant, index) => {
+    const group = profiles[index];
+    const count = entrant.cpuLevel === undefined ? 0 : entrant.members.length;
+    if (!Array.isArray(group) || group.length !== count) throw new Error('Invalid saved CPU profiles.');
+    return group.map(profile => {
+      const { takeoffBias, flightBias, level } = profile ?? {};
+      if (!validLevel(level) || (entrant.cpuLevel !== 5 && level !== entrant.cpuLevel)
+          || ![takeoffBias, flightBias].every(value => Number.isFinite(value) && Math.fround(value) === value)) {
+        throw new Error('Invalid saved CPU profiles.');
+      }
+      return { takeoffBias, flightBias, level };
+    });
+  });
 }
 
 function rank(scores) {
@@ -26,9 +47,10 @@ function rank(scores) {
   });
 }
 
-export function createWorldCup(names, hillIds, history = [], { opponents = [], watchOpponents = true, wind } = {}) {
+export function createWorldCup(names, hillIds, history = [], options = {}) {
+  const { opponents = [], watchOpponents = true } = options;
   if (!Array.isArray(opponents) || opponents.length > 8 || opponents.some(opponent =>
-    !validName(opponent?.name) || !validLevel(opponent.level))) {
+    !validName(opponent?.name) || !validDifficulty(opponent.level))) {
     throw new Error('Choose up to eight CPU opponents.');
   }
   if (!Array.isArray(names) || names.length + opponents.length < 1 || names.length + opponents.length > 16
@@ -40,25 +62,28 @@ export function createWorldCup(names, hillIds, history = [], { opponents = [], w
   const cpuOpponents = opponents.map(({ name, level }) => ({ name: name.trim(), level }));
   entrants.push(...cpuOpponents.map(({ name, level }) => ({ name, members: [name], cpuLevel: level })));
   const roster = cpuOpponents.length ? { players, opponents: cpuOpponents, watchOpponents } : { players };
-  return createCup(entrants, hillIds, history, false, roster, wind);
+  return createCup(entrants, hillIds, history, false, roster, options);
 }
 
-export function createTeamCup(teams, hillIds, history = [], { watchOpponents = false, wind } = {}) {
+export function createTeamCup(teams, hillIds, history = [], options = {}) {
+  const { watchOpponents = false } = options;
   if (!Array.isArray(teams) || teams.length < 1 || teams.length > 4 || teams.some(team => !validName(team?.name)
     || !Array.isArray(team.members) || team.members.length !== 4 || !team.members.every(validName))) {
     throw new Error('Enter one to four teams with four jumper names each. Names can be up to 40 characters.');
   }
-  if (teams.some(team => team.cpuLevel !== undefined && !validLevel(team.cpuLevel))) throw new Error('Invalid CPU level.');
+  if (teams.some(team => team.cpuLevel !== undefined && !validDifficulty(team.cpuLevel))) throw new Error('Invalid CPU level.');
   const entrants = teams.map(team => ({
     name: team.name.trim(), members: team.members.map(name => name.trim()),
     ...(team.cpuLevel === undefined ? {} : { cpuLevel: team.cpuLevel }),
   }));
   const roster = entrants.some(team => team.cpuLevel !== undefined)
     ? { teams: entrants, watchOpponents } : { teams: entrants };
-  return createCup(entrants, hillIds, history, true, roster, wind);
+  return createCup(entrants, hillIds, history, true, roster, options);
 }
 
-function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
+function createCup(entrants, hillIds, history, teamCup, roster, {
+  wind: initialWind, profileSeed = dosTimeSeed(new Date()), profileScratch = 0, cpuProfiles, legacyProfiles = false,
+}) {
   const title = teamCup ? 'Team Cup' : 'World Cup';
   const pointsByPlace = teamCup ? teamCupPoints : worldCupPoints;
   const teamSize = entrants[0].members.length;
@@ -68,12 +93,30 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
   }
   const schedule = hillIds.slice();
   const jumpsPerHill = 2 * teamSize * entrants.length;
-  // Northline seeds its local roster reproducibly, including when the cup is resumed.
-  const opponentRandom = new GameRandom(502);
-  const baseProfiles = entrants.map(({ members, cpuLevel }) => cpuLevel === undefined ? []
-    : members.map(() => createCpuProfile(opponentRandom, cpuLevel)));
-  const nextProfiles = () => baseProfiles.map(profiles => profiles.map(profile => cpuProfileForHill(opponentRandom, profile)));
-  let profiles = nextProfiles();
+  // The native Team Cup stores jumper slots member-first, then by team.
+  const cpuSlots = [];
+  for (let member = 0; member < teamSize; member++) {
+    for (const [player, entrant] of entrants.entries()) {
+      if (entrant.cpuLevel !== undefined) cpuSlots.push([player, member]);
+    }
+  }
+  const opponentRandom = new GameRandom(profileSeed);
+  const baseProfiles = cpuProfiles ? restoreCpuProfiles(cpuProfiles, entrants) : entrants.map(() => []);
+  if (legacyProfiles) {
+    for (const [player, entrant] of entrants.entries()) {
+      if (entrant.cpuLevel === 5) throw new Error('Invalid saved CPU profiles.');
+      if (entrant.cpuLevel !== undefined) baseProfiles[player] = entrant.members.map(() => createCpuProfile(opponentRandom, entrant.cpuLevel));
+    }
+  } else if (!cpuProfiles) {
+    for (const [player, member] of cpuSlots) {
+      const difficulty = entrants[player].cpuLevel;
+      if (difficulty === 5) profileScratch = opponentRandom.below(5);
+      const level = difficulty === 5 ? profileScratch : difficulty;
+      // The native Team Cup's fixed-level path uses the last random level for its noise span.
+      baseProfiles[player][member] = createCpuProfile(opponentRandom, level, teamCup ? profileScratch : level);
+    }
+  }
+  let profiles = baseProfiles;
   const cupScores = entrants.map(() => 0);
   const events = [];
   const jumps = [];
@@ -93,9 +136,15 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
     return events.length > 0 && atHillBoundary() && wind === undefined;
   }
 
-  function beginHill(weather) {
+  function beginHill(weather, tendencySeed = dosTimeSeed(new Date())) {
     if (!atHillBoundary() || wind !== undefined) throw new Error('The hill has already started.');
     wind = decodeWind(encodeWind(weather));
+    const random = new GameRandom(tendencySeed);
+    profiles = baseProfiles.map(group => group.slice());
+    for (const [player, member] of cpuSlots) {
+      profiles[player][member] = cpuProfileForHill(random, baseProfiles[player][member]);
+    }
+    return random.seed;
   }
 
   function nextJump() {
@@ -106,7 +155,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
       jumpNumber: jumps.length + 1 };
     if (teamCup) Object.assign(next, { teamName: entrant.name, member: member + 1 });
     if (profiles[player][member]) Object.assign(next, {
-      cpu: profiles[player][member], watchOpponent: roster.watchOpponents !== false,
+      cpu: { ...profiles[player][member] }, watchOpponent: roster.watchOpponents !== false,
     });
     if (wind) next.wind = { ...wind };
     return next;
@@ -154,7 +203,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
     });
     events.push({ hillId, results });
     wind = undefined;
-    if (events.length < schedule.length) profiles = nextProfiles();
+    profiles = baseProfiles;
     round = 1;
     order = rank(cupScores).map(entry => entry.player).reverse();
     eventScores = entrants.map(() => 0);
@@ -166,11 +215,18 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
   if (initialWind && (jumps.length === 0 || !atHillBoundary() && events.length < schedule.length)) {
     wind = decodeWind(encodeWind(initialWind));
   }
+  if (legacyProfiles && events.length < schedule.length) {
+    for (let event = 0; event <= events.length; event++) {
+      profiles = baseProfiles.map(group => group.map(profile => cpuProfileForHill(opponentRandom, profile)));
+    }
+  }
   return {
     beginHill,
     nextJump,
     recordJump,
     get canSave() { return canSave(); },
+    get rosterSeed() { return opponentRandom.seed; },
+    get profileScratch() { return profileScratch; },
     get eventCount() { return schedule.length; },
     get eventResults() {
       const scores = eventScores.map((score, player) => attempts[player].length ? score : -Infinity);
@@ -184,7 +240,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
     },
     save() {
       if (!canSave()) throw new Error('Save after completing a hill, before continuing to the next.');
-      return JSON.stringify({ version, ...roster, schedule, jumps });
+      return JSON.stringify({ version, ...roster, schedule, jumps, cpuProfiles: baseProfiles });
     },
   };
 }
@@ -192,10 +248,14 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
 function loadCup(json, create, rosterKey, title) {
   const saved = JSON.parse(json);
   const invalid = `Invalid ${title} save.`;
-  if ((saved?.version !== 1 && saved?.version !== version) || !Array.isArray(saved.jumps)) throw new Error(invalid);
+  if (![1, 2, version].includes(saved?.version) || !Array.isArray(saved.jumps)
+      || (saved.version === version && !Array.isArray(saved.cpuProfiles))) throw new Error(invalid);
   const wind = saved.version === 1 && saved.wind !== undefined ? decodeWind(saved.wind) : undefined;
-  const cup = create(saved[rosterKey], saved.schedule, saved.jumps, { ...saved, wind });
-  if (saved.version === version && !cup.canSave) throw new Error(invalid);
+  const cup = create(saved[rosterKey], saved.schedule, saved.jumps, {
+    ...saved, wind, cpuProfiles: saved.version === version ? saved.cpuProfiles : undefined,
+    legacyProfiles: saved.version < version, profileSeed: 502, profileScratch: 0,
+  });
+  if (saved.version >= 2 && !cup.canSave) throw new Error(invalid);
   return cup;
 }
 
