@@ -289,6 +289,8 @@ function resumeJump(now) {
 
 function endJump(now) {
   if (!session || session.ended) return;
+  if (session.pausedAt === null) advance(now);
+  if (session.ended) return;
   const { cupTurn } = session;
   pauseDialog.close();
   session = null;

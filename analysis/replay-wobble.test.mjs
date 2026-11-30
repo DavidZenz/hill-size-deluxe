@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { defaultHill } from '../web/hills.mjs';
+import { defaultHill, hills } from '../web/hills.mjs';
 import { createPracticeRun, createRun, readReplay, replayInput } from '../web/simulation.mjs';
 import { finlandK105 } from './finland-k105.mjs';
 import { advanceFlightStyle } from './jump-judging.mjs';
@@ -88,4 +88,41 @@ test('DOS carries ski wobble from an interrupted replay into Practice on another
   practice.step();
   assert.equal(practice.state.tick, nextGate.tick);
   assert.deepEqual(practice.state.wobble, [0, 0, ...skiPair(nextGate)]);
+});
+
+test('Replay Studio processes the Escape tick before handing ski wobble to Practice', () => {
+  const { columns: fields, frames, key, replaySha256, runs } = JSON.parse(gunzipSync(readFileSync(
+    new URL('./fixtures/dos-replay-escape.json.gz', import.meta.url),
+  )));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), replaySha256);
+  assert.equal(runs.length, 2);
+  assert.deepEqual(runs.map(run => run.cycles), [45_000, 40_000]);
+  assert.equal(frames.length, key.tick - 1);
+  const run = createRun(hill, replay.wind.seed, { automaticGate: false, wind: replay.wind });
+  let flightStyle = { cost: 0, airSeconds: 0, prepSeconds: 0 };
+  for (const frame of frames) {
+    const row = Object.fromEntries(fields.map((field, index) => [field, frame[index]]));
+    const { left, right, motionY } = replay.inputAt(row.tick);
+    run.step({ buttons: left | (right << 1), dx: 0, dy: motionY, buttonChanges: [] });
+    const { tick, phase, motion, wind, wobble, animation } = run.state;
+    flightStyle = advanceFlightStyle(flightStyle, run.previous, motion);
+    assert.deepEqual([tick, phase, motion.x, motion.height, motion.velocityX, motion.velocityDown, motion.speed,
+      Number(motion.airborne), wind.seed, ...wobble, animation.firstSurfaceAngle, animation.secondSurfaceAngle,
+      flightStyle.cost, flightStyle.airSeconds, flightStyle.prepSeconds],
+    [row.tick, row.phase, row.x, row.height, row.vx, row.vy, row.speed, row.airborne, row.weatherSeed,
+      row.wobble1, row.wobble2, row.wobble3, row.wobble4, row.ski1, row.ski2, row.style, row.airTime, row.landingTime],
+    `DOS draw on tick ${row.tick}`);
+  }
+  const exitPair = run.state.wobble.slice(2);
+  for (const { stopped, afterWait } of runs) {
+    assert.deepEqual([stopped.tick, stopped.phase, stopped.replaying, stopped.exit], [key.tick, 7, 0, 1]);
+    assert.deepEqual(afterWait, stopped);
+    assert.deepEqual(skiPair(stopped), exitPair);
+  }
+  const { practice: nextGate } = runs[1];
+  assert.equal(nextGate.k, 170);
+  const practice = createPracticeRun(hills.find(candidate => candidate.kPoint === nextGate.k), { skiWobble: exitPair });
+  practice.step();
+  assert.deepEqual([practice.state.tick, ...practice.state.wobble],
+    [nextGate.tick, nextGate.wobble1, nextGate.wobble2, nextGate.wobble3, nextGate.wobble4]);
 });

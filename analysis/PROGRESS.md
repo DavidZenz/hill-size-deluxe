@@ -947,3 +947,11 @@ Player 1 won Finland and Players 2 and 3 shared second with −258.0 each. Switz
 Chromium completed the same outcomes on Raven Ridge K105 and Iron Ledge K170. It saved after the first hill, reloaded the page and verified the resumed starting order, the second-round order and the final tie.
 
 All **544 tests** passed and the production build succeeded.
+
+### Replay exit between browser frames
+
+Two DOS Replay Studio captures supplied Escape at the keyboard polling boundary at EXE `0x1cdc0`. The game finished tick **520**, then returned to the replay menu and held that state. The independent captures agree across all **519 completed draws** before the return. The next Switzerland K170 Practice gate retained the ski wobble pair from tick 520 and reset the other two wobble fields. [DOS traces](fixtures/dos-replay-escape.json.gz) · [Replay regression](replay-wobble.test.mjs)
+
+Northline now consumes elapsed replay ticks through the Escape event before switching sessions. Chromium suppressed rendering between ticks **500 and 520** and verified that the next Practice recording carries tick 520's ski wobble. Stopping through the pause menu after a 60-second wait carries the same pair from the frozen tick. [Chromium verification](browser-replay-exit-check.mjs)
+
+All **545 tests** passed and the production build succeeded.
