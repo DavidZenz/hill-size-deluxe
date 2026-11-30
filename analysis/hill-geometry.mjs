@@ -17,8 +17,10 @@ export function landingArcLength(start, end, slopeAt, total = 0) {
 }
 
 export function reportedLandingDistance(total) {
-  const distance = single(Math.trunc(total * 100) / 100);
-  return { distance, scoringDistance: single(Math.trunc(distance * 2) / 2) };
+  // EXE 0x1aadb–0x1ab22 converts each scaled distance through a signed
+  // integer. Converting that integer back makes a truncated zero positive.
+  const distance = single(Math.trunc(total * 100) / 100 + 0);
+  return { distance, scoringDistance: single(Math.trunc(distance * 2) / 2 + 0) };
 }
 
 // A profile supplies the inrun and landing curves and their local slopes.

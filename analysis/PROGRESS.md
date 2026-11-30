@@ -979,3 +979,13 @@ Seven Finland K105 DOS captures exercised the final judging arithmetic on tick *
 DOS converts the subtotal to an integer number of tenths before storing it as a float. A subtotal of `−0.0000019073486328125` therefore stores **+0** with bits `0x00000000`. Hill Size Deluxe now stores and displays **0** for that case and preserves the adjacent **−0.1** and **0.1** scores. The World Cup regression feeds the two measured results through its standard accumulator and checks the second-round preview and final standings.
 
 All **556 tests** passed and the production build succeeded.
+
+### Contact at the takeoff lip and distances near zero
+
+Two independent DOSBox runs per case captured **129 consecutive tick samples** summed across six Finland K105 probes. The local replay runs normally through tick **350**. At EXE `0x20bc2`, the probe sets the airborne inputs for tick **351**. The hook at `0x211dc` records the integrated position and velocity before the terrain check and restores the original body-force scale. The captures then follow the native motion, animation, judging and rollout through full stop. [DOS observations](fixtures/finland-k105-contact-boundary-dos.json.gz) · [Regression](contact-boundary.test.mjs)
+
+At exactly the lip, DOS tests for contact against the inrun height and snaps a contacting jumper to the lower ground surface. One binary32 step above the inrun height delays touchdown until tick **352**. The case immediately before the lip lands on tick **351**, falls with type **1**, and stops on tick **467**. A vertical touchdown probe also confirms the existing **π minus the incoming surface angle** calculation when horizontal velocity is zero.
+
+Immediately after the lip, the landing offset can make the measured arc length slightly negative. DOS converts it to an integer number of centimetres before storing the measured distance, and to an integer number of half-metres for scoring (EXE `0x1aadb–0x1ab22`). The simulator now matches the raw **+0** bits when either conversion truncates to zero. The reverse-motion case retains its displayed **−0.01 m** and scores at **0 m**.
+
+All **562 tests** passed and the production build succeeded.
