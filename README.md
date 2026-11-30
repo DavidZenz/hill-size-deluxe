@@ -1,0 +1,34 @@
+# Northline Ski Jumping
+
+Northline is a standalone Three.js browser game with 32 independently designed hills from K50 to K250. Raven Ridge K105 is the starting hill. Practice runs include inrun, takeoff, flight, telemark or two-footed landing, falls, and rollout to a full stop with five judge marks.
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the address printed by Vite. The 3D view uses WebGL 2. The hill profile and simulation remain playable if WebGL 2 is unavailable.
+
+- **Keyboard** — Select **Start jump**. Hold **Z + X** together at the lip, then release after takeoff. Use **↑ / ↓** for pitch. Press **Z** or **X** for a telemark, or both for a two-footed landing.
+- **Mouse** — Select **Use mouse** to lock the pointer, then use both mouse buttons and vertical movement. Press **Esc** to release it.
+- **Touchscreen** — Use the on-screen buttons. Press **Z** and **X** with two fingers to take off.
+
+Use **Watch demo** to see the timing on the selected hill. Personal bests save in the browser. **Replays** plays the last completed jump and downloads or opens Northline's 70 Hz JSON replay files.
+
+## Build and verify
+
+```sh
+npm run test:web
+npm run build
+npm run preview
+```
+
+The production build is in `dist/` and can be served by a static web server.
+
+The Northline tests verify a clean landing and a fall on each of the 32 hills. Exported replays reproduce every simulation state through full stop.
+
+## Add a hill
+
+Add a roster entry in [web/hills.mjs](web/hills.mjs) with a unique name, K-point, inrun steepness factor and terrain bank parameter. The course generator supplies the starting gate, inrun, lip, landing slope, outrun and K-point marker to both the renderer and simulation. Roster entries derive their replay IDs from their names, so preserve the ID when renaming a previously released hill.

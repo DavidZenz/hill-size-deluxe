@@ -1,0 +1,422 @@
+import { attachBrowserMouse, tickHz } from '../analysis/fixed-tick-input.mjs';
+import { hills, defaultHill } from './hills.mjs';
+import { createLiveJumpInput } from './live-jump-input.mjs';
+import { createRun, demoInput, readReplay, timingCue } from './simulation.mjs';
+import { createSlopeView } from './slope-view.mjs';
+
+const byId = id => document.getElementById(id);
+const elements = Object.fromEntries([
+  'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-button', 'fullscreen',
+  'phase-label', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status', 'hill-select', 'hill-count', 'setup-class',
+  'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'judges',
+  'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
+  'replay-description', 'replay-watch', 'replay-save', 'replay-file', 'replay-notice',
+].map(id => [id, byId(id)]));
+
+const tickMs = 1000 / tickHz;
+const storageKey = 'northline.practice.v1';
+const defaultSeed = 502;
+const meters = value => `${value.toFixed(2)} m`;
+const profileCanvas = elements.profile;
+const profileContext = profileCanvas.getContext('2d');
+const cueTitle = elements.cue.querySelector('strong');
+const cueHelp = elements.cue.querySelector('span');
+const controlDialog = elements['controls-dialog'];
+const replayDialog = elements['replays-dialog'];
+const inputs = { keyboard: 0, mouse: 0, touch: 0 };
+const pitchInputs = { keyboard: 0, touch: 0 };
+const touchPointers = new Map();
+const inputButtons = new Map([['z', 1], ['x', 2]]);
+const pitchButtons = new Map([['ArrowUp', 1], ['ArrowDown', 2]]);
+const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const coarsePointer = window.matchMedia('(pointer: coarse)');
+
+let preferences = {};
+try { preferences = JSON.parse(localStorage.getItem(storageKey) ?? '{}') ?? {}; } catch { /* Private storage is optional. */ }
+const best = new Map(Object.entries(preferences.best ?? {}).filter(([, value]) => Number.isFinite(value)));
+let hill = hills.find(candidate => candidate.id === preferences.hill) ?? defaultHill;
+let seed = defaultSeed;
+let run = createRun(hill, seed);
+let session = null;
+let lastReplay;
+let resultShown = null;
+let cameraMode = 'follow';
+let lastFrame = performance.now();
+let view;
+const guide = elements['guide-toggle'];
+guide.checked = preferences.guide !== false;
+
+function savePreferences() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ hill: hill.id, guide: guide.checked, best: Object.fromEntries(best) })); }
+  catch { /* The app remains playable when storage is unavailable. */ }
+}
+
+function write(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+
+function notify(message, node = elements.notice) {
+  write(node, message);
+  node.hidden = !message;
+}
+
+for (const candidate of hills) {
+  elements['hill-select'].add(new Option(`${candidate.name} · K${candidate.kPoint}`, candidate.id));
+}
+write(elements['hill-count'], `${hills.length} hills`);
+
+function updateHill(hillToShow) {
+  hill = hillToShow;
+  write(elements['hill-title'], hill.name);
+  write(elements['hill-k'], `K${hill.kPoint}`);
+  write(elements['setup-k'], `K${hill.kPoint}`);
+  write(elements['hill-class'], hill.className);
+  write(elements['setup-class'], hill.className);
+  elements['hill-select'].value = hill.id;
+  write(elements['best-value'], best.has(hill.id) ? meters(best.get(hill.id)) : '—');
+  view?.setHill(hill);
+  savePreferences();
+}
+
+function timeline(timestamp, onSession = session) {
+  return (onSession.pausedAt ?? timestamp) - onSession.startedAt - onSession.pauseTime;
+}
+
+function setButton(source, mask, active, timestamp) {
+  if (!session?.input || session.ended) return;
+  const previous = inputs.keyboard | inputs.mouse | inputs.touch;
+  inputs[source] = active ? inputs[source] | mask : inputs[source] & ~mask;
+  const next = inputs.keyboard | inputs.mouse | inputs.touch;
+  for (const button of [1, 2]) {
+    if ((previous ^ next) & button) session.input.recordButton(timeline(timestamp), button, Boolean(next & button));
+  }
+}
+
+function setPitch(source, mask, active, timestamp) {
+  if (!session?.input || session.ended) return;
+  const previous = pitchInputs.keyboard | pitchInputs.touch;
+  pitchInputs[source] = active ? pitchInputs[source] | mask : pitchInputs[source] & ~mask;
+  const next = pitchInputs.keyboard | pitchInputs.touch;
+  if ((previous ^ next) & mask) {
+    session.input.recordPitch(timeline(timestamp), mask, Boolean(next & mask));
+  }
+}
+
+function resetControls(timestamp) {
+  for (const source of Object.keys(inputs)) {
+    for (const mask of [1, 2]) setButton(source, mask, false, timestamp);
+    inputs[source] = 0;
+  }
+  session?.input?.releasePitch(timeline(timestamp));
+  pitchInputs.keyboard = 0;
+  pitchInputs.touch = 0;
+  touchPointers.clear();
+}
+
+attachBrowserMouse(elements.scene, {
+  recordMove(time, dx, dy) {
+    if (session?.input && !session.ended && session.pausedAt === null) {
+      session.input.recordMove(timeline(time), Math.round(dx), Math.round(dy));
+    }
+  },
+  recordButton(time, mask, down) { setButton('mouse', mask, down, time); },
+  releaseButtons(time) { for (const mask of [1, 2]) setButton('mouse', mask, false, time); },
+}, { pointerLockOnly: true });
+
+elements.scene.addEventListener('contextmenu', event => {
+  if (document.pointerLockElement === elements.scene) event.preventDefault();
+});
+elements['lock-pointer'].addEventListener('click', async () => {
+  if (document.pointerLockElement) {
+    document.exitPointerLock();
+    return;
+  }
+  try {
+    try { await elements.scene.requestPointerLock({ unadjustedMovement: true }); }
+    catch (error) {
+      if (error.name !== 'NotSupportedError') throw error;
+      await elements.scene.requestPointerLock();
+    }
+  } catch {
+    notify('Mouse lock is unavailable. Use the keyboard controls.');
+  }
+});
+document.addEventListener('pointerlockchange', () => {
+  write(elements['lock-pointer'], document.pointerLockElement === elements.scene ? 'Release mouse' : 'Use mouse');
+});
+
+function keyboard(event, pressed) {
+  const action = inputButtons.get(event.key.toLowerCase());
+  const direction = pitchButtons.get(event.key);
+  const editing = controlDialog.open || replayDialog.open || event.target.closest?.('input, select, textarea');
+  if (pressed && editing) return;
+  if ((action || direction) && session?.input && !session.ended) {
+    event.preventDefault();
+    if (event.repeat) return;
+    if (action) setButton('keyboard', action, pressed, event.timeStamp);
+    if (direction) setPitch('keyboard', direction, pressed, event.timeStamp);
+  }
+  if (pressed && event.code === 'Space' && !event.repeat && !event.target.closest?.('button, a')) {
+    event.preventDefault();
+    if (!session || session.ended) start('live');
+  }
+}
+
+for (const control of document.querySelectorAll('.touch-controls button')) {
+  const update = control.dataset.action ? setButton : setPitch;
+  const mask = Number(control.dataset.action ?? control.dataset.pitch);
+  control.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !session?.input || session.ended || [...touchPointers.values()].includes(control)) return;
+    control.setPointerCapture(event.pointerId);
+    touchPointers.set(event.pointerId, control);
+    update('touch', mask, true, event.timeStamp);
+  });
+  for (const releaseEvent of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    control.addEventListener(releaseEvent, event => {
+      if (touchPointers.get(event.pointerId) !== control) return;
+      touchPointers.delete(event.pointerId);
+      update('touch', mask, false, event.timeStamp);
+    });
+  }
+}
+
+window.addEventListener('keydown', event => keyboard(event, true));
+window.addEventListener('keyup', event => keyboard(event, false));
+window.addEventListener('blur', event => resetControls(event.timeStamp));
+document.addEventListener('visibilitychange', () => {
+  if (!session || session.ended) return;
+  const now = performance.now();
+  if (document.hidden) {
+    resetControls(now);
+    session.pausedAt = now;
+  } else if (session.pausedAt !== null) {
+    session.pauseTime += now - session.pausedAt;
+    session.pausedAt = null;
+  }
+});
+
+function showResult(result) {
+  if (result === resultShown) return;
+  resultShown = result;
+  write(elements['result-label'], result ? result.disqualified ? 'No score' : result.fell ? 'Fall' : 'Clean landing' : '—');
+  elements['result-label'].classList.toggle('result-fall', Boolean(result?.fell));
+  write(elements['result-distance'], result && !result.disqualified ? result.distance.toFixed(2) : '—');
+  write(elements['result-points'], result ? number.format(result.total) : '—');
+  elements.judges.hidden = !result?.marks?.length || result.disqualified;
+  elements.judges.replaceChildren(...(result?.marks ?? []).map((mark, index) => {
+    const cell = document.createElement('span');
+    cell.textContent = mark.toFixed(1);
+    cell.title = `Judge ${index + 1}${result.counted[index] ? '' : ' · discarded'}`;
+    cell.classList.toggle('discarded', !result.counted[index]);
+    return cell;
+  }));
+  write(elements['result-note'], result
+    ? result.disqualified ? 'Return to the gate and try the takeoff again.' : run.phase === 'finished' ? 'Run complete.' : 'Rollout in progress.'
+    : 'Your results appear after the first landing.');
+}
+
+function syncReplayButtons() {
+  for (const id of ['play-last', 'replay-watch', 'replay-save']) elements[id].disabled = !lastReplay;
+  write(elements['replay-description'], lastReplay ? `${lastReplay.hill.name} · ${meters(lastReplay.distance)} · 70 Hz recording`
+    : 'Complete a jump to save and play its replay.');
+}
+
+function start(mode, recorded) {
+  resetControls(performance.now());
+  const isLive = mode === 'live';
+  if (recorded) updateHill(recorded.hill);
+  if (isLive) seed = (seed + 23) >>> 0;
+  run = createRun(hill, recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed), { automaticGate: !recorded });
+  session = {
+    mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
+    input: isLive ? createLiveJumpInput() : null,
+    recorded: recorded?.frames, demoHeld: 0,
+  };
+  if (coarsePointer.matches) elements.stage.scrollIntoView({ block: 'start' });
+  notify('');
+  write(elements['start-jump'].firstChild, 'Restart jump ');
+  showResult(null);
+}
+
+function finish() {
+  session.ended = true;
+  write(elements['start-jump'].firstChild, 'Start jump ');
+  if (run.result) write(elements['result-note'], run.result.disqualified ? 'Return to the gate and try the takeoff again.' : 'Run complete.');
+  if (session.mode === 'replay' || !run.result) return;
+  lastReplay = { hill, distance: run.result.distance, json: run.exportReplay() };
+  syncReplayButtons();
+  if (session.mode === 'live' && !run.result.fell && !run.result.disqualified
+    && run.result.distance > (best.get(hill.id) ?? 0)) {
+    best.set(hill.id, run.result.distance);
+    write(elements['best-value'], meters(run.result.distance));
+    savePreferences();
+  }
+}
+
+function advance(timestamp) {
+  if (!session || session.ended) return 1;
+  const elapsed = Math.max(0, timeline(timestamp));
+  if (session.input) {
+    session.input.advanceTo(elapsed, run.step);
+  } else {
+    const through = Math.floor(elapsed / tickMs);
+    while (run.ticks < through && run.phase !== 'finished') {
+      const frame = session.mode === 'demo' ? demoInput(run, hill, session.demoHeld) : session.recorded[run.ticks];
+      if (!frame) {
+        finish();
+        notify('Replay finished.');
+        break;
+      }
+      session.demoHeld = frame.buttons;
+      run.step(frame);
+    }
+  }
+  showResult(run.result);
+  if (run.phase === 'finished' && !session.ended) finish();
+  return session.ended ? 1 : Math.min(1, Math.max(0, (elapsed - run.ticks * tickMs) / tickMs));
+}
+
+function drawProfile() {
+  if (!profileContext) return;
+  const ctx = profileContext;
+  const rect = profileCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  const width = rect.width;
+  const height = rect.height;
+  if (width < 8 || height < 8) return;
+  if (profileCanvas.width !== Math.round(width * dpr) || profileCanvas.height !== Math.round(height * dpr)) {
+    profileCanvas.width = Math.round(width * dpr);
+    profileCanvas.height = Math.round(height * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const { geometry, finishX, kPointX } = hill;
+  const altitudeTop = geometry.inrunHeight(0) + 3;
+  const altitudeBottom = Math.min(geometry.landingHeight(finishX), geometry.landingHeight(finishX - 48)) - 6;
+  const xAt = x => 8 + (width - 16) * x / finishX;
+  const yAt = y => 5 + (height - 12) * (altitudeTop - y) / (altitudeTop - altitudeBottom);
+  ctx.beginPath();
+  for (let index = 0; index <= 120; index++) {
+    const x = finishX * index / 120;
+    ctx[index ? 'lineTo' : 'moveTo'](xAt(x), yAt(geometry.surfaceHeight(x)));
+  }
+  ctx.strokeStyle = '#6d8995';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.lineTo(width - 8, height - 3);
+  ctx.lineTo(8, height - 3);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(97,181,195,.10)';
+  ctx.fill();
+  for (const [x, color] of [[geometry.takeoffX, '#d1a65b'], [kPointX, '#e5a967']]) {
+    ctx.beginPath();
+    ctx.moveTo(xAt(x), 0);
+    ctx.lineTo(xAt(x), height - 3);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.62;
+    ctx.setLineDash([2, 3]);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([]);
+  const x = Math.min(finishX, Math.max(0, run.state.motion.x));
+  const y = Math.max(5, Math.min(height - 5, yAt(run.state.motion.height)));
+  ctx.beginPath();
+  ctx.arc(xAt(x), y, 4, 0, 2 * Math.PI);
+  ctx.fillStyle = '#57e2d1';
+  ctx.fill();
+}
+
+function frame(timestamp) {
+  const delta = Math.min(0.1, Math.max(0, (timestamp - lastFrame) / 1000));
+  lastFrame = timestamp;
+  const alpha = advance(timestamp);
+  view?.render(run, alpha, cameraMode, delta);
+  drawProfile();
+  const cue = timingCue(run, hill);
+  const mode = session?.mode;
+  write(elements['phase-label'], session?.pausedAt != null ? 'Paused' : mode === 'demo' && !session.ended
+    ? 'Demo' : mode === 'replay' && !session.ended ? 'Replay' : cue.label);
+  write(elements['profile-status'], cue.label);
+  write(cueTitle, cue.label);
+  write(cueHelp, guide.checked ? cue.action : '');
+  elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
+  write(elements['speed-value'], Math.round(run.state.motion.speed * 3.6).toString());
+  write(elements['live-distance'], run.result && !run.result.disqualified ? run.result.distance.toFixed(2) : '—');
+  const wind = run.state.wind.x;
+  const direction = Math.abs(wind) < 0.1 ? 'Calm' : wind < 0 ? 'headwind' : 'tailwind';
+  write(elements['wind-value'], direction === 'Calm' ? direction : `${Math.abs(wind).toFixed(1)} m/s ${direction}`);
+}
+
+elements['start-jump'].addEventListener('click', () => start('live'));
+elements['watch-demo'].addEventListener('click', () => start('demo'));
+guide.addEventListener('change', savePreferences);
+elements['hill-select'].addEventListener('change', () => {
+  resetControls(performance.now());
+  session = null;
+  updateHill(hills.find(candidate => candidate.id === elements['hill-select'].value));
+  run = createRun(hill, seed);
+  showResult(null);
+  write(elements['start-jump'].firstChild, 'Start jump ');
+});
+elements['camera-button'].addEventListener('click', () => {
+  cameraMode = cameraMode === 'follow' ? 'wide' : 'follow';
+  write(elements['camera-button'], cameraMode === 'wide' ? 'Wide' : 'Follow');
+});
+elements.fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await elements.stage.requestFullscreen();
+  } catch { notify('Fullscreen is unavailable in this browser.'); }
+});
+
+function showDialog(dialog) {
+  if (document.pointerLockElement) document.exitPointerLock();
+  resetControls(performance.now());
+  dialog.showModal();
+}
+elements['open-controls'].addEventListener('click', () => showDialog(controlDialog));
+elements['open-replays'].addEventListener('click', () => { syncReplayButtons(); showDialog(replayDialog); });
+function playLast() {
+  if (!lastReplay) return;
+  if (replayDialog.open) replayDialog.close();
+  start('replay', readReplay(lastReplay.json));
+}
+elements['play-last'].addEventListener('click', playLast);
+elements['replay-watch'].addEventListener('click', playLast);
+elements['replay-save'].addEventListener('click', () => {
+  if (!lastReplay) return;
+  const file = new Blob([lastReplay.json], { type: 'application/json' });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${lastReplay.hill.id}-northline.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+elements['replay-file'].addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 1_500_000) throw new Error('This replay file is too large.');
+    const replay = readReplay(await file.text());
+    notify('', elements['replay-notice']);
+    replayDialog.close();
+    start('replay', replay);
+  } catch (error) {
+    notify(error instanceof SyntaxError ? 'This file is not a valid replay.' : error.message, elements['replay-notice']);
+  }
+});
+
+try { view = createSlopeView(elements.scene); }
+catch {
+  elements['gl-error'].hidden = false;
+  write(elements['gl-error'], 'The 3D view needs WebGL 2. The hill profile and controls are still available.');
+  elements['camera-button'].disabled = true;
+}
+updateHill(hill);
+syncReplayButtons();
+frame(performance.now());
+if (view) view.setLoop(frame);
+else requestAnimationFrame(function renderFallback(time) { frame(time); requestAnimationFrame(renderFallback); });

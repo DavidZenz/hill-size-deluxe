@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101820">
+    <title>Northline Ski Jumping</title>
+    <link rel="icon" type="image/png" href="/icon.png">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Northline home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Northline <small>SKI JUMPING</small></span>
+      </a>
+      <div class="header-actions">
+        <button class="text-button" id="open-replays" type="button">Replays</button>
+        <button class="icon-button" id="open-controls" type="button" aria-label="Controls" title="Controls">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="session-heading">
+        <div>
+          <div class="eyebrow">Practice session</div>
+          <h1 id="hill-title">Raven Ridge</h1>
+          <p class="subtitle"><strong id="hill-k">K105</strong><span aria-hidden="true"> / </span><span id="hill-class">Normal hill</span></p>
+        </div>
+        <div class="session-stats" aria-label="Session conditions">
+          <div><small>WIND</small><b id="wind-value">—</b></div>
+          <div><small>PERSONAL BEST</small><b id="best-value">—</b></div>
+        </div>
+      </div>
+
+      <div class="practice-grid">
+        <section class="jump-view" aria-label="Live view">
+          <div class="stage" id="stage">
+            <div class="scene" id="scene"></div>
+            <div class="hud">
+              <div class="live-status"><i aria-hidden="true"></i><span id="phase-label">At the gate</span></div>
+              <div class="view-actions">
+                <button class="view-button" id="camera-button" type="button" aria-label="Switch camera" title="Switch camera">Follow</button>
+                <button class="view-button fullscreen" id="fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="view-bottom">
+              <div class="speed"><b id="speed-value">0</b><small>KM/H</small></div>
+              <p class="cue" id="cue" aria-live="polite"><strong>At the gate</strong><span>Start your jump</span></p>
+              <div class="stage-distance"><b id="live-distance">—</b><small>METERS</small></div>
+            </div>
+            <div class="touch-controls" aria-label="Touch controls">
+              <div>
+                <button type="button" data-pitch="1" aria-label="Pitch up">↑</button>
+                <button type="button" data-pitch="2" aria-label="Pitch down">↓</button>
+              </div>
+              <div>
+                <button type="button" data-action="1" aria-label="Left ski control">Z</button>
+                <button type="button" data-action="2" aria-label="Right ski control">X</button>
+              </div>
+            </div>
+            <div class="gl-error" id="gl-error" hidden></div>
+          </div>
+          <div class="course-strip">
+            <div class="profile-copy"><span>HILL PROFILE</span><b id="profile-status">Start gate</b></div>
+            <canvas id="profile" aria-label="Hill profile and skier position"></canvas>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="Practice setup and results">
+          <section class="panel setup-panel">
+            <div class="panel-heading"><h2>Practice setup</h2><small id="hill-count"></small></div>
+            <label class="field-label" for="hill-select">Hill</label>
+            <select id="hill-select" name="hill"></select>
+            <div class="setup-details"><span id="setup-class">Normal hill</span><strong id="setup-k">K105</strong></div>
+            <label class="switch-label"><input id="guide-toggle" type="checkbox" checked><span>Timing cues</span></label>
+            <button class="primary-button" id="start-jump" type="button">Start jump <span aria-hidden="true">↗</span></button>
+            <button class="secondary-button" id="watch-demo" type="button">Watch demo</button>
+          </section>
+
+          <section class="panel result-panel" aria-label="Latest jump results">
+            <div class="panel-heading"><h2>Latest jump</h2><small id="result-label">—</small></div>
+            <div class="result-summary">
+              <div><b id="result-distance">—</b><small>DISTANCE</small></div>
+              <div><b id="result-points">—</b><small>POINTS</small></div>
+            </div>
+            <div id="judges" class="judges" aria-label="Judge marks" hidden></div>
+            <p id="result-note" class="muted">Your results appear after the first landing.</p>
+            <button class="secondary-button" id="play-last" type="button" disabled>Play last replay</button>
+          </section>
+        </aside>
+      </div>
+
+      <div class="control-strip" aria-label="Controls summary">
+        <div><kbd>Z</kbd><kbd>X</kbd><span>Take off together</span></div>
+        <div><kbd>↑</kbd><kbd>↓</kbd><span>Adjust pitch</span></div>
+        <div><kbd>Z</kbd><span>or</span><kbd>X</kbd><span>Land</span></div>
+        <button class="text-button" id="lock-pointer" type="button">Use mouse</button>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+    </main>
+
+    <dialog id="controls-dialog" class="dialog">
+      <form method="dialog"><button class="icon-button dialog-close" aria-label="Close controls">×</button></form>
+      <h2>Controls</h2>
+      <dl>
+        <dt>Start</dt><dd>Click Start jump. The skier leaves the gate automatically.</dd>
+        <dt>Takeoff</dt><dd>Press <kbd>Z</kbd> and <kbd>X</kbd> together at the lip. Hold through takeoff, then release.</dd>
+        <dt>Flight</dt><dd>Use <kbd>↑</kbd> and <kbd>↓</kbd> to adjust pitch. Keep movements small.</dd>
+        <dt>Landing</dt><dd>Press either <kbd>Z</kbd> or <kbd>X</kbd> for a telemark. Press both for a two-footed landing.</dd>
+        <dt>Mouse</dt><dd>Use mouse locks the pointer for steering and enables both mouse buttons. Press <kbd>Esc</kbd> to release.</dd>
+        <dt>Touchscreen</dt><dd>Use the on-screen keys. Hold Z and X with two fingers to take off.</dd>
+      </dl>
+    </dialog>
+
+    <dialog id="replays-dialog" class="dialog">
+      <form method="dialog"><button class="icon-button dialog-close" aria-label="Close replays">×</button></form>
+      <h2>Replays</h2>
+      <p class="muted" id="replay-description">Complete a jump to save and play its replay.</p>
+      <div class="replay-actions">
+        <button type="button" class="primary-button" id="replay-watch" disabled>Play last replay</button>
+        <button type="button" class="secondary-button" id="replay-save" disabled>Download replay</button>
+        <label class="secondary-button upload-button">Open replay file<input id="replay-file" type="file" accept=".json,application/json"></label>
+      </div>
+      <p class="notice" role="status" id="replay-notice" hidden></p>
+    </dialog>
+    <script type="module" src="/main.mjs"></script>
+  </body>
+</html>

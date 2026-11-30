@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+/.playwright-mcp/
+
+# Local copy of the original DOS release and its saved files.
+/registered-dos/
+/DSJ.*
+/*.RPL
+/*.BAT
+/FILE_ID.DIZ
+/ORDER*.TXT
+/READ-*.TXT
+/VERSION.TXT
