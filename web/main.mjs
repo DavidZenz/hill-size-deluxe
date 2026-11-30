@@ -3,6 +3,7 @@ import { hills, defaultHill } from './hills.mjs';
 import { createLiveJumpInput } from './live-jump-input.mjs';
 import { createRun, demoInput, readReplay, timingCue } from './simulation.mjs';
 import { createSlopeView } from './slope-view.mjs';
+import { createWorldCupView } from './world-cup-view.mjs';
 
 const byId = id => document.getElementById(id);
 const elements = Object.fromEntries([
@@ -10,7 +11,7 @@ const elements = Object.fromEntries([
   'phase-label', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status', 'hill-select', 'hill-count', 'setup-class',
   'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'judges',
   'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
-  'replay-description', 'replay-watch', 'replay-save', 'replay-file', 'replay-notice',
+  'replay-description', 'replay-watch', 'replay-save', 'replay-file', 'replay-notice', 'open-cup', 'world-cup-dialog',
 ].map(id => [id, byId(id)]));
 
 const tickMs = 1000 / tickHz;
@@ -23,6 +24,7 @@ const cueTitle = elements.cue.querySelector('strong');
 const cueHelp = elements.cue.querySelector('span');
 const controlDialog = elements['controls-dialog'];
 const replayDialog = elements['replays-dialog'];
+const cupDialog = elements['world-cup-dialog'];
 const inputs = { keyboard: 0, mouse: 0, touch: 0 };
 const pitchInputs = { keyboard: 0, touch: 0 };
 const touchPointers = new Map();
@@ -154,7 +156,7 @@ document.addEventListener('pointerlockchange', () => {
 function keyboard(event, pressed) {
   const action = inputButtons.get(event.key.toLowerCase());
   const direction = pitchButtons.get(event.key);
-  const editing = controlDialog.open || replayDialog.open || event.target.closest?.('input, select, textarea');
+  const editing = controlDialog.open || replayDialog.open || cupDialog.open || event.target.closest?.('input, select, textarea');
   if (pressed && editing) return;
   if (pressed && event.code === 'KeyC' && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && view) {
     cameraSelect.value = cameraModes[(cameraSelect.selectedIndex + 1) % cameraModes.length];
@@ -231,30 +233,44 @@ function syncReplayButtons() {
     : 'Complete a jump to save and play its replay.');
 }
 
-function start(mode, recorded) {
+function setCupControls(jumping) {
+  for (const id of ['open-cup', 'open-replays', 'hill-select', 'start-jump', 'watch-demo', 'play-last']) {
+    elements[id].disabled = jumping;
+  }
+  if (!jumping) syncReplayButtons();
+}
+
+function start(mode, recorded, cupTurn) {
   resetControls(performance.now());
-  const isLive = mode === 'live';
+  const isLive = mode === 'live' || Boolean(cupTurn);
   if (recorded) updateHill(recorded.hill);
-  if (isLive) seed = (seed + 23) >>> 0;
-  run = createRun(hill, recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed), { automaticGate: !recorded });
+  if (cupTurn) updateHill(hills.find(candidate => candidate.id === cupTurn.hillId));
+  if (mode === 'live') seed = (seed + 23) >>> 0;
+  const runSeed = cupTurn ? defaultSeed + 23 * cupTurn.jumpNumber
+    : recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed);
+  run = createRun(hill, runSeed, { automaticGate: !recorded && !cupTurn });
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
     input: isLive ? createLiveJumpInput() : null,
-    recorded: recorded?.frames, demoHeld: 0,
+    recorded: recorded?.frames, demoHeld: 0, cupTurn,
   };
+  setCupControls(Boolean(cupTurn));
   if (coarsePointer.matches) elements.stage.scrollIntoView({ block: 'start' });
   notify('');
-  write(elements['start-jump'].firstChild, 'Restart jump ');
+  write(elements['start-jump'].firstChild, cupTurn ? 'World Cup jump ' : 'Restart jump ');
   showResult(null);
 }
 
 function finish() {
   session.ended = true;
   write(elements['start-jump'].firstChild, 'Start jump ');
-  if (run.result) write(elements['result-note'], run.result.disqualified ? 'Return to the gate and try the takeoff again.' : 'Run complete.');
+  if (run.result) write(elements['result-note'], run.result.disqualified && !session.cupTurn
+    ? 'Return to the gate and try the takeoff again.' : 'Run complete.');
+  if (session.cupTurn) setCupControls(false);
   if (session.mode === 'replay' || !run.result) return;
   lastReplay = { hill, distance: run.result.distance, json: run.exportReplay() };
   syncReplayButtons();
+  if (session.cupTurn) cupView.finishJump(run.result, !controlDialog.open && !replayDialog.open);
   if (session.mode === 'live' && !run.result.fell && !run.result.disqualified
     && run.result.distance > (best.get(hill.id) ?? 0)) {
     best.set(hill.id, run.result.distance);
@@ -346,10 +362,12 @@ function frame(timestamp) {
   const cue = timingCue(run, hill);
   const mode = session?.mode;
   write(elements['phase-label'], session?.pausedAt != null ? 'Paused' : mode === 'demo' && !session.ended
-    ? 'Demo' : mode === 'replay' && !session.ended ? 'Replay' : cue.label);
+    ? 'Demo' : mode === 'replay' && !session.ended ? 'Replay' : session?.cupTurn && !session.ended
+      ? session.cupTurn.name : cue.label);
   write(elements['profile-status'], cue.label);
   write(cueTitle, cue.label);
-  write(cueHelp, guide.checked ? cue.action : '');
+  const awaitingCupStart = session?.cupTurn && run.phase === 'ready';
+  write(cueHelp, awaitingCupStart ? 'Press Z to leave the gate' : guide.checked ? cue.action : '');
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
   write(elements['speed-value'], Math.round(run.state.motion.speed * 3.6).toString());
   write(elements['live-distance'], run.result && !run.result.disqualified ? run.result.distance.toFixed(2) : '—');
@@ -385,6 +403,7 @@ function showDialog(dialog) {
   resetControls(performance.now());
   dialog.showModal();
 }
+const cupView = createWorldCupView(hill.id, { showDialog, startJump: turn => start('cup', undefined, turn) });
 elements['open-controls'].addEventListener('click', () => showDialog(controlDialog));
 elements['open-replays'].addEventListener('click', () => { syncReplayButtons(); showDialog(replayDialog); });
 function playLast() {

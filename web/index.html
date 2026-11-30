@@ -81,6 +81,7 @@
             <label class="switch-label"><input id="guide-toggle" type="checkbox" checked><span>Timing cues</span></label>
             <button class="primary-button" id="start-jump" type="button">Start jump <span aria-hidden="true">↗</span></button>
             <button class="secondary-button" id="watch-demo" type="button">Watch demo</button>
+            <button class="secondary-button" id="open-cup" type="button">World Cup</button>
           </section>
 
           <section class="panel result-panel" aria-label="Latest jump results">
@@ -117,6 +118,40 @@
         <dt>Touchscreen</dt><dd>Use the on-screen keys. Hold Z and X with two fingers to take off.</dd>
         <dt>Camera</dt><dd>Choose a view above the slope or press <kbd>C</kbd> to cycle views.</dd>
       </dl>
+    </dialog>
+
+    <dialog id="world-cup-dialog" class="dialog" aria-labelledby="world-cup-title">
+      <form method="dialog"><button class="icon-button dialog-close" aria-label="Close World Cup">×</button></form>
+      <h2 id="world-cup-title">World Cup</h2>
+      <form id="cup-setup">
+        <label class="field-label" for="cup-names">Player names</label>
+        <textarea id="cup-names" rows="3" spellcheck="false" aria-describedby="cup-names-help">Player 1</textarea>
+        <p class="muted" id="cup-names-help">Enter one name per line for up to 16 local players.</p>
+        <fieldset class="cup-hills">
+          <legend>Hills</legend>
+          <label class="switch-label"><input type="checkbox" id="all-cup-hills"><span>Select all hills</span></label>
+          <div id="cup-hills"></div>
+        </fieldset>
+        <label class="switch-label"><input type="checkbox" id="double-cup"><span>Jump the schedule twice</span></label>
+        <button class="primary-button" type="submit">Start World Cup</button>
+        <button class="secondary-button" id="cancel-cup-setup" type="button" hidden>Keep saved Cup</button>
+      </form>
+      <section id="cup-progress" hidden>
+        <p class="cup-next" id="cup-next"></p>
+        <button class="primary-button" id="cup-jump" type="button">Start jump</button>
+        <table class="cup-table" id="cup-event-results" hidden>
+          <caption id="cup-event-title">Hill results</caption>
+          <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Jump 1</th><th scope="col">Jump 2</th><th scope="col">Score</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <table class="cup-table" id="cup-standings">
+          <caption>Cup standings</caption>
+          <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Points</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button class="secondary-button" id="new-cup" type="button">New World Cup</button>
+      </section>
+      <p class="notice" role="status" id="cup-notice" hidden></p>
     </dialog>
 
     <dialog id="replays-dialog" class="dialog">

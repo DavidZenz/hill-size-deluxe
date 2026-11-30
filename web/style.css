@@ -17,12 +17,12 @@
 [hidden] { display: none !important; }
 html { min-width: 300px; }
 body { margin: 0; color: var(--ink); background: var(--base); }
-button, select, input { font: inherit; }
+button, select, input, textarea { font: inherit; }
 button, select { color: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .43; cursor: default; }
 a { color: inherit; text-decoration: none; }
-button:focus-visible, select:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
+button:focus-visible, select:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, label:focus-within {
   outline: 2px solid var(--teal); outline-offset: 3px;
 }
 
@@ -138,6 +138,19 @@ kbd { display: inline-flex; justify-content: center; align-items: center; min-wi
 .dialog dt { font-weight: 740; }
 .dialog dd { margin: 0; color: #bed0d8; }
 .dialog .muted { margin-bottom: 16px; }
+#cup-names { width: 100%; resize: vertical; border: 1px solid #3a535d; border-radius: 6px; background: var(--inset);
+  color: var(--ink); font-size: 13px; padding: 8px 10px; }
+.cup-hills { min-width: 0; margin: 0; padding: 5px 10px 10px; border: 1px solid #3a535d; border-radius: 6px; }
+.cup-hills legend, .cup-table caption { color: #d6e3e8; font-size: 13px; font-weight: 700; }
+#cup-hills { overflow: auto; max-height: 145px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 10px; }
+#cup-hills .switch-label { margin: 0; }
+.cup-next { margin: 0 0 12px; color: #d6e3e8; font-size: 14px; }
+.cup-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cup-table caption { text-align: left; padding-bottom: 5px; }
+.cup-table th, .cup-table td { border-bottom: 1px solid #405665; padding: 6px 4px; text-align: right; }
+.cup-table th:nth-child(2), .cup-table td:nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+.cup-table th { color: #bed0d8; }
+.cup-table th:not(:nth-child(2)), .cup-table td:not(:nth-child(2)) { white-space: nowrap; }
 .upload-button { position: relative; overflow: hidden; cursor: pointer; }
 .upload-button input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 
