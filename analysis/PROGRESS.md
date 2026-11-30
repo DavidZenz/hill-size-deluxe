@@ -885,3 +885,11 @@ The native World Cup and Team Cup routines at EXE `0x91af–0x924a` and `0x7f9f�
 The regression matches **nine native Cup starts** and **21 native distance probes**, including both scoring-band boundaries, the clamp at zero, and half-metre rounding. A second-round World Cup player needed **5.0 points**, shown as **43 m**. The second jumper for a Team Cup team needed **149.3 points**, shown as **123 m**. The existing tied World Cup captures also confirm that a zero or negative target stays hidden. [Native observations](fixtures/dos-cup-lead-targets.json) · [Regression](../web/cup-lead-target.test.mjs)
 
 Northline shows the points and estimated distance at the gate and clears them once the jumper leaves. Chromium verified the desktop World Cup and mobile Team Cup displays. All **513 tests** passed and the production build succeeded.
+
+### CPU controls across hill sizes
+
+Eight live DOS World Cup jumps cover both ends of the difficulty scale on England K50, Switzerland K170, Belarus K220 and Slovenia K250. The captures cover **10,089 consecutive input samples** summed from the gates through full stop. Each of the eight jumps invokes the landing impact prediction. The regression matches both buttons, signed mouse counts, the input sampler's RNG and all ten controller fields at every tick. Scoring also matches when supplied the native scoring distance and all five observed marks with their counting flags.
+
+The probe publishes the sample tick after writing the fields at EXE `0x1982d`. It also records the native height and slope at the jumper's position and the surface angle five units ahead when the controller predicts landing impact. The regression uses these terrain readings and the observed motion to test the controller. The K50 opponents landed at **46.91 m** and **44.30 m**. The K250 opponents landed at **271.83 m** and **233.38 m**. [DOS traces](fixtures/cross-hill-cpu-dos.json.gz) · [Controller regression](cpu-controls.test.mjs)
+
+All **521 tests** passed and the production build succeeded.

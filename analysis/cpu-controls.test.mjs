@@ -4,11 +4,12 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { initializeCpuControls, sampleCpuControls } from './cpu-controls.mjs';
 import { finlandK105 } from './finland-k105.mjs';
-import { advanceFlightStyle, evaluateJumpJudging } from './jump-judging.mjs';
+import { advanceFlightStyle, evaluateJumpJudging, jumpPoints } from './jump-judging.mjs';
 import { createSkiJump, stepSkiJump } from './ski-jump.mjs';
 import { startSkiRollout, stepSkiRollout } from './ski-rollout.mjs';
 
 const fixture = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/finland-k105-cpu-dos.json.gz', import.meta.url))));
+const crossHill = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/cross-hill-cpu-dos.json.gz', import.meta.url))));
 const controllerKeys = [
   'takeoffLeft', 'takeoffRight', 'steeringDelay', 'steeringWindow', 'steeringRemaining', 'targetPose',
   'landingThreshold', 'landingWidth', 'canAdjustLanding', 'mistimedLanding',
@@ -105,5 +106,45 @@ for (const recording of fixture.recordings) {
     assert.equal(rollout.status, 'stopped');
     assert.equal(rollout.tick, last.tick);
     assert.equal(compared, observed.length);
+  });
+}
+
+for (const recording of crossHill.recordings) {
+  test(`DOS CPU ${recording.id} matches every controller sample through full stop`, () => {
+    const rows = nativeRows({ ...recording, columns: crossHill.columns });
+    const initial = initializeCpuControls(recording.profile, recording.kPoint, recording.seedBeforeInit);
+    assert.deepEqual(initial.controller, observedController(rows[0]));
+    assert.equal(initial.seed, rows[0].seedBeforeInput);
+    let controller = initial.controller;
+    for (const [index, row] of rows.entries()) {
+      assert.equal(row.tick, index + 2);
+      let checkedAngle = false;
+      function terrainSample(x, expectedX, value) {
+        assert.equal(x, expectedX, `terrain coordinate on tick ${row.tick}`);
+        assert.ok(Number.isFinite(value), `missing terrain sample on tick ${row.tick}`);
+        return value;
+      }
+      const course = {
+        takeoffX: recording.takeoffX,
+        landingHeight: x => terrainSample(x, row.x, row.ground),
+        landingSlope: x => terrainSample(x, row.x, row.slope),
+        surfaceAngle(x) {
+          checkedAngle = true;
+          return terrainSample(x, Math.fround(row.x + 5), row.angle);
+        },
+      };
+      const sample = sampleCpuControls(controller, {
+        tick: row.tick, phase: row.phase, motion: row, pose: row.pose, landingOffset: row.landingOffset,
+        course, wind: { seed: row.seedBeforeInput },
+      });
+      assert.equal(checkedAngle, Number.isFinite(row.angle), `impact prediction on tick ${row.tick}`);
+      compareInput(sample, row);
+      controller = sample.controller;
+    }
+    assert.equal(rows.find(row => row.phase >= 11).tick - 1, recording.contact);
+    assert.equal(rows.at(-1).tick, recording.stop);
+    assert.ok(rows.at(-1).speed <= 0.01);
+    const { scoringDistance, marks, counted, score } = recording.result;
+    assert.equal(jumpPoints(recording.kPoint, scoringDistance, marks.filter((_, index) => counted[index])), score);
   });
 }
