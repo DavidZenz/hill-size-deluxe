@@ -1,54 +1,61 @@
 # Hill Size Deluxe
 
-Hill Size Deluxe is a standalone Three.js browser game with 32 independently designed hills from K50 to K250. Raven Ridge K105 is the starting hill. Practice runs include inrun, takeoff, flight, telemark or two-footed landing, falls, and rollout to a full stop with five judge marks.
+Hill Size Deluxe is a free 3D ski jumping game for your browser. Its jump physics and competition rules are inspired by Deluxe Ski Jump 2.10 for DOS. Time your takeoff, adjust your pitch in flight, and go for distance and a clean telemark landing.
 
-The [project goal](GOAL.md) defines the target for physics and game-rule parity.
+Chase your personal best on 32 original hills from K50 to K250, or compete in World Cup and Team Cup events.
 
-## Run locally
+**[Play Hill Size Deluxe in your browser](https://davidzenz.github.io/hill-size-deluxe/)**
+
+![A ski jumper in flight over Raven Ridge K105 in the Classic camera view](docs/gameplay.png)
+
+## Your first jump
+
+Choose **Watch demo** to see the timing on your current hill. In **Practice**, leave **Timing cues** on while you learn the takeoff and landing.
+
+1. Select **Start jump**, then press **Z** to leave the gate.
+2. At the takeoff lip, press **Z** and **X** together. Hold through takeoff, then release.
+3. In the air, make small pitch adjustments with **↑** and **↓**.
+4. Just before touchdown, press **Z** or **X** for a telemark, or both for a two-footed landing. Check your distance and the five judges’ marks after you land.
+
+**Mouse.** Select **Use mouse** after starting a jump. Left-click to leave the gate, hold both buttons at takeoff, and move the mouse up or down to steer. Use one button or both to land, and press **Esc** to release the pointer.
+
+**Touchscreen.** Use the on-screen **Z**, **X**, and arrow buttons. Hold **Z** and **X** with two fingers at takeoff.
+
+Press **C** to cycle through Follow, Wide, Classic, and First person. Press **P** to pause.
+
+## Game modes
+
+- **Practice.** Jump any hill, turn off the timing cues when you’re ready, and chase your personal best.
+- **World Cup.** Pick your hills and jump two rounds on each. Enter up to 16 competitors, including up to eight CPU jumpers. Watch their jumps or let the game simulate them.
+- **Team Cup.** Compete with up to four teams of four jumpers. Set each team to local or CPU control and jump for the team standings.
+
+Between hills, use **Save cup** or press **S** on the standings screen. Resume from the same cup’s menu. Personal bests and cup saves are stored in your browser.
+
+## Replays
+
+Open **Replays** to watch your last completed jump. Download it as a JSON file to share, or open a replay someone sends you. You can switch camera views during playback.
+
+## Developer notes
+
+Use Node.js 24 to run the game locally.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. The 3D view uses WebGL 2. The hill profile and simulation remain playable if WebGL 2 is unavailable.
+Run `npm run test:web` to check the browser game logic. Use `npm run build` to generate `dist/` and `npm run preview` to try the production build locally. Pushes to `main` run the web tests and publish the build to GitHub Pages.
 
-- **Keyboard** — Select **Start jump**, then press **Z** to leave the gate. Hold **Z + X** together at the lip, then release after takeoff. Use **↑ / ↓** for pitch. Press **Z** or **X** for a telemark, or both for a two-footed landing.
-- **Mouse** — After starting a jump, select **Use mouse** to lock the pointer. Click the left button to leave the gate. Use both buttons to take off and vertical movement to steer. Press **Esc** to release the pointer.
-- **Touchscreen** — Tap the on-screen **Z** to leave the gate. Press **Z** and **X** with two fingers to take off.
+The 3D view uses WebGL 2. The hill profile and simulation remain playable when WebGL 2 is unavailable.
 
-Use **Watch demo** to see the timing on the selected hill. Personal bests save in the browser. **Replays** plays the last completed jump and downloads or opens 70 Hz JSON replay files. Existing browser saves and Northline replay files still work.
+To add a hill, give it a unique name, K-point, inrun steepness factor, and terrain bank parameter in [the hill roster](web/hills.mjs). Keep the replay ID when renaming a released hill.
 
-The camera selector offers **Follow**, **Wide**, **Classic** and **First person**. Use **C** to cycle views during a jump or replay. Classic tracks the jumper from the side with framing measured from the DOS game. First person follows the skier's head and shows the skis and slope ahead.
+For the full reference suite, put `DSJ.EXE` and `EXAMPLE.RPL` from your copy of DSJ 2.10 in the workspace root and run `npm test`. See the [project goal](GOAL.md) and [DOS verification log](analysis/PROGRESS.md) for the parity targets and reference evidence.
 
-**World Cup** supports up to sixteen competitors, including up to eight CPU opponents. **Team Cup** supports up to four teams of four jumpers, with local or CPU controls per team. Pick the hills and complete two rounds at each hill. Press **Z** or click the left mouse button with mouse lock to leave the gate. You can watch CPU opponents or simulate their jumps immediately. **By opponent** uses the DOS difficulty assignments and draws a level for each random opponent at cup setup.
+## The game that inspired us
 
-The cup gate shows the points and estimated distance needed to tie the current hill leader when there is a positive target. The jump result shows the cumulative score for the current hill and the provisional place. A saved replay shows the individual jump score.
+When I was a kid, I played Jussi Koskela’s Deluxe Ski Jump 2.10 for DOS with friends. We made Hill Size Deluxe to bring back the fun of taking turns and trying to outjump each other, with a new set of hills you can play in your browser.
 
-A watched CPU jump stays on its result until you continue. Simulating a CPU jump advances the cup at first contact. Either kind of replay shows the full rollout.
+We aimed for a 1:1 match with the original game’s jump physics, controls, scoring, and competition rules.
 
-On the standings screen between hills, choose **Save cup** or press **S**. Open the cup menu and choose **Resume saved World Cup** or **Resume saved Team Cup** to return to those standings. Each cup has its own save, and the next hill starts with fresh wind.
-
-After a live result, press either jump control or choose **Continue** when it becomes available. You can advance while a jumper is still rolling out. Replay playback continues through full stop.
-
-Choose **Pause** or press **P** during a jump. The menu lets you resume or end the current Practice attempt, replay, or cup. Saved cup checkpoints remain available.
-
-## Build and verify
-
-```sh
-npm run test:web
-npm run build
-npm run preview
-```
-
-The production build is in `dist/` and can be served by a static web server.
-
-The browser tests verify a clean landing and a fall on each of the 32 hills. Replays play through full stop. The export preserves the live inputs and the tick when a result was dismissed.
-
-### DOS reference checks
-
-For the full reference suite, place `DSJ.EXE` and `EXAMPLE.RPL` from your copy of DSJ 2.10 in the workspace root and run `npm test`. See the [DOS verification log](analysis/PROGRESS.md) for the archived traces and capture tools. The DOS installation, configuration, and registration stay local.
-
-## Add a hill
-
-Add a roster entry in [web/hills.mjs](web/hills.mjs) with a unique name, K-point, inrun steepness factor and terrain bank parameter. The course generator supplies the starting gate, inrun, lip, landing slope, outrun and K-point marker to both the renderer and simulation. Roster entries derive their replay IDs from their names, so preserve the ID when renaming a previously released hill.
+Thanks to Jussi for making the game that inspired this one. The original DOS version is available from [Mediamond’s Deluxe Ski Jump 2 download page](https://www.mediamond.fi/dsj2/downloads/).
