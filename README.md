@@ -25,7 +25,7 @@ The camera selector offers **Follow**, **Wide**, **Classic** and **First person*
 
 On the standings screen between hills, choose **Save cup** or press **S**. Open the cup menu and choose **Resume saved World Cup** or **Resume saved Team Cup** to return to those standings. Each cup has its own save, and the next hill starts with fresh wind.
 
-If the gate closes before you start a cup jump, the result stays on screen. Press either jump control or choose **Continue** to advance.
+After a live result, press either jump control or choose **Continue** when it becomes available. You can advance while a jumper is still rolling out. Replay playback continues through full stop.
 
 ## Build and verify
 
@@ -37,7 +37,7 @@ npm run preview
 
 The production build is in `dist/` and can be served by a static web server.
 
-The Northline tests verify a clean landing and a fall on each of the 32 hills. Exported replays reproduce every simulation state through full stop.
+The Northline tests verify a clean landing and a fall on each of the 32 hills. Replays play through full stop. The export preserves the live inputs and the tick when a result was dismissed.
 
 ### DOS reference checks
 

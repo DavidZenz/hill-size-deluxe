@@ -40,7 +40,7 @@ test('a mixed World Cup carries the native wind through four jumps and reseeds e
     const run = createCupRun(nativeHill, { ...turn, cpu: profile }, localTime(clock));
     assert.equal(run.state.wind.seed, attemptSeed);
     let compared = 0;
-    while (run.phase !== 'finished' && run.phase !== 'gate-timeout') {
+    while (!['finished', 'gate-timeout', 'result'].includes(run.phase)) {
       run.step();
       const [tick, ...expected] = observations[compared] ?? [];
       if (run.state.tick === tick) {

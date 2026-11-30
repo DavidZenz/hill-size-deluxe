@@ -83,7 +83,7 @@ test('a long wait keeps the full input timeline in the replay without adding idl
   assert.deepEqual(saved.timeout.frames.map(({ tick }) => tick), [1098, 1290, 1400, 13_000]);
   assert.equal(saved.timeout.through, 13_000);
   const replay = readReplay(json);
-  const playback = createRun(replay.hill, replay.seed, { automaticGate: false, wind: replay.wind, waitForGateDismissal: true });
+  const playback = createRun(replay.hill, replay.seed, { automaticGate: false, wind: replay.wind, dismissResults: true });
   let held = 0;
   for (let tick = 1; tick <= replay.timeout.through; tick++) {
     const frame = replayInput(replay, tick, held);

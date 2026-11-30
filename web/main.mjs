@@ -36,6 +36,7 @@ const coarsePointer = window.matchMedia('(pointer: coarse)');
 let preferences = {};
 try { preferences = JSON.parse(localStorage.getItem(storageKey) ?? '{}') ?? {}; } catch { /* Private storage is optional. */ }
 const best = new Map(Object.entries(preferences.best ?? {}).filter(([, value]) => Number.isFinite(value)));
+const cupRecords = new Map(Object.entries(preferences.cupRecords ?? {}).filter(([, value]) => Number.isFinite(value) && value > 0));
 let hill = hills.find(candidate => candidate.id === preferences.hill) ?? defaultHill;
 let seed = defaultSeed;
 let run = createRun(hill, seed);
@@ -53,7 +54,8 @@ cameraSelect.value = cameraModes.includes(preferences.camera) ? preferences.came
 function savePreferences() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      hill: hill.id, guide: guide.checked, camera: cameraSelect.value, best: Object.fromEntries(best),
+      hill: hill.id, guide: guide.checked, camera: cameraSelect.value,
+      best: Object.fromEntries(best), cupRecords: Object.fromEntries(cupRecords),
     }));
   }
   catch { /* The app remains playable when storage is unavailable. */ }
@@ -160,7 +162,7 @@ function keyboard(event, pressed) {
   if (pressed && editing) return;
   const activatesControl = (event.key === 'Enter' || event.code === 'Space') && event.target.closest?.('button, a');
   if (pressed && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey
-      && session?.input && !session.ended && run.phase === 'gate-timeout' && !action && event.code !== 'KeyC'
+      && session?.input && !session.ended && run.result && !action && event.code !== 'KeyC'
       && (event.key.length === 1 || event.key === 'Enter') && !activatesControl) {
     event.preventDefault();
     session.input.confirm(timeline(event.timeStamp));
@@ -218,6 +220,10 @@ document.addEventListener('visibilitychange', () => {
 function showResult(result) {
   if (result === resultShown) return;
   resultShown = result;
+  if (result && run.recordSeed !== undefined) {
+    cupRecords.set(hill.id, result.distance);
+    savePreferences();
+  }
   write(elements['result-label'], result ? result.disqualified ? 'No score' : result.fell ? 'Fall' : 'Clean landing' : '—');
   elements['result-label'].classList.toggle('result-fall', Boolean(result?.fell));
   write(elements['result-distance'], result && !result.disqualified ? result.distance.toFixed(2) : '—');
@@ -256,8 +262,8 @@ function start(mode, recorded, cupTurn) {
   if (cupTurn) updateHill(hills.find(candidate => candidate.id === cupTurn.hillId));
   if (mode === 'live') seed = (seed + 23) >>> 0;
   const runSeed = recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed);
-  run = cupTurn ? createCupRun(hill, cupTurn)
-    : createRun(hill, runSeed, { automaticGate: !recorded, wind: recorded?.wind, waitForGateDismissal: Boolean(recorded?.timeout) });
+  run = cupTurn ? createCupRun(hill, { ...cupTurn, hillRecord: cupRecords.get(hill.id) })
+    : createRun(hill, runSeed, { automaticGate: !recorded, wind: recorded?.wind, dismissResults: isLive || Boolean(recorded?.timeout) });
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
     input: isLive ? createLiveJumpInput() : null,
@@ -277,6 +283,7 @@ function start(mode, recorded, cupTurn) {
 
 function finish() {
   session.ended = true;
+  elements['start-jump'].disabled = false;
   write(elements['start-jump'].firstChild, 'Start jump ');
   if (run.result) write(elements['result-note'], run.result.disqualified && !session.cupTurn
     ? 'Return to the gate and try the takeoff again.' : 'Run complete.');
@@ -317,9 +324,10 @@ function advance(timestamp) {
     }
   }
   showResult(run.result);
-  if (session.cupTurn && run.phase === 'gate-timeout') {
-    elements['start-jump'].disabled = false;
+  if (session.input && run.result && run.phase !== 'finished') {
+    elements['start-jump'].disabled = !run.canDismissResult;
     write(elements['start-jump'].firstChild, 'Continue ');
+    if (run.phase === 'result') write(elements['result-note'], 'The jumper has stopped.');
   }
   if (run.phase === 'finished' && !session.ended) finish();
   return session.ended ? 1 : Math.min(1, Math.max(0, (elapsed - run.ticks * tickMs) / tickMs));
@@ -392,6 +400,7 @@ function frame(timestamp) {
   const watchingOpponent = Boolean(session?.cupTurn?.cpu);
   const awaitingCupStart = session?.cupTurn && !watchingOpponent && run.phase === 'ready';
   write(cueHelp, awaitingCupStart ? 'Press Z to leave the gate'
+    : session?.input && run.canDismissResult ? 'Press either jump control or choose Continue'
     : !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '');
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
   write(elements['speed-value'], Math.round(run.state.motion.speed * 3.6).toString());
@@ -402,9 +411,8 @@ function frame(timestamp) {
 }
 
 elements['start-jump'].addEventListener('click', event => {
-  if (session?.cupTurn && !session.ended) {
-    if (run.phase === 'gate-timeout') session.input.confirm(timeline(event.timeStamp));
-  } else start('live');
+  if (session?.input && !session.ended && run.result) session.input.confirm(timeline(event.timeStamp));
+  else if (!session?.cupTurn || session.ended) start('live');
 });
 elements['watch-demo'].addEventListener('click', () => start('demo'));
 guide.addEventListener('change', savePreferences);
@@ -414,6 +422,7 @@ elements['hill-select'].addEventListener('change', () => {
   updateHill(hills.find(candidate => candidate.id === elements['hill-select'].value));
   run = createRun(hill, seed);
   showResult(null);
+  elements['start-jump'].disabled = false;
   write(elements['start-jump'].firstChild, 'Start jump ');
 });
 cameraSelect.addEventListener('change', () => {
