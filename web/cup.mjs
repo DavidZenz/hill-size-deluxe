@@ -1,6 +1,7 @@
 import { jumpPoints } from '../analysis/jump-judging.mjs';
 import { createCpuProfile, cpuProfileForHill } from '../analysis/cpu-controls.mjs';
 import { GameRandom } from '../analysis/game-random.mjs';
+import { decodeWind, encodeWind } from '../analysis/wind.mjs';
 import { hills } from './hills.mjs';
 
 const worldCupPoints = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15];
@@ -25,7 +26,7 @@ function rank(scores) {
   });
 }
 
-export function createWorldCup(names, hillIds, history = [], { opponents = [], watchOpponents = true } = {}) {
+export function createWorldCup(names, hillIds, history = [], { opponents = [], watchOpponents = true, wind } = {}) {
   if (!Array.isArray(opponents) || opponents.length > 8 || opponents.some(opponent =>
     !validName(opponent?.name) || !validLevel(opponent.level))) {
     throw new Error('Choose up to eight CPU opponents.');
@@ -39,10 +40,10 @@ export function createWorldCup(names, hillIds, history = [], { opponents = [], w
   const cpuOpponents = opponents.map(({ name, level }) => ({ name: name.trim(), level }));
   entrants.push(...cpuOpponents.map(({ name, level }) => ({ name, members: [name], cpuLevel: level })));
   const roster = cpuOpponents.length ? { players, opponents: cpuOpponents, watchOpponents } : { players };
-  return createCup(entrants, hillIds, history, false, roster);
+  return createCup(entrants, hillIds, history, false, roster, wind);
 }
 
-export function createTeamCup(teams, hillIds, history = [], { watchOpponents = false } = {}) {
+export function createTeamCup(teams, hillIds, history = [], { watchOpponents = false, wind } = {}) {
   if (!Array.isArray(teams) || teams.length < 1 || teams.length > 4 || teams.some(team => !validName(team?.name)
     || !Array.isArray(team.members) || team.members.length !== 4 || !team.members.every(validName))) {
     throw new Error('Enter one to four teams with four jumper names each. Names can be up to 40 characters.');
@@ -54,10 +55,10 @@ export function createTeamCup(teams, hillIds, history = [], { watchOpponents = f
   }));
   const roster = entrants.some(team => team.cpuLevel !== undefined)
     ? { teams: entrants, watchOpponents } : { teams: entrants };
-  return createCup(entrants, hillIds, history, true, roster);
+  return createCup(entrants, hillIds, history, true, roster, wind);
 }
 
-function createCup(entrants, hillIds, history, teamCup, roster) {
+function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
   const title = teamCup ? 'Team Cup' : 'World Cup';
   const pointsByPlace = teamCup ? teamCupPoints : worldCupPoints;
   const teamSize = entrants[0].members.length;
@@ -81,6 +82,7 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
   let round = 1;
   let member = 0;
   let turn = 0;
+  let wind = initialWind && decodeWind(encodeWind(initialWind));
 
   function nextJump() {
     if (events.length === schedule.length) return null;
@@ -92,10 +94,11 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
     if (profiles[player][member]) Object.assign(next, {
       cpu: profiles[player][member], watchOpponent: roster.watchOpponents !== false,
     });
+    if (wind) next.wind = { ...wind };
     return next;
   }
 
-  function recordJump(result) {
+  function recordJump(result, finalWind) {
     const next = nextJump();
     if (!next) throw new Error(`This ${title} is complete.`);
     const { distance, scoringDistance, countedMarks, disqualified, fell } = result ?? {};
@@ -112,6 +115,7 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
     const { player, hillId } = next;
     // DOS applies length and style to the existing entrant total before truncation.
     const total = jumpPoints(kPoints.get(hillId), scoringDistance, countedMarks, eventScores[player]);
+    if (finalWind !== undefined) wind = decodeWind(encodeWind(finalWind));
     jumps.push(jump);
     attempts[player].push(jump);
     eventScores[player] = total;
@@ -157,18 +161,20 @@ function createCup(entrants, hillIds, history, teamCup, roster) {
     get standings() {
       return rank(cupScores).map(entry => ({ ...entry, name: entrants[entry.player].name }));
     },
-    save() { return JSON.stringify({ version, ...roster, schedule, jumps }); },
+    save() { return JSON.stringify({ version, ...roster, schedule, jumps, wind: wind && encodeWind(wind) }); },
   };
 }
 
 export function loadWorldCup(json) {
   const saved = JSON.parse(json);
   if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid World Cup save.');
-  return createWorldCup(saved.players, saved.schedule, saved.jumps, saved);
+  const wind = saved.wind === undefined ? undefined : decodeWind(saved.wind);
+  return createWorldCup(saved.players, saved.schedule, saved.jumps, { ...saved, wind });
 }
 
 export function loadTeamCup(json) {
   const saved = JSON.parse(json);
   if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid Team Cup save.');
-  return createTeamCup(saved.teams, saved.schedule, saved.jumps, saved);
+  const wind = saved.wind === undefined ? undefined : decodeWind(saved.wind);
+  return createTeamCup(saved.teams, saved.schedule, saved.jumps, { ...saved, wind });
 }

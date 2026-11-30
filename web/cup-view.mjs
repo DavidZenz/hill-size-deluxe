@@ -1,5 +1,6 @@
 import { hills } from './hills.mjs';
 import { createTeamCup, createWorldCup, loadTeamCup, loadWorldCup } from './cup.mjs';
+import { dosTimeSeed, initializeWind } from '../analysis/wind.mjs';
 
 const modes = {
   world: { title: 'World Cup', storageKey: 'northline.world-cup.v1', create: createWorldCup, load: loadWorldCup },
@@ -170,7 +171,9 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     const selected = hillOptions.filter(option => option.checked).map(option => option.value);
     const schedule = byId('double-cup').checked ? [...selected, ...selected] : selected;
     try {
-      slot.cup = slot.create(entrants, schedule, [], { opponents, watchOpponents: watchOpponents.checked });
+      slot.cup = slot.create(entrants, schedule, [], {
+        opponents, watchOpponents: watchOpponents.checked, wind: initializeWind(dosTimeSeed(new Date())),
+      });
       save();
       render();
       jumpButton.focus();
@@ -186,9 +189,9 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   });
 
   return {
-    finishJump(result, open) {
+    finishJump(result, wind, open) {
       const countedMarks = result.disqualified ? [] : result.marks.filter((_, index) => result.counted[index]);
-      slot.cup.recordJump({ ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 });
+      slot.cup.recordJump({ ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 }, wind);
       save();
       if (open) {
         render();

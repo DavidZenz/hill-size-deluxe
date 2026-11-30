@@ -3,6 +3,7 @@ import { createSkiJump, stepSkiJump } from '../analysis/ski-jump.mjs';
 import { advanceFlightStyle, evaluateJumpJudging } from '../analysis/jump-judging.mjs';
 import { startSkiRollout, stepSkiRollout } from '../analysis/ski-rollout.mjs';
 import { initializeCpuControls, sampleCpuControls } from '../analysis/cpu-controls.mjs';
+import { decodeWind, dosTimeSeed, encodeWind, initializeWind } from '../analysis/wind.mjs';
 import { hills } from './hills.mjs';
 
 export const gateTick = 65;
@@ -19,9 +20,9 @@ export function practiceWind(seed) {
     angle: single(Math.atan2(y, x)), seed };
 }
 
-export function createRun(hill, seed, { automaticGate = true, sampleInput } = {}) {
-  const wind = practiceWind(seed);
-  let state = createSkiJump(wind, hill.geometry);
+export function createRun(hill, seed, { automaticGate = true, sampleInput, wind } = {}) {
+  const initialWind = wind ? { ...wind, seed } : practiceWind(seed);
+  let state = createSkiJump(initialWind, hill.geometry);
   let flight = { cost: 0, airSeconds: 0, prepSeconds: 0 };
   let previous = state;
   let result = null;
@@ -72,6 +73,7 @@ export function createRun(hill, seed, { automaticGate = true, sampleInput } = {}
 
   function exportReplay() {
     return JSON.stringify({ format: 'northline', version: replayVersion, hill: hill.id, seed,
+      wind: wind && encodeWind(initialWind),
       input: { version: 1, tickHz, frames } });
   }
 
@@ -79,17 +81,25 @@ export function createRun(hill, seed, { automaticGate = true, sampleInput } = {}
     get phase() { return phase; }, get result() { return result; }, get ticks() { return frames.length; } };
 }
 
-export function createCpuRun(hill, seed, profile) {
+export function createCpuRun(hill, seed, profile, { wind } = {}) {
   const initial = initializeCpuControls(profile, hill.kPoint, seed);
   let controller = initial.controller;
   return createRun(hill, initial.seed, {
     automaticGate: false,
+    wind,
     sampleInput(jump) {
       const sample = sampleCpuControls(controller, jump);
       controller = sample.controller;
       return sample;
     },
   });
+}
+
+export function createCupRun(hill, turn, time = new Date()) {
+  const seed = dosTimeSeed(time);
+  const wind = turn.wind ?? initializeWind(seed);
+  return turn.cpu ? createCpuRun(hill, seed, turn.cpu, { wind })
+    : createRun(hill, seed, { automaticGate: false, wind });
 }
 
 export function readReplay(json) {
@@ -99,7 +109,8 @@ export function readReplay(json) {
   if (!hill || !Number.isInteger(replay.seed) || replay.seed < 0 || replay.seed > 0xffffffff) throw new Error('Invalid hill or seed.');
   const input = decodeFixedTickReplay(JSON.stringify(replay.input));
   if (input.frames.length < 1 || input.frames.length > maxTicks) throw new Error('Invalid replay duration.');
-  return { hill, seed: replay.seed, frames: input.frames };
+  const wind = replay.wind === undefined ? undefined : decodeWind(replay.wind);
+  return { hill, seed: replay.seed, frames: input.frames, ...(wind && { wind }) };
 }
 
 export function timingCue(run, hill) {

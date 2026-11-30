@@ -1,7 +1,7 @@
 import { attachBrowserMouse, tickHz } from '../analysis/fixed-tick-input.mjs';
 import { hills, defaultHill } from './hills.mjs';
 import { createLiveJumpInput } from './live-jump-input.mjs';
-import { createCpuRun, createRun, demoInput, readReplay, timingCue } from './simulation.mjs';
+import { createCupRun, createRun, demoInput, readReplay, timingCue } from './simulation.mjs';
 import { createSlopeView } from './slope-view.mjs';
 import { createCupView } from './cup-view.mjs';
 
@@ -246,10 +246,9 @@ function start(mode, recorded, cupTurn) {
   if (recorded) updateHill(recorded.hill);
   if (cupTurn) updateHill(hills.find(candidate => candidate.id === cupTurn.hillId));
   if (mode === 'live') seed = (seed + 23) >>> 0;
-  const runSeed = cupTurn ? defaultSeed + 23 * cupTurn.jumpNumber
-    : recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed);
-  run = cupTurn?.cpu ? createCpuRun(hill, runSeed, cupTurn.cpu)
-    : createRun(hill, runSeed, { automaticGate: !recorded && !cupTurn });
+  const runSeed = recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed);
+  run = cupTurn ? createCupRun(hill, cupTurn)
+    : createRun(hill, runSeed, { automaticGate: !recorded, wind: recorded?.wind });
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
     input: isLive ? createLiveJumpInput() : null,
@@ -276,7 +275,7 @@ function finish() {
   if (session.mode === 'replay' || !run.result) return;
   lastReplay = { hill, distance: run.result.distance, json: run.exportReplay() };
   syncReplayButtons();
-  if (session.cupTurn) cupView.finishJump(run.result, !controlDialog.open && !replayDialog.open);
+  if (session.cupTurn) cupView.finishJump(run.result, run.state.wind, !controlDialog.open && !replayDialog.open);
   if (session.mode === 'live' && !run.result.fell && !run.result.disqualified
     && run.result.distance > (best.get(hill.id) ?? 0)) {
     best.set(hill.id, run.result.distance);
