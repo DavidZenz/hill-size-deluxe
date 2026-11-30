@@ -1,6 +1,6 @@
-# Northline Ski Jumping
+# Hill Size Deluxe
 
-Northline is a standalone Three.js browser game with 32 independently designed hills from K50 to K250. Raven Ridge K105 is the starting hill. Practice runs include inrun, takeoff, flight, telemark or two-footed landing, falls, and rollout to a full stop with five judge marks.
+Hill Size Deluxe is a standalone Three.js browser game with 32 independently designed hills from K50 to K250. Raven Ridge K105 is the starting hill. Practice runs include inrun, takeoff, flight, telemark or two-footed landing, falls, and rollout to a full stop with five judge marks.
 
 The [project goal](GOAL.md) defines the target for physics and game-rule parity.
 
@@ -17,7 +17,7 @@ Open the address printed by Vite. The 3D view uses WebGL 2. The hill profile and
 - **Mouse** — After starting a jump, select **Use mouse** to lock the pointer. Click the left button to leave the gate. Use both buttons to take off and vertical movement to steer. Press **Esc** to release the pointer.
 - **Touchscreen** — Tap the on-screen **Z** to leave the gate. Press **Z** and **X** with two fingers to take off.
 
-Use **Watch demo** to see the timing on the selected hill. Personal bests save in the browser. **Replays** plays the last completed jump and downloads or opens Northline's 70 Hz JSON replay files.
+Use **Watch demo** to see the timing on the selected hill. Personal bests save in the browser. **Replays** plays the last completed jump and downloads or opens 70 Hz JSON replay files. Existing browser saves and Northline replay files still work.
 
 The camera selector offers **Follow**, **Wide**, **Classic** and **First person**. Use **C** to cycle views during a jump or replay. Classic tracks the jumper from the side with framing measured from the DOS game. First person follows the skier's head and shows the skis and slope ahead.
 
@@ -43,7 +43,7 @@ npm run preview
 
 The production build is in `dist/` and can be served by a static web server.
 
-The Northline tests verify a clean landing and a fall on each of the 32 hills. Replays play through full stop. The export preserves the live inputs and the tick when a result was dismissed.
+The browser tests verify a clean landing and a fall on each of the 32 hills. Replays play through full stop. The export preserves the live inputs and the tick when a result was dismissed.
 
 ### DOS reference checks
 

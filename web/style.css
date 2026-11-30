@@ -31,7 +31,6 @@ button:focus-visible, select:focus-visible, a:focus-visible, input:focus-visible
   padding: 0 max(32px, calc((100vw - 1400px) / 2)); background: #131b22;
 }
 .brand { display: inline-flex; gap: 12px; align-items: center; line-height: 1.05; font-size: 19px; font-weight: 780; letter-spacing: -.6px; }
-.brand small { display: block; margin-top: 5px; color: #9eafb9; font-size: 8px; letter-spacing: .24em; font-weight: 730; }
 .brand-mark { width: 36px; height: 36px; border: 1px solid #4f756f; background: #203832; border-radius: 8px; display: grid; place-items: center; position: relative; }
 .brand-mark::before { content: ''; position: absolute; width: 24px; height: 19px; background: var(--teal); clip-path: polygon(0 88%, 38% 26%, 55% 50%, 75% 10%, 100% 88%, 87% 88%, 74% 36%, 56% 77%, 37% 54%, 14% 88%); }
 .header-actions { display: flex; align-items: center; gap: 17px; }
