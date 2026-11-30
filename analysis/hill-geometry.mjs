@@ -67,7 +67,7 @@ export function createHillGeometry({
 
   return Object.freeze({
     startX, takeoffX, kPoint,
-    inrunHeight: rampHeight, inrunSlope: rampSlope, landingHeight: groundHeight,
+    inrunHeight: rampHeight, inrunSlope: rampSlope, landingHeight: groundHeight, landingSlope: groundSlope,
     surfaceHeight, surfaceSlope, surfaceAngle, measureLanding,
   });
 }

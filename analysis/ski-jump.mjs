@@ -49,7 +49,7 @@ function applyTakeoff(jump, buttonCount, { takeoffX, inrunSlope }) {
 // One 70 Hz sample through first contact. left/right are button states and
 // motionY is a signed vertical mouse count. Neither replay metadata nor expected
 // positions are consulted by this function.
-export function stepSkiJump(previous, { left = false, right = false, motionY = 0 } = {}, recordReplay, course = previous.course) {
+export function stepSkiJump(previous, input = {}, recordReplay, course = previous.course) {
   if (previous.finished) return previous;
   const tick = previous.tick + 1;
   const wind = stepWind(previous.wind, tick);
@@ -61,6 +61,7 @@ export function stepSkiJump(previous, { left = false, right = false, motionY = 0
   }, course);
   const jump = { ...previous, tick, wind, motion };
   const dt = motion.timeStep;
+  const { left = false, right = false, motionY = 0 } = typeof input === 'function' ? input(jump) : input;
   const buttons = Number(Boolean(left)) + Number(Boolean(right));
 
   // The original tests the phases in sequence. A jump can pass through several
