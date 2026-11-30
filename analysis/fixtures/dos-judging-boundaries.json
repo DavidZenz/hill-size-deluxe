@@ -1,0 +1,204 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "replaySha256": "c608c15b91fcbb3a47e09ebd8409064588a3ccbd924d814f2370a920ffb4ac4d",
+  "kPoint": 105,
+  "probes": {
+    "distanceAndPriorTotal": "0x1aba2",
+    "unroundedMarks": "0x1af03",
+    "subtotal": "0x1b34b"
+  },
+  "cases": {
+    "half-below": {
+      "input": {
+        "previousTotal": 0,
+        "scoringDistance": 109,
+        "rawMarks": [0.000009999999747378752, 0.5000099539756775, 9.500009536743164, 10.000009536743164, 19.500009536743164]
+      },
+      "observed": {
+        "tick": 693,
+        "rawTotal": 87.19999694824219,
+        "score": 87.0999984741211,
+        "scoreBits": 1118712627,
+        "marks": [0, 0.5, 9.5, 10, 19.5],
+        "counted": [0, 1, 1, 1, 0],
+        "lowJudge": 1,
+        "highJudge": 5,
+        "revealTicks": [832, 815, 769, 762, 866],
+        "rng": 4057698769
+      },
+      "captures": [
+        {
+          "cycles": 45000,
+          "probedExecutableSha256": "1fd79c9763fdd84aa0f25ecd8337f563b747704f2c7d7662e7ab68cec01bba2b",
+          "sampleSha256": "d846d5b18c105fbfe9694281fdaf40b8613b8a5ce99f260769d65636eb4e975c"
+        }
+      ]
+    },
+    "half-above": {
+      "input": {
+        "previousTotal": 0,
+        "scoringDistance": 109,
+        "rawMarks": [0.000010000000656873453, 0.5000100135803223, 9.50001049041748, 10.00001049041748, 19.500011444091797]
+      },
+      "observed": {
+        "tick": 693,
+        "rawTotal": 88.69999694824219,
+        "score": 88.5999984741211,
+        "scoreBits": 1118909235,
+        "marks": [0.5, 1, 10, 10.5, 20],
+        "counted": [0, 1, 1, 1, 0],
+        "lowJudge": 1,
+        "highJudge": 5,
+        "revealTicks": [832, 815, 769, 762, 866],
+        "rng": 4057698769
+      },
+      "captures": [
+        {
+          "cycles": 45000,
+          "probedExecutableSha256": "9f07935bbde52fe5e2fbeae1c58c02b514e76d7864509e4db4a58ecf0af4cd94",
+          "sampleSha256": "3883111de2403dc0f169cd4ba9602cc64a79f8ee76954e4ab15daf7e37376877"
+        },
+        {
+          "cycles": 65000,
+          "probedExecutableSha256": "9f07935bbde52fe5e2fbeae1c58c02b514e76d7864509e4db4a58ecf0af4cd94",
+          "sampleSha256": "3883111de2403dc0f169cd4ba9602cc64a79f8ee76954e4ab15daf7e37376877"
+        }
+      ]
+    },
+    "negative-near-zero": {
+      "input": {
+        "previousTotal": 40.099998474121094,
+        "scoringDistance": 40.5,
+        "rawMarks": [12, 6, 5, 5, 4]
+      },
+      "observed": {
+        "tick": 693,
+        "rawTotal": -0.0000019073486328125,
+        "score": 0,
+        "scoreBits": 0,
+        "marks": [12, 6, 5, 5, 4],
+        "counted": [0, 1, 1, 1, 0],
+        "lowJudge": 5,
+        "highJudge": 1,
+        "revealTicks": [832, 815, 769, 762, 866],
+        "rng": 4057698769
+      },
+      "captures": [
+        {
+          "cycles": 45000,
+          "probedExecutableSha256": "a4f9ec6a558cdf978bdf56d8e51b5d09748bd5d8e1d57fdd64f8658c0b50c77a",
+          "sampleSha256": "ce8df96e465561526b36b01c3182c504ef83a6fb05dc59dab3f028fe4e006db6"
+        }
+      ]
+    },
+    "negative-tenth": {
+      "input": {
+        "previousTotal": 40,
+        "scoringDistance": 40.5,
+        "rawMarks": [12, 6, 5, 5, 4]
+      },
+      "observed": {
+        "tick": 693,
+        "rawTotal": -0.10000038146972656,
+        "score": -0.10000000149011612,
+        "scoreBits": 3184315597,
+        "marks": [12, 6, 5, 5, 4],
+        "counted": [0, 1, 1, 1, 0],
+        "lowJudge": 5,
+        "highJudge": 1,
+        "revealTicks": [832, 815, 769, 762, 866],
+        "rng": 4057698769
+      },
+      "captures": [
+        {
+          "cycles": 45000,
+          "probedExecutableSha256": "1c74c54bca66ac9b13fd896915a881108368616c0b9cfa5edddaf16244eb2be4",
+          "sampleSha256": "772d3a53dc6b90f5bcd7ad50e40e8b761ed7ffe48e12ca2caf34983d19f794ae"
+        }
+      ]
+    },
+    "positive-tenth": {
+      "input": {
+        "previousTotal": 40.20000076293945,
+        "scoringDistance": 40.5,
+        "rawMarks": [12, 6, 5, 5, 4]
+      },
+      "observed": {
+        "tick": 693,
+        "rawTotal": 0.10000038146972656,
+        "score": 0.10000000149011612,
+        "scoreBits": 1036831949,
+        "marks": [12, 6, 5, 5, 4],
+        "counted": [0, 1, 1, 1, 0],
+        "lowJudge": 5,
+        "highJudge": 1,
+        "revealTicks": [832, 815, 769, 762, 866],
+        "rng": 4057698769
+      },
+      "captures": [
+        {
+          "cycles": 45000,
+          "probedExecutableSha256": "2cc96db1646e23095fabb4323c5b818e2b04e6297c52c0c1895575283fb70587",
+          "sampleSha256": "11011a2d4b1f8d123ec72dff425f539eb42cb1024c4288b2e7ea6e8bdf87f74b"
+        }
+      ]
+    },
+    "world-first-round": {
+      "input": {
+        "previousTotal": 0,
+        "scoringDistance": 85.5,
+        "rawMarks": [8, 2, 2, 3, 1]
+      },
+      "observed": {
+        "tick": 693,
+        "rawTotal": 31.899999618530273,
+        "score": 31.799999237060547,
+        "scoreBits": 1107191398,
+        "marks": [8, 2, 2, 3, 1],
+        "counted": [0, 1, 1, 1, 0],
+        "lowJudge": 5,
+        "highJudge": 1,
+        "revealTicks": [832, 815, 769, 762, 866],
+        "rng": 4057698769
+      },
+      "captures": [
+        {
+          "cycles": 45000,
+          "probedExecutableSha256": "3d67d0df901ddb9b475c7684a0185302ce84c75c52c62c0b0366ad91c71252aa",
+          "sampleSha256": "5edc678098adbcf6bd09bc6dd7491b2530e6bddee3be59d67c21ab19f834e5bb"
+        }
+      ]
+    },
+    "world-second-round": {
+      "input": {
+        "previousTotal": 31.799999237060547,
+        "scoringDistance": 46.5,
+        "rawMarks": [8, 4.5, 4.5, 4.5, 1]
+      },
+      "observed": {
+        "tick": 693,
+        "rawTotal": -9.5367431640625e-7,
+        "score": 0,
+        "scoreBits": 0,
+        "marks": [8, 4.5, 4.5, 4.5, 1],
+        "counted": [0, 1, 1, 1, 0],
+        "lowJudge": 5,
+        "highJudge": 1,
+        "revealTicks": [832, 815, 769, 762, 866],
+        "rng": 4057698769
+      },
+      "captures": [
+        {
+          "cycles": 45000,
+          "probedExecutableSha256": "e5203f64724701ab384c107ff8007dacd1cbce731e754d6849e298fad153477d",
+          "sampleSha256": "30dbcce0f3e969f22b93bd7d3da0cadee4116cd5235268cedb98acfb653ce58f"
+        },
+        {
+          "cycles": 65000,
+          "probedExecutableSha256": "e5203f64724701ab384c107ff8007dacd1cbce731e754d6849e298fad153477d",
+          "sampleSha256": "30dbcce0f3e969f22b93bd7d3da0cadee4116cd5235268cedb98acfb653ce58f"
+        }
+      ]
+    }
+  }
+}

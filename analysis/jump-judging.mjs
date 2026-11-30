@@ -29,7 +29,8 @@ export function jumpPoints(kPoint, scoringDistance, countedMarks, previousTotal 
   let total = distancePoints(kPoint, scoringDistance, previousTotal);
   if (!countedMarks.length) return total;
   for (const mark of countedMarks) total = single(total + mark);
-  return single(Math.trunc(total * 10) / 10);
+  // DOS truncates to an integer before converting back, so zero has no sign.
+  return single(Math.trunc(total * 10) / 10 + 0);
 }
 
 // The airborne update reads the pose and wobble before the current input.
@@ -55,7 +56,7 @@ export function advanceFlightStyle(style, previous, motion) {
   };
 }
 
-function halfMark(value) {
+export function roundJudgeMark(value) {
   const scaled = (0.24999 + value) * 2;
   const floor = Math.floor(scaled);
   const rounded = scaled - floor === 0.5 && floor % 2 === 0 ? floor : Math.round(scaled);
@@ -102,7 +103,7 @@ export function evaluateJumpJudging(contact, flight, course = contact.course) {
       capDraws++;
       mark = single(10 - random.below(15) / 10);
     }
-    return halfMark(mark);
+    return roundJudgeMark(mark);
   });
   let lowJudge = marks.indexOf(Math.min(...marks)) + 1;
   let highJudge = marks.indexOf(Math.max(...marks)) + 1;

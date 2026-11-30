@@ -971,3 +971,11 @@ All **550 tests** passed and the production build succeeded.
 Two DOSBox runs supplied seven airborne input states immediately before the native motion branch at EXE `0x20bc2`. A second hook read the stored lift at `0x21140`, before the game compared it with the jumper's weight. Both runs agreed on the lift before the cap and all eleven airborne outputs. One case retained **588.5999145507812** units of lift and the adjacent case capped **588.6000366210938** at **588.5999755859375**. [Native observations](fixtures/dos-airborne-lift-cap.json) · [Airborne regression](airborne.test.mjs)
 
 The old airborne calculation differed in four cases where gravity nearly canceled the incoming upward velocity. On tick **353** it stored approximately `1.0861e-16` instead of the native `8.3235e-17`. Airborne integration now shares the measured DOSBox gravity constant with ground movement. An additional check matches all **17 capped ticks** and **12 adjacent ticks** from six archived registered jumps. [Registered replay regression](registered-hill-replays.test.mjs)
+
+### Half-point marks and scores near zero
+
+Seven Finland K105 DOS captures exercised the final judging arithmetic on tick **693**. Temporary hooks supplied the scoring distance and prior total at EXE `0x1aba2`, then supplied binary32 marks at `0x1af03` before DOS applied its rounding bias. The probes read the subtotal at `0x1b34b` and the final score's raw bits after conversion. Adjacent binary32 inputs on both sides of five rounding thresholds produced the expected half-point marks, and the highest and lowest judges were discarded in both cases. Independent captures reproduced the upper-boundary marks and the two-round zero-score case. [DOS observations](fixtures/dos-judging-boundaries.json) · [Regression](judging-boundaries.test.mjs)
+
+DOS converts the subtotal to an integer number of tenths before storing it as a float. A subtotal of `−0.0000019073486328125` therefore stores **+0** with bits `0x00000000`. Hill Size Deluxe now stores and displays **0** for that case and preserves the adjacent **−0.1** and **0.1** scores. The World Cup regression feeds the two measured results through its standard accumulator and checks the second-round preview and final standings.
+
+All **556 tests** passed and the production build succeeded.
