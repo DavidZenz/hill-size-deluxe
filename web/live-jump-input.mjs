@@ -1,8 +1,11 @@
 import { createFixedTickInput, tickHz } from '../analysis/fixed-tick-input.mjs';
 
-export function createLiveJumpInput() {
+export function createLiveJumpInput(entryButtons = 0) {
   const input = createFixedTickInput(0, { retainFrames: false });
   const pitch = createFixedTickInput(0, { retainFrames: false });
+  for (const mask of [1, 2]) {
+    if (entryButtons & mask) input.recordButton(0, mask, true);
+  }
   let confirmations = [];
 
   function advanceTo(now, step) {

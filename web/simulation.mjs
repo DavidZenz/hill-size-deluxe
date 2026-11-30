@@ -21,7 +21,7 @@ export function practiceWind(seed) {
 }
 
 export function createRun(hill, seed, {
-  automaticGate = true, sampleInput, wind, dismissResults = false, hillRecord, recordTime = () => new Date(),
+  automaticGate = true, sampleInput, wind, dismissResults = false, entryButtons = 0, hillRecord, recordTime = () => new Date(),
 } = {}) {
   const initialWind = wind ? { ...wind, seed } : practiceWind(seed);
   const stoppedPhase = dismissResults ? 'result' : 'finished';
@@ -31,6 +31,7 @@ export function createRun(hill, seed, {
   let result = null;
   let phase = 'ready';
   let held = 0;
+  let awaitingRelease = Boolean(entryButtons);
   let dismissAfter = 0;
   let dismissed = false;
   let recordSeed;
@@ -41,6 +42,9 @@ export function createRun(hill, seed, {
     if (phase === 'finished') return false;
     let { buttons, dx, dy } = frame;
     if (automaticGate && state.tick === gateTick - 1) buttons |= 1;
+    // DOS ignores both jump buttons until it polls a neutral sample.
+    awaitingRelease &&= buttons !== 0;
+    const sampledButtons = awaitingRelease ? 0 : buttons;
     dy += steering;
     previous = state;
     const waiting = phase === 'gate-timeout' || phase === 'result';
@@ -56,7 +60,7 @@ export function createRun(hill, seed, {
         buttons = Number(controls.left) + 2 * Number(controls.right);
         dy = controls.motionY;
         return controls;
-      } : { left: Boolean(buttons & 1), right: Boolean(buttons & 2), motionY: dy };
+      } : { left: Boolean(sampledButtons & 1), right: Boolean(sampledButtons & 2), motionY: dy };
       state = stepSkiJump(state, input);
       flight = advanceFlightStyle(flight, previous, state.motion);
       phase = state.motion.airborne ? 'flight' : state.phase === 1 ? 'ready' : 'inrun';
@@ -79,7 +83,7 @@ export function createRun(hill, seed, {
         dismissAfter = state.tick + 30;
       }
     }
-    if (dismissResults && result && state.tick > dismissAfter && (buttons || confirm)) {
+    if (dismissResults && result && state.tick > dismissAfter && ((!awaitingRelease && buttons) || confirm)) {
       dismissed = true;
       phase = 'finished';
     }
@@ -105,6 +109,7 @@ export function createRun(hill, seed, {
     const scoredAttempt = result?.contactTick !== undefined;
     return JSON.stringify({ format: 'northline', version: replayVersion, hill: hill.id, seed,
       wind: wind && encodeWind(initialWind),
+      ...(entryButtons && { entryButtons }),
       input: { version: 1, tickHz, frames },
       recordSeed,
       ...(scoredAttempt && dismissed && { dismissal: wait }),
@@ -133,11 +138,17 @@ export function createCpuRun(hill, seed, profile, { wind } = {}) {
   });
 }
 
+export function createPracticeRun(hill, { entryButtons, clock = () => new Date() } = {}) {
+  const wind = initializeWind(dosTimeSeed(clock()));
+  return createRun(hill, dosTimeSeed(clock()), { automaticGate: false, wind, dismissResults: true, entryButtons });
+}
+
 export function createCupRun(hill, turn, time = new Date()) {
   const seed = dosTimeSeed(time);
   const wind = turn.wind ?? initializeWind(seed);
   return turn.cpu ? createCpuRun(hill, seed, turn.cpu, { wind })
-    : createRun(hill, seed, { automaticGate: false, wind, dismissResults: true, hillRecord: turn.hillRecord ?? 0 });
+    : createRun(hill, seed, { automaticGate: false, wind, dismissResults: true,
+      entryButtons: turn.entryButtons, hillRecord: turn.hillRecord ?? 0 });
 }
 
 function readResultInput(wait, input, name) {
@@ -168,6 +179,8 @@ export function readReplay(json) {
   if (replay?.format !== 'northline' || replay.version !== replayVersion) throw new Error('Choose a Northline replay file.');
   const hill = hills.find(candidate => candidate.id === replay.hill);
   if (!hill || !Number.isInteger(replay.seed) || replay.seed < 0 || replay.seed > 0xffffffff) throw new Error('Invalid hill or seed.');
+  const { entryButtons = 0 } = replay;
+  if (!Number.isInteger(entryButtons) || entryButtons < 0 || entryButtons > 3) throw new Error('Invalid gate button state.');
   const { recordSeed } = replay;
   if (recordSeed !== undefined && (!Number.isInteger(recordSeed) || recordSeed < 0 || recordSeed > 0xffffffff)) {
     throw new Error('Invalid hill record seed.');
@@ -183,7 +196,8 @@ export function readReplay(json) {
     if (confirm !== undefined && confirm !== true) throw new Error('Invalid replay confirmation.');
     return confirm ? { ...frame, confirm } : frame;
   });
-  return { hill, seed: replay.seed, frames, ...(wind && { wind }), ...(timeout && { timeout }), ...(dismissal && { dismissal }),
+  return { hill, seed: replay.seed, frames, ...(entryButtons && { entryButtons }), ...(wind && { wind }),
+    ...(timeout && { timeout }), ...(dismissal && { dismissal }),
     ...(recordSeed !== undefined && { recordSeed }) };
 }
 

@@ -13,9 +13,9 @@ npm run dev
 
 Open the address printed by Vite. The 3D view uses WebGL 2. The hill profile and simulation remain playable if WebGL 2 is unavailable.
 
-- **Keyboard** — Select **Start jump**. Hold **Z + X** together at the lip, then release after takeoff. Use **↑ / ↓** for pitch. Press **Z** or **X** for a telemark, or both for a two-footed landing.
-- **Mouse** — Select **Use mouse** to lock the pointer, then use both mouse buttons and vertical movement. Press **Esc** to release it.
-- **Touchscreen** — Use the on-screen buttons. Press **Z** and **X** with two fingers to take off.
+- **Keyboard** — Select **Start jump**, then press **Z** to leave the gate. Hold **Z + X** together at the lip, then release after takeoff. Use **↑ / ↓** for pitch. Press **Z** or **X** for a telemark, or both for a two-footed landing.
+- **Mouse** — After starting a jump, select **Use mouse** to lock the pointer. Click the left button to leave the gate. Use both buttons to take off and vertical movement to steer. Press **Esc** to release the pointer.
+- **Touchscreen** — Tap the on-screen **Z** to leave the gate. Press **Z** and **X** with two fingers to take off.
 
 Use **Watch demo** to see the timing on the selected hill. Personal bests save in the browser. **Replays** plays the last completed jump and downloads or opens Northline's 70 Hz JSON replay files.
 

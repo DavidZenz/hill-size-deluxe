@@ -1,7 +1,7 @@
 import { attachBrowserMouse, tickHz } from '../analysis/fixed-tick-input.mjs';
 import { hills, defaultHill } from './hills.mjs';
 import { createLiveJumpInput } from './live-jump-input.mjs';
-import { createCupRun, createRun, demoInput, readReplay, replayInput, timingCue } from './simulation.mjs';
+import { createCupRun, createPracticeRun, createRun, demoInput, readReplay, replayInput, timingCue } from './simulation.mjs';
 import { createSlopeView } from './slope-view.mjs';
 import { createCupView } from './cup-view.mjs';
 
@@ -38,8 +38,9 @@ try { preferences = JSON.parse(localStorage.getItem(storageKey) ?? '{}') ?? {}; 
 const best = new Map(Object.entries(preferences.best ?? {}).filter(([, value]) => Number.isFinite(value)));
 const cupRecords = new Map(Object.entries(preferences.cupRecords ?? {}).filter(([, value]) => Number.isFinite(value) && value > 0));
 let hill = hills.find(candidate => candidate.id === preferences.hill) ?? defaultHill;
-let seed = defaultSeed;
-let run = createRun(hill, seed);
+let run = createRun(hill, defaultSeed);
+let heldKeyboard = 0;
+let heldMouse = 0;
 let session = null;
 let lastReplay;
 let resultShown = null;
@@ -93,9 +94,9 @@ function timeline(timestamp, onSession = session) {
 }
 
 function setButton(source, mask, active, timestamp) {
-  if (!session?.input || session.ended) return;
   const previous = inputs.keyboard | inputs.mouse | inputs.touch;
   inputs[source] = active ? inputs[source] | mask : inputs[source] & ~mask;
+  if (!session?.input || session.ended) return;
   const next = inputs.keyboard | inputs.mouse | inputs.touch;
   for (const button of [1, 2]) {
     if ((previous ^ next) & button) session.input.recordButton(timeline(timestamp), button, Boolean(next & button));
@@ -115,13 +116,22 @@ function setPitch(source, mask, active, timestamp) {
 function resetControls(timestamp) {
   for (const source of Object.keys(inputs)) {
     for (const mask of [1, 2]) setButton(source, mask, false, timestamp);
-    inputs[source] = 0;
   }
   session?.input?.releasePitch(timeline(timestamp));
   pitchInputs.keyboard = 0;
   pitchInputs.touch = 0;
   touchPointers.clear();
 }
+
+function trackMouseButtons(event) {
+  heldMouse = event.buttons & 3;
+  if (!session?.mouseHeldOnEntry) return;
+  for (const mask of [1, 2]) setButton('mouse', mask, Boolean(heldMouse & mask), event.timeStamp);
+  session.mouseHeldOnEntry = heldMouse !== 0;
+}
+
+window.addEventListener('mousedown', trackMouseButtons, true);
+window.addEventListener('mouseup', trackMouseButtons, true);
 
 attachBrowserMouse(elements.scene, {
   recordMove(time, dx, dy) {
@@ -157,6 +167,7 @@ document.addEventListener('pointerlockchange', () => {
 
 function keyboard(event, pressed) {
   const action = inputButtons.get(event.key.toLowerCase());
+  if (action) heldKeyboard = pressed ? heldKeyboard | action : heldKeyboard & ~action;
   const direction = pitchButtons.get(event.key);
   const editing = controlDialog.open || replayDialog.open || cupDialog.open || event.target.closest?.('input, select, textarea');
   if (pressed && editing) return;
@@ -188,7 +199,7 @@ for (const control of document.querySelectorAll('.touch-controls button')) {
   const update = control.dataset.action ? setButton : setPitch;
   const mask = Number(control.dataset.action ?? control.dataset.pitch);
   control.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || !session?.input || session.ended || [...touchPointers.values()].includes(control)) return;
+    if (event.button !== 0 || [...touchPointers.values()].includes(control)) return;
     control.setPointerCapture(event.pointerId);
     touchPointers.set(event.pointerId, control);
     update('touch', mask, true, event.timeStamp);
@@ -204,14 +215,19 @@ for (const control of document.querySelectorAll('.touch-controls button')) {
 
 window.addEventListener('keydown', event => keyboard(event, true));
 window.addEventListener('keyup', event => keyboard(event, false));
-window.addEventListener('blur', event => resetControls(event.timeStamp));
+function clearHeldControls(timestamp) {
+  heldKeyboard = 0;
+  heldMouse = 0;
+  if (session) session.mouseHeldOnEntry = false;
+  resetControls(timestamp);
+}
+window.addEventListener('blur', event => clearHeldControls(event.timeStamp));
 document.addEventListener('visibilitychange', () => {
-  if (!session || session.ended) return;
   const now = performance.now();
-  if (document.hidden) {
-    resetControls(now);
-    session.pausedAt = now;
-  } else if (session.pausedAt !== null) {
+  if (document.hidden) clearHeldControls(now);
+  if (!session || session.ended) return;
+  if (document.hidden) session.pausedAt = now;
+  else if (session.pausedAt !== null) {
     session.pauseTime += now - session.pausedAt;
     session.pausedAt = null;
   }
@@ -256,17 +272,22 @@ function setCupControls(jumping) {
 }
 
 function start(mode, recorded, cupTurn) {
-  resetControls(performance.now());
   const isLive = mode === 'live' || Boolean(cupTurn && !cupTurn.cpu);
+  inputs.keyboard = heldKeyboard;
+  inputs.mouse = heldMouse;
+  pitchInputs.keyboard = 0;
+  pitchInputs.touch = 0;
+  const entryButtons = isLive ? inputs.keyboard | inputs.mouse | inputs.touch : 0;
   if (recorded) updateHill(recorded.hill);
   if (cupTurn) updateHill(hills.find(candidate => candidate.id === cupTurn.hillId));
-  if (mode === 'live') seed = (seed + 23) >>> 0;
-  const runSeed = recorded?.seed ?? (mode === 'demo' ? defaultSeed : seed);
-  run = cupTurn ? createCupRun(hill, { ...cupTurn, hillRecord: cupRecords.get(hill.id) })
-    : createRun(hill, runSeed, { automaticGate: !recorded, wind: recorded?.wind, dismissResults: isLive || Boolean(recorded?.timeout) });
+  if (cupTurn) run = createCupRun(hill, { ...cupTurn, entryButtons, hillRecord: cupRecords.get(hill.id) });
+  else if (isLive) run = createPracticeRun(hill, { entryButtons });
+  else run = createRun(hill, recorded?.seed ?? defaultSeed, { automaticGate: !recorded, wind: recorded?.wind,
+    entryButtons: recorded?.entryButtons, dismissResults: Boolean(recorded?.timeout) });
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
-    input: isLive ? createLiveJumpInput() : null,
+    input: isLive ? createLiveJumpInput(entryButtons) : null,
+    mouseHeldOnEntry: isLive && heldMouse !== 0,
     recorded, demoHeld: 0, cupTurn,
   };
   setCupControls(Boolean(cupTurn));
@@ -399,8 +420,8 @@ function frame(timestamp) {
   write(elements['profile-status'], cue.label);
   write(cueTitle, cue.label);
   const watchingOpponent = Boolean(session?.cupTurn?.cpu);
-  const awaitingCupStart = session?.cupTurn && !watchingOpponent && run.phase === 'ready';
-  write(cueHelp, awaitingCupStart ? 'Press Z to leave the gate'
+  const awaitingGateStart = session?.input && run.phase === 'ready';
+  write(cueHelp, awaitingGateStart ? 'Press Z or the left mouse button to leave the gate'
     : session?.input && run.canDismissResult ? 'Press either jump control or choose Continue'
     : !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '');
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
@@ -421,7 +442,7 @@ elements['hill-select'].addEventListener('change', () => {
   resetControls(performance.now());
   session = null;
   updateHill(hills.find(candidate => candidate.id === elements['hill-select'].value));
-  run = createRun(hill, seed);
+  run = createRun(hill, defaultSeed);
   showResult(null);
   elements['start-jump'].disabled = false;
   write(elements['start-jump'].firstChild, 'Start jump ');
