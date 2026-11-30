@@ -40,7 +40,12 @@
             <div class="hud">
               <div class="live-status"><i aria-hidden="true"></i><span id="phase-label">At the gate</span></div>
               <div class="view-actions">
-                <button class="view-button" id="camera-button" type="button" aria-label="Switch camera" title="Switch camera">Follow</button>
+                <select class="view-button" id="camera-select" aria-label="Camera view" title="Camera view (C to cycle)" aria-keyshortcuts="C">
+                  <option value="follow">Follow</option>
+                  <option value="wide">Wide</option>
+                  <option value="classic">Classic</option>
+                  <option value="first-person">First person</option>
+                </select>
                 <button class="view-button fullscreen" id="fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button>
               </div>
             </div>
@@ -110,6 +115,7 @@
         <dt>Landing</dt><dd>Press either <kbd>Z</kbd> or <kbd>X</kbd> for a telemark. Press both for a two-footed landing.</dd>
         <dt>Mouse</dt><dd>Use mouse locks the pointer for steering and enables both mouse buttons. Press <kbd>Esc</kbd> to release.</dd>
         <dt>Touchscreen</dt><dd>Use the on-screen keys. Hold Z and X with two fingers to take off.</dd>
+        <dt>Camera</dt><dd>Choose a view above the slope or press <kbd>C</kbd> to cycle views.</dd>
       </dl>
     </dialog>
 

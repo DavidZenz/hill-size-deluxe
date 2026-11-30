@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { setCameraProjection, setCameraTargets } from './jump-camera.mjs';
 
 const { MathUtils } = THREE;
 const clamp = MathUtils.clamp;
+const skierBodyLayer = 1;
 const colors = {
   sky: 0xa6c0ce, snow: 0xd3e4e9, track: 0xebf6f8, rail: 0x244255, blue: 0x2f788a,
   pine: 0x244846, pineSnow: 0xadc5cb, accent: 0xf3a733, red: 0xb54640,
@@ -213,6 +215,7 @@ export function createSkier(scene) {
   const arms = [-0.31, 0.31].map(z => mesh(new THREE.CapsuleGeometry(0.084, 0.40, 4, 8), outfit, upper, -0.07, 0.18, z));
   const legGeometry = new THREE.CylinderGeometry(0.102, 0.085, 1, 8);
   const legs = [-0.19, 0.19].map(() => [mesh(legGeometry, outfit, root), mesh(legGeometry, outfit, root)]);
+  for (const part of [torso, head, mask, ...arms, ...legs.flat()]) part.layers.set(skierBodyLayer);
   const points = Array.from({ length: 3 }, () => new THREE.Vector3());
   const up = new THREE.Vector3(0, 1, 0);
   const direction = new THREE.Vector3();
@@ -275,7 +278,7 @@ export function createSkier(scene) {
     root.position.y += lift;
   }
 
-  return (state, previous, alpha, track) => {
+  return (state, previous, alpha, track, eyes) => {
     const motion = state.motion;
     const prior = previous.motion;
     const { animation, phase } = state;
@@ -330,6 +333,7 @@ export function createSkier(scene) {
       segment(legs[index][1], points[1], points[2]);
     }
     clearSnow(track);
+    if (eyes) upper.localToWorld(eyes.set(0.15, 0.77, 0));
   };
 }
 
@@ -348,7 +352,9 @@ export function createSlopeView(container) {
   sunshine.position.set(35, 115, -45);
   scene.add(sunshine);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.36, 2000);
+  camera.layers.enable(skierBodyLayer);
   const placeSkier = createSkier(scene);
+  const eyes = new THREE.Vector3();
   const target = new THREE.Vector3();
   const nextCamera = new THREE.Vector3();
   const nextTarget = new THREE.Vector3();
@@ -356,6 +362,7 @@ export function createSlopeView(container) {
   let course;
   let track;
   let resetCamera = true;
+  let previousMode;
   function setHill(hill) {
     if (course === hill) return;
     if (world) {
@@ -376,7 +383,7 @@ export function createSlopeView(container) {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
     camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    setCameraProjection(camera, previousMode);
     renderer.setSize(width, height, false);
   }
   const observer = new ResizeObserver(resized);
@@ -384,24 +391,20 @@ export function createSlopeView(container) {
   resized();
 
   function render(run, alpha, mode, delta) {
-    placeSkier(run.state, run.previous, alpha, track);
-    const { x, height } = run.state.motion;
-    const { takeoffX, inrunHeight } = course.geometry;
-    const opening = run.ticks < 65;
-    if (mode === 'wide' || opening) {
-      const openingX = opening ? takeoffX * 0.64 : x + 13;
-      const elevation = opening ? inrunHeight(takeoffX * 0.51) : height - 2;
-      const spacing = opening ? 32 + takeoffX * 0.58 : 67;
-      nextCamera.set(openingX - 28, elevation + 20, spacing);
-      nextTarget.set(openingX + (opening ? takeoffX * 0.11 : 0), elevation - 9, 0);
-    } else {
-      nextCamera.set(x - 12, height + 10, 27);
-      nextTarget.set(x + 12, height - 5, 0);
+    const firstPerson = mode === 'first-person';
+    const changedMode = mode !== previousMode;
+    placeSkier(run.state, run.previous, alpha, track, firstPerson ? eyes : undefined);
+    setCameraTargets(mode, run, course.geometry, track, eyes, alpha, nextCamera, nextTarget);
+    if (changedMode) {
+      if (firstPerson) camera.layers.disable(skierBodyLayer);
+      else camera.layers.enable(skierBodyLayer);
+      setCameraProjection(camera, mode);
     }
-    const blend = resetCamera ? 1 : 1 - Math.exp(-delta * 5.4);
+    const blend = resetCamera || changedMode || firstPerson || mode === 'classic' ? 1 : 1 - Math.exp(-delta * 5.4);
     camera.position.lerp(nextCamera, blend);
     target.lerp(nextTarget, blend);
     resetCamera = false;
+    previousMode = mode;
     camera.lookAt(target);
     renderer.render(scene, camera);
   }

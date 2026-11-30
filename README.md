@@ -19,6 +19,8 @@ Open the address printed by Vite. The 3D view uses WebGL 2. The hill profile and
 
 Use **Watch demo** to see the timing on the selected hill. Personal bests save in the browser. **Replays** plays the last completed jump and downloads or opens Northline's 70 Hz JSON replay files.
 
+The camera selector offers **Follow**, **Wide**, **Classic** and **First person**. Use **C** to cycle views during a jump or replay. Classic tracks the jumper from the side with framing measured from the DOS game. First person follows the skier's head and shows the skis and slope ahead.
+
 ## Build and verify
 
 ```sh

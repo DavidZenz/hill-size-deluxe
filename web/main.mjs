@@ -6,7 +6,7 @@ import { createSlopeView } from './slope-view.mjs';
 
 const byId = id => document.getElementById(id);
 const elements = Object.fromEntries([
-  'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-button', 'fullscreen',
+  'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-select', 'fullscreen',
   'phase-label', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status', 'hill-select', 'hill-count', 'setup-class',
   'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'judges',
   'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
@@ -40,14 +40,20 @@ let run = createRun(hill, seed);
 let session = null;
 let lastReplay;
 let resultShown = null;
-let cameraMode = 'follow';
 let lastFrame = performance.now();
 let view;
 const guide = elements['guide-toggle'];
 guide.checked = preferences.guide !== false;
+const cameraSelect = elements['camera-select'];
+const cameraModes = Array.from(cameraSelect.options, option => option.value);
+cameraSelect.value = cameraModes.includes(preferences.camera) ? preferences.camera : 'follow';
 
 function savePreferences() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ hill: hill.id, guide: guide.checked, best: Object.fromEntries(best) })); }
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      hill: hill.id, guide: guide.checked, camera: cameraSelect.value, best: Object.fromEntries(best),
+    }));
+  }
   catch { /* The app remains playable when storage is unavailable. */ }
 }
 
@@ -150,6 +156,10 @@ function keyboard(event, pressed) {
   const direction = pitchButtons.get(event.key);
   const editing = controlDialog.open || replayDialog.open || event.target.closest?.('input, select, textarea');
   if (pressed && editing) return;
+  if (pressed && event.code === 'KeyC' && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && view) {
+    cameraSelect.value = cameraModes[(cameraSelect.selectedIndex + 1) % cameraModes.length];
+    savePreferences();
+  }
   if ((action || direction) && session?.input && !session.ended) {
     event.preventDefault();
     if (event.repeat) return;
@@ -331,7 +341,7 @@ function frame(timestamp) {
   const delta = Math.min(0.1, Math.max(0, (timestamp - lastFrame) / 1000));
   lastFrame = timestamp;
   const alpha = advance(timestamp);
-  view?.render(run, alpha, cameraMode, delta);
+  view?.render(run, alpha, cameraSelect.value, delta);
   drawProfile();
   const cue = timingCue(run, hill);
   const mode = session?.mode;
@@ -359,9 +369,9 @@ elements['hill-select'].addEventListener('change', () => {
   showResult(null);
   write(elements['start-jump'].firstChild, 'Start jump ');
 });
-elements['camera-button'].addEventListener('click', () => {
-  cameraMode = cameraMode === 'follow' ? 'wide' : 'follow';
-  write(elements['camera-button'], cameraMode === 'wide' ? 'Wide' : 'Follow');
+cameraSelect.addEventListener('change', () => {
+  savePreferences();
+  if (session?.input && !session.ended) cameraSelect.blur();
 });
 elements.fullscreen.addEventListener('click', async () => {
   try {
@@ -413,7 +423,7 @@ try { view = createSlopeView(elements.scene); }
 catch {
   elements['gl-error'].hidden = false;
   write(elements['gl-error'], 'The 3D view needs WebGL 2. The hill profile and controls are still available.');
-  elements['camera-button'].disabled = true;
+  cameraSelect.disabled = true;
 }
 updateHill(hill);
 syncReplayButtons();
