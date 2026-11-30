@@ -66,6 +66,10 @@ h1 { margin: 0; font-size: clamp(34px, 4.1vw, 62px); line-height: 1.035; font-we
 .live-status, .view-button { display: inline-flex; gap: 7px; align-items: center; background: #10202ddf; color: #ecf8fa;
   border: 1px solid #d6e3e734; padding: 7px 9px; border-radius: 5px; font-size: 12px; font-weight: 710; }
 .live-status i { display: block; flex-shrink: 0; border-radius: 50%; width: 6px; height: 6px; background: var(--teal); box-shadow: 0 0 9px #6fe5d888; }
+.live-status i[data-signal="red"] { background: #f1877d; box-shadow: 0 0 9px #f1877d88; }
+.live-status i[data-signal="green"] { background: #a2ee9f; box-shadow: 0 0 9px #a2ee9f88; }
+.live-status i[data-signal="off"] { background: #536570; box-shadow: none; }
+#gate-seconds { color: var(--muted); font-variant-numeric: tabular-nums; }
 .view-actions { display: flex; flex-shrink: 0; gap: 6px; pointer-events: auto; }
 .view-button:hover { background: #203c47; }
 .view-button:disabled { opacity: .43; cursor: default; }
@@ -118,7 +122,8 @@ select { width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid #
 .result-panel .muted { margin: 10px 0 12px; }
 .judges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 11px 0 0; }
 .judges span { padding: 5px 1px; text-align: center; border-radius: 4px; background: #263943; color: #d7eef1; font-size: 11px; }
-.judges .discarded { color: #728893; background: #1a2b34; }
+.judges [data-mark="pending"], .judges [data-mark="provisional"] { color: #a6b8c2; }
+.judges [data-mark="discarded"] { color: #879ba6; background: #1a2b34; }
 
 .control-strip { margin-top: 14px; min-height: 45px; padding: 7px 13px; display: flex; align-items: center; gap: 25px;
   color: #a7bcc7; background: #17222a; border: 1px solid #293b45; border-radius: 8px; font-size: 12px; }

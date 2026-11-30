@@ -1,0 +1,406 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "lightCodes": [
+    "off",
+    "red",
+    "green"
+  ],
+  "judgePhases": [
+    "provisional",
+    "counted",
+    "discarded"
+  ],
+  "captures": {
+    "gate": {
+      "through": 1119,
+      "gate": [
+        [
+          2,
+          1
+        ],
+        [
+          35,
+          2
+        ],
+        [
+          385,
+          0
+        ],
+        [
+          420,
+          2
+        ],
+        [
+          445,
+          0
+        ],
+        [
+          490,
+          2
+        ],
+        [
+          515,
+          0
+        ],
+        [
+          560,
+          2
+        ],
+        [
+          585,
+          0
+        ],
+        [
+          630,
+          2
+        ],
+        [
+          655,
+          0
+        ],
+        [
+          700,
+          2
+        ],
+        [
+          725,
+          0
+        ],
+        [
+          770,
+          2
+        ],
+        [
+          795,
+          0
+        ],
+        [
+          840,
+          2
+        ],
+        [
+          865,
+          0
+        ],
+        [
+          910,
+          2
+        ],
+        [
+          935,
+          0
+        ],
+        [
+          980,
+          2
+        ],
+        [
+          1005,
+          0
+        ],
+        [
+          1050,
+          2
+        ],
+        [
+          1075,
+          0
+        ],
+        [
+          1085,
+          1
+        ]
+      ],
+      "totalTick": null,
+      "points": -129,
+      "judges": [
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "replay": {
+      "through": 1049,
+      "gate": [
+        [
+          2,
+          1
+        ],
+        [
+          35,
+          2
+        ],
+        [
+          65,
+          0
+        ]
+      ],
+      "lastJudgeTick": 866,
+      "totalTick": 916,
+      "points": 126.5999984741211,
+      "judges": [
+        {
+          "mark": 20,
+          "ranges": [
+            [
+              833,
+              910
+            ],
+            null,
+            [
+              911,
+              1049
+            ]
+          ]
+        },
+        {
+          "mark": 19,
+          "ranges": [
+            [
+              816,
+              910
+            ],
+            null,
+            [
+              911,
+              1049
+            ]
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            [
+              770,
+              910
+            ],
+            [
+              911,
+              1049
+            ],
+            null
+          ]
+        },
+        {
+          "mark": 19.5,
+          "ranges": [
+            [
+              763,
+              910
+            ],
+            [
+              911,
+              1049
+            ],
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            [
+              867,
+              910
+            ],
+            [
+              911,
+              1049
+            ],
+            null
+          ]
+        }
+      ]
+    },
+    "fall": {
+      "through": 1049,
+      "gate": [
+        [
+          2,
+          1
+        ],
+        [
+          35,
+          2
+        ],
+        [
+          65,
+          0
+        ]
+      ],
+      "lastJudgeTick": 701,
+      "totalTick": 751,
+      "points": -9.800000190734863,
+      "judges": [
+        {
+          "mark": 5,
+          "ranges": [
+            [
+              696,
+              745
+            ],
+            null,
+            [
+              746,
+              1049
+            ]
+          ]
+        },
+        {
+          "mark": 6.5,
+          "ranges": [
+            [
+              646,
+              745
+            ],
+            [
+              746,
+              1049
+            ],
+            null
+          ]
+        },
+        {
+          "mark": 7.5,
+          "ranges": [
+            [
+              681,
+              745
+            ],
+            null,
+            [
+              746,
+              1049
+            ]
+          ]
+        },
+        {
+          "mark": 7.5,
+          "ranges": [
+            [
+              702,
+              745
+            ],
+            [
+              746,
+              1049
+            ],
+            null
+          ]
+        },
+        {
+          "mark": 7,
+          "ranges": [
+            [
+              612,
+              745
+            ],
+            [
+              746,
+              1049
+            ],
+            null
+          ]
+        }
+      ]
+    },
+    "disqualified": {
+      "through": 529,
+      "gate": [
+        [
+          2,
+          1
+        ],
+        [
+          35,
+          2
+        ],
+        [
+          65,
+          0
+        ]
+      ],
+      "lastJudgeTick": 70,
+      "totalTick": 120,
+      "points": -129,
+      "judges": [
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mark": 20,
+          "ranges": [
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  }
+}

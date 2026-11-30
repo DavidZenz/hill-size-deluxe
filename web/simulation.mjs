@@ -32,7 +32,7 @@ export function createRun(hill, seed, {
   let phase = 'ready';
   let held = 0;
   let awaitingRelease = Boolean(entryButtons);
-  let dismissAfter = 0;
+  let lastJudgeTick = 0;
   let dismissed = false;
   let recordSeed;
   const frames = [];
@@ -67,8 +67,7 @@ export function createRun(hill, seed, {
       if (state.finished && state.motion.touchedGround) {
         const score = evaluateJumpJudging(state, flight);
         result = { ...state.result, ...score, fell: state.animation.impact.fallType > 0, contactTick: state.tick };
-        const lastJudge = result.disqualified ? state.tick - 30 : Math.max(...score.revealTicks);
-        dismissAfter = lastJudge + 60;
+        lastJudgeTick = result.disqualified ? state.tick - 30 : Math.max(...score.revealTicks);
         if (!result.fell && !result.disqualified && result.distance > hillRecord) {
           // The registered cup record branch calls Randomize after choosing the judges.
           recordSeed = dosTimeSeed(recordTime());
@@ -80,10 +79,10 @@ export function createRun(hill, seed, {
         phase = dismissResults && state.phase === 1 ? 'gate-timeout' : 'finished';
         // DSJ stores the timeout tick minus 30 in the last-judge field.
         // The shared result handler accepts input strictly after that field + 60.
-        dismissAfter = state.tick + 30;
+        lastJudgeTick = state.tick - 30;
       }
     }
-    if (dismissResults && result && state.tick > dismissAfter && ((!awaitingRelease && buttons) || confirm)) {
+    if (dismissResults && result && state.tick > lastJudgeTick + 60 && ((!awaitingRelease && buttons) || confirm)) {
       dismissed = true;
       phase = 'finished';
     }
@@ -118,7 +117,9 @@ export function createRun(hill, seed, {
 
   return { step, exportReplay, get state() { return state; }, get previous() { return previous; },
     get phase() { return phase; }, get result() { return result; }, get ticks() { return state.tick - 1; }, get recordSeed() { return recordSeed; },
-    get canDismissResult() { return dismissResults && Boolean(result) && phase !== 'finished' && state.tick >= dismissAfter; } };
+    // The stopped result loop advances the clock without drawing new marks or points.
+    get lastMotionTick() { return frames.length + 1; }, get lastJudgeTick() { return lastJudgeTick; },
+    get canDismissResult() { return dismissResults && Boolean(result) && phase !== 'finished' && state.tick >= lastJudgeTick + 60; } };
 }
 
 export function createCpuRun(hill, seed, profile, { wind } = {}) {
@@ -205,6 +206,26 @@ export function replayInput(replay, tick, held) {
   if (tick <= replay.frames.length) return replay.frames[tick - 1];
   if (tick <= replay.timeout?.through) return replay.timeout.frames.get(tick) ?? { ...idleInput, buttons: held };
   if (replay.dismissal) return idleInput;
+}
+
+export function gateSignal({ tick, phase, gateSeconds }) {
+  // DOS draws the gate light from the remaining countdown and the guest tick.
+  // EXE 0x157b7–0x15918.
+  if (phase !== 1) return '';
+  if (tick === 1) return 'off';
+  if (gateSeconds === 16 || gateSeconds <= 0) return 'red';
+  return gateSeconds > 10 || tick % tickHz < 25 ? 'green' : 'off';
+}
+
+export function resultPresentation(result, lastJudgeTick, displayTick) {
+  // EXE 0x15bf0–0x15d4a and 0x1c4cc–0x1c576.
+  const finalized = displayTick >= lastJudgeTick + 45;
+  const marks = result.disqualified ? [] : result.revealTicks.map((revealTick, index) => {
+    if (displayTick <= revealTick) return 'pending';
+    if (!finalized) return 'provisional';
+    return result.counted[index] ? 'counted' : 'discarded';
+  });
+  return { marks, showPoints: displayTick >= lastJudgeTick + 50 };
 }
 
 export function timingCue(run, hill) {

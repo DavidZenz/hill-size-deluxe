@@ -1,14 +1,17 @@
 import { attachBrowserMouse, tickHz } from '../analysis/fixed-tick-input.mjs';
 import { hills, defaultHill } from './hills.mjs';
 import { createLiveJumpInput } from './live-jump-input.mjs';
-import { createCupRun, createPracticeRun, createRun, demoInput, readReplay, replayInput, timingCue } from './simulation.mjs';
+import {
+  createCupRun, createPracticeRun, createRun, demoInput, gateSignal, readReplay, replayInput, resultPresentation, timingCue,
+} from './simulation.mjs';
 import { createSlopeView } from './slope-view.mjs';
 import { createCupView } from './cup-view.mjs';
 
 const byId = id => document.getElementById(id);
 const elements = Object.fromEntries([
   'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-select', 'fullscreen',
-  'phase-label', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status', 'hill-select', 'hill-count', 'setup-class',
+  'phase-label', 'gate-light', 'gate-seconds', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status',
+  'hill-select', 'hill-count', 'setup-class',
   'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'judges',
   'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
   'replay-description', 'replay-watch', 'replay-save', 'replay-file', 'replay-notice', 'open-cup', 'open-team-cup', 'cup-dialog',
@@ -32,6 +35,8 @@ const inputButtons = new Map([['z', 1], ['x', 2]]);
 const pitchButtons = new Map([['ArrowUp', 1], ['ArrowDown', 2]]);
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 const coarsePointer = window.matchMedia('(pointer: coarse)');
+const judgeCells = Array.from({ length: 5 }, () => document.createElement('span'));
+elements.judges.append(...judgeCells);
 
 let preferences = {};
 try { preferences = JSON.parse(localStorage.getItem(storageKey) ?? '{}') ?? {}; } catch { /* Private storage is optional. */ }
@@ -233,29 +238,33 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-function showResult(result) {
-  if (result === resultShown) return;
-  resultShown = result;
-  if (result && run.recordSeed !== undefined) {
-    cupRecords.set(hill.id, result.distance);
-    savePreferences();
+function showResult(result, finalSummary = false) {
+  if (result !== resultShown) {
+    resultShown = result;
+    if (result && run.recordSeed !== undefined) {
+      cupRecords.set(hill.id, result.distance);
+      savePreferences();
+    }
+    write(elements['result-label'], result ? result.disqualified ? 'No score' : result.fell ? 'Fall' : 'Clean landing' : '—');
+    elements['result-label'].classList.toggle('result-fall', Boolean(result?.fell));
+    write(elements['result-distance'], result && !result.disqualified ? result.distance.toFixed(2) : '—');
+    write(elements['result-points'], '—');
+    elements.judges.hidden = !result?.marks?.length || result.disqualified;
+    write(elements['result-note'], result
+      ? run.phase === 'gate-timeout' ? 'The gate closed before the jumper started.'
+        : result.disqualified ? 'Return to the gate and try the takeoff again.' : 'Rollout in progress.'
+      : 'Your results appear after the first landing.');
   }
-  write(elements['result-label'], result ? result.disqualified ? 'No score' : result.fell ? 'Fall' : 'Clean landing' : '—');
-  elements['result-label'].classList.toggle('result-fall', Boolean(result?.fell));
-  write(elements['result-distance'], result && !result.disqualified ? result.distance.toFixed(2) : '—');
-  write(elements['result-points'], result ? number.format(result.total) : '—');
-  elements.judges.hidden = !result?.marks?.length || result.disqualified;
-  elements.judges.replaceChildren(...(result?.marks ?? []).map((mark, index) => {
-    const cell = document.createElement('span');
-    cell.textContent = mark.toFixed(1);
-    cell.title = `Judge ${index + 1}${result.counted[index] ? '' : ' · discarded'}`;
-    cell.classList.toggle('discarded', !result.counted[index]);
-    return cell;
-  }));
-  write(elements['result-note'], result
-    ? run.phase === 'gate-timeout' ? 'The gate closed before the jumper started.'
-      : result.disqualified ? 'Return to the gate and try the takeoff again.' : run.phase === 'finished' ? 'Run complete.' : 'Rollout in progress.'
-    : 'Your results appear after the first landing.');
+  if (!result) return;
+  const { marks, showPoints } = resultPresentation(result, run.lastJudgeTick, finalSummary ? Infinity : run.lastMotionTick);
+  if (showPoints) write(elements['result-points'], number.format(result.total));
+  for (const [index, mark] of marks.entries()) {
+    const cell = judgeCells[index];
+    write(cell, mark === 'pending' ? '—' : result.marks[index].toFixed(1));
+    if (cell.dataset.mark === mark) continue;
+    cell.dataset.mark = mark;
+    cell.title = `Judge ${index + 1}${mark === 'pending' ? ' · waiting for mark' : mark === 'discarded' ? ' · discarded' : ''}`;
+  }
 }
 
 function syncReplayButtons() {
@@ -297,13 +306,13 @@ function start(mode, recorded, cupTurn) {
   showResult(null);
   if (cupTurn?.cpu && !cupTurn.watchOpponent) {
     while (run.phase !== 'finished') run.step();
-    showResult(run.result);
     finish();
   }
 }
 
 function finish() {
   session.ended = true;
+  showResult(run.result, true);
   elements['start-jump'].disabled = false;
   write(elements['start-jump'].firstChild, 'Start jump ');
   if (run.result) write(elements['result-note'], run.result.disqualified && !session.cupTurn
@@ -417,6 +426,12 @@ function frame(timestamp) {
   write(elements['phase-label'], session?.pausedAt != null ? 'Paused' : mode === 'demo' && !session.ended
     ? 'Demo' : mode === 'replay' && !session.ended ? 'Replay' : session?.cupTurn && !session.ended
       ? session.cupTurn.name : cue.label);
+  const light = session && !session.ended ? gateSignal(run.state) : '';
+  if (elements['gate-light'].dataset.signal !== light) elements['gate-light'].dataset.signal = light;
+  const seconds = run.state.gateSeconds;
+  const showCountdown = Boolean(light) && seconds > 0 && seconds < 16;
+  elements['gate-seconds'].hidden = !showCountdown;
+  if (showCountdown) write(elements['gate-seconds'], `${seconds} s`);
   write(elements['profile-status'], cue.label);
   write(cueTitle, cue.label);
   const watchingOpponent = Boolean(session?.cupTurn?.cpu);

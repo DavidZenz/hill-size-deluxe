@@ -38,7 +38,10 @@
           <div class="stage" id="stage">
             <div class="scene" id="scene"></div>
             <div class="hud">
-              <div class="live-status"><i aria-hidden="true"></i><span id="phase-label">At the gate</span></div>
+              <div class="live-status">
+                <i id="gate-light" aria-hidden="true"></i><span id="phase-label">At the gate</span>
+                <span id="gate-seconds" hidden></span>
+              </div>
               <div class="view-actions">
                 <select class="view-button" id="camera-select" aria-label="Camera view" title="Camera view (C to cycle)" aria-keyshortcuts="C">
                   <option value="follow">Follow</option>
