@@ -11,7 +11,7 @@ const byId = id => document.getElementById(id);
 const elements = Object.fromEntries([
   'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-select', 'fullscreen',
   'phase-label', 'gate-light', 'gate-seconds', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status',
-  'hill-select', 'hill-count', 'setup-class',
+  'hill-select', 'hill-count', 'setup-class', 'pause-jump', 'pause-dialog', 'resume-jump', 'end-jump',
   'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'judges',
   'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
   'replay-description', 'replay-watch', 'replay-save', 'replay-file', 'replay-notice', 'open-cup', 'open-team-cup', 'cup-dialog',
@@ -28,6 +28,7 @@ const cueHelp = elements.cue.querySelector('span');
 const controlDialog = elements['controls-dialog'];
 const replayDialog = elements['replays-dialog'];
 const cupDialog = elements['cup-dialog'];
+const pauseDialog = elements['pause-dialog'];
 const inputs = { keyboard: 0, mouse: 0, touch: 0 };
 const pitchInputs = { keyboard: 0, touch: 0 };
 const touchPointers = new Map();
@@ -99,6 +100,7 @@ function timeline(timestamp, onSession = session) {
 }
 
 function setButton(source, mask, active, timestamp) {
+  if (session?.pausedAt != null) return;
   const previous = inputs.keyboard | inputs.mouse | inputs.touch;
   inputs[source] = active ? inputs[source] | mask : inputs[source] & ~mask;
   if (!session?.input || session.ended) return;
@@ -109,7 +111,7 @@ function setButton(source, mask, active, timestamp) {
 }
 
 function setPitch(source, mask, active, timestamp) {
-  if (!session?.input || session.ended) return;
+  if (!session?.input || session.ended || session.pausedAt !== null) return;
   const previous = pitchInputs.keyboard | pitchInputs.touch;
   pitchInputs[source] = active ? pitchInputs[source] | mask : pitchInputs[source] & ~mask;
   const next = pitchInputs.keyboard | pitchInputs.touch;
@@ -151,11 +153,7 @@ attachBrowserMouse(elements.scene, {
 elements.scene.addEventListener('contextmenu', event => {
   if (document.pointerLockElement === elements.scene) event.preventDefault();
 });
-elements['lock-pointer'].addEventListener('click', async () => {
-  if (document.pointerLockElement) {
-    document.exitPointerLock();
-    return;
-  }
+async function lockMouse() {
   try {
     try { await elements.scene.requestPointerLock({ unadjustedMovement: true }); }
     catch (error) {
@@ -165,6 +163,10 @@ elements['lock-pointer'].addEventListener('click', async () => {
   } catch {
     notify('Mouse lock is unavailable. Use the keyboard controls.');
   }
+}
+elements['lock-pointer'].addEventListener('click', () => {
+  if (document.pointerLockElement) document.exitPointerLock();
+  else lockMouse();
 });
 document.addEventListener('pointerlockchange', () => {
   write(elements['lock-pointer'], document.pointerLockElement === elements.scene ? 'Release mouse' : 'Use mouse');
@@ -175,6 +177,16 @@ function keyboard(event, pressed) {
   if (action) heldKeyboard = pressed ? heldKeyboard | action : heldKeyboard & ~action;
   const direction = pitchButtons.get(event.key);
   const editing = controlDialog.open || replayDialog.open || cupDialog.open || event.target.closest?.('input, select, textarea');
+  if (pressed && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && !editing
+      && (event.code === 'KeyP' || (event.key === 'Escape' && !document.pointerLockElement && !pauseDialog.open))
+      && session && !session.ended) {
+    event.preventDefault();
+    if (pauseDialog.open) resumeJump(event.timeStamp);
+    else if (event.key === 'Escape' && session.mode === 'replay') endJump(event.timeStamp);
+    else pauseJump(event.timeStamp);
+    return;
+  }
+  if (pauseDialog.open) return;
   if (pressed && editing) return;
   const activatesControl = (event.key === 'Enter' || event.code === 'Space') && event.target.closest?.('button, a');
   if (pressed && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey
@@ -227,15 +239,76 @@ function clearHeldControls(timestamp) {
   resetControls(timestamp);
 }
 window.addEventListener('blur', event => clearHeldControls(event.timeStamp));
-document.addEventListener('visibilitychange', () => {
-  const now = performance.now();
-  if (document.hidden) clearHeldControls(now);
+function updatePauseClock(now) {
   if (!session || session.ended) return;
-  if (document.hidden) session.pausedAt = now;
+  if (document.hidden || pauseDialog.open) session.pausedAt ??= now;
   else if (session.pausedAt !== null) {
     session.pauseTime += now - session.pausedAt;
     session.pausedAt = null;
   }
+}
+document.addEventListener('visibilitychange', () => {
+  const now = performance.now();
+  if (document.hidden) clearHeldControls(now);
+  updatePauseClock(now);
+});
+
+function pauseJump(now) {
+  if (!session || session.ended || pauseDialog.open) return;
+  advance(now);
+  if (session.ended) return;
+  const { mode, cupTurn } = session;
+  session.lockBeforePause = document.pointerLockElement === elements.scene;
+  write(elements['end-jump'], cupTurn ? (cupTurn.teamName ? 'End Team Cup' : 'End World Cup')
+    : mode === 'live' ? 'End practice' : mode === 'replay' ? 'Stop replay' : 'Stop demo');
+  pauseDialog.showModal();
+  updatePauseClock(now);
+  if (session.lockBeforePause) document.exitPointerLock();
+}
+
+function resumeJump(now) {
+  pauseDialog.close();
+  updatePauseClock(now);
+  if (!session || session.ended) return;
+  if (session.input) {
+    let heldTouch = 0;
+    for (const control of touchPointers.values()) heldTouch |= Number(control.dataset.action ?? 0);
+    for (const [source, held] of [['keyboard', heldKeyboard], ['mouse', heldMouse], ['touch', heldTouch]]) {
+      for (const mask of [1, 2]) setButton(source, mask, Boolean(held & mask), now);
+    }
+    session.mouseHeldOnEntry = heldMouse !== 0;
+    session.input.releasePitch(timeline(now));
+    pitchInputs.keyboard = 0;
+    pitchInputs.touch = 0;
+    session.input.resume();
+  }
+  if (session.lockBeforePause) lockMouse();
+}
+
+function endJump(now) {
+  if (!session || session.ended) return;
+  const { mode, cupTurn } = session;
+  const endSeed = run.state.wind.seed;
+  pauseDialog.close();
+  session = null;
+  resetControls(now);
+  run = createRun(hill, defaultSeed);
+  showResult(null);
+  setCupControls(false);
+  write(elements['start-jump'].firstChild, 'Start jump ');
+  if (cupTurn) {
+    cupView.abortJump(endSeed);
+    notify(cupTurn.teamName ? 'Team Cup ended.' : 'World Cup ended.');
+  }
+  if (mode === 'live') cupView.observeSeed(endSeed);
+}
+
+elements['pause-jump'].addEventListener('click', event => pauseJump(event.timeStamp));
+elements['resume-jump'].addEventListener('click', event => resumeJump(event.timeStamp));
+elements['end-jump'].addEventListener('click', event => endJump(event.timeStamp));
+pauseDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  resumeJump(event.timeStamp);
 });
 
 function showResult(result, finalSummary = false) {
@@ -423,6 +496,7 @@ function frame(timestamp) {
   drawProfile();
   const cue = timingCue(run, hill);
   const mode = session?.mode;
+  elements['pause-jump'].hidden = !session || session.ended;
   write(elements['phase-label'], session?.pausedAt != null ? 'Paused' : mode === 'demo' && !session.ended
     ? 'Demo' : mode === 'replay' && !session.ended ? 'Replay' : session?.cupTurn && !session.ended
       ? session.cupTurn.name : cue.label);

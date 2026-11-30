@@ -43,7 +43,7 @@ export function createRun(hill, seed, {
     let { buttons, dx, dy } = frame;
     if (automaticGate && state.tick === gateTick - 1) buttons |= 1;
     // DOS ignores both jump buttons until it polls a neutral sample.
-    awaitingRelease &&= buttons !== 0;
+    awaitingRelease = (awaitingRelease || frame.rearm === true) && buttons !== 0;
     const sampledButtons = awaitingRelease ? 0 : buttons;
     dy += steering;
     previous = state;
@@ -89,9 +89,10 @@ export function createRun(hill, seed, {
     const buttonChanges = frame.buttonChanges.filter((mask, index, changes) => mask !== (changes[index - 1] ?? held));
     const lastChange = buttonChanges.at(-1) ?? held;
     if (lastChange !== buttons) buttonChanges.push(buttons);
-    const recorded = { tick: state.tick - 1, dx, dy, buttons, buttonChanges, ...(confirm && { confirm: true }) };
+    const recorded = { tick: state.tick - 1, dx, dy, buttons, buttonChanges, ...(confirm && { confirm: true }),
+      ...(frame.rearm && { rearm: true }) };
     if (!waiting) frames.push(recorded);
-    else if (dx || dy || buttonChanges.length || confirm) {
+    else if (dx || dy || buttonChanges.length || confirm || frame.rearm) {
       waitingFrames.push(recorded);
     }
     held = buttons;
@@ -152,6 +153,12 @@ export function createCupRun(hill, turn, time = new Date()) {
       entryButtons: turn.entryButtons, hillRecord: turn.hillRecord ?? 0 });
 }
 
+function readControlFlags(frame, { confirm, rearm }) {
+  if (confirm !== undefined && confirm !== true) throw new Error('Invalid replay confirmation.');
+  if (rearm !== undefined && rearm !== true) throw new Error('Invalid replay button rearm.');
+  return confirm || rearm ? { ...frame, ...(confirm && { confirm }), ...(rearm && { rearm }) } : frame;
+}
+
 function readResultInput(wait, input, name) {
   const { through, frames } = wait ?? {};
   if (!Number.isSafeInteger(through) || through < input.frames.length || !Array.isArray(frames)
@@ -160,8 +167,7 @@ function readResultInput(wait, input, name) {
   }
   let lastTick = input.frames.length;
   const compact = frames.map((frame, index) => {
-    if (!Number.isSafeInteger(frame?.tick) || frame.tick <= lastTick || frame.tick > through
-        || (frame.confirm !== undefined && frame.confirm !== true)) {
+    if (!Number.isSafeInteger(frame?.tick) || frame.tick <= lastTick || frame.tick > through) {
       throw new Error(`Invalid replay ${name}.`);
     }
     lastTick = frame.tick;
@@ -169,8 +175,8 @@ function readResultInput(wait, input, name) {
   });
   const validated = decodeFixedTickReplay(JSON.stringify({ ...input, frames: [...input.frames, ...compact] }));
   const sparse = validated.frames.slice(input.frames.length).map((frame, index) => {
-    const { tick, confirm } = frames[index];
-    return [tick, { ...frame, tick, confirm }];
+    const { tick } = frames[index];
+    return [tick, readControlFlags({ ...frame, tick }, frames[index])];
   });
   return { through, frames: new Map(sparse) };
 }
@@ -192,11 +198,7 @@ export function readReplay(json) {
   const timeout = replay.timeout === undefined ? undefined : readResultInput(replay.timeout, input, 'timeout');
   const dismissal = replay.dismissal === undefined ? undefined : readResultInput(replay.dismissal, input, 'dismissal');
   if (timeout && dismissal) throw new Error('Invalid replay ending.');
-  const frames = input.frames.map((frame, index) => {
-    const { confirm } = replay.input.frames[index];
-    if (confirm !== undefined && confirm !== true) throw new Error('Invalid replay confirmation.');
-    return confirm ? { ...frame, confirm } : frame;
-  });
+  const frames = input.frames.map((frame, index) => readControlFlags(frame, replay.input.frames[index]));
   return { hill, seed: replay.seed, frames, ...(entryButtons && { entryButtons }), ...(wind && { wind }),
     ...(timeout && { timeout }), ...(dismissal && { dismissal }),
     ...(recordSeed !== undefined && { recordSeed }) };

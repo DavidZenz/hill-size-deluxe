@@ -43,6 +43,7 @@
                 <span id="gate-seconds" hidden></span>
               </div>
               <div class="view-actions">
+                <button class="view-button" id="pause-jump" type="button" aria-keyshortcuts="P" hidden>Pause</button>
                 <select class="view-button" id="camera-select" aria-label="Camera view" title="Camera view (C to cycle)" aria-keyshortcuts="C">
                   <option value="follow">Follow</option>
                   <option value="wide">Wide</option>
@@ -110,6 +111,12 @@
       <p id="notice" class="notice" role="status" hidden></p>
     </main>
 
+    <dialog id="pause-dialog" class="dialog" aria-labelledby="pause-title">
+      <h2 id="pause-title">Jump paused</h2>
+      <button class="primary-button" id="resume-jump" type="button" autofocus>Resume jump</button>
+      <button class="secondary-button" id="end-jump" type="button">End practice</button>
+    </dialog>
+
     <dialog id="controls-dialog" class="dialog">
       <form method="dialog"><button class="icon-button dialog-close" aria-label="Close controls">×</button></form>
       <h2>Controls</h2>
@@ -121,6 +128,7 @@
         <dt>Mouse</dt><dd>Use mouse locks the pointer for steering and enables both mouse buttons. Press <kbd>Esc</kbd> to release.</dd>
         <dt>Touchscreen</dt><dd>Use the on-screen keys. Hold Z and X with two fingers to take off.</dd>
         <dt>Camera</dt><dd>Choose a view above the slope or press <kbd>C</kbd> to cycle views.</dd>
+        <dt>Pause</dt><dd>Choose Pause or press <kbd>P</kbd> during a jump.</dd>
       </dl>
     </dialog>
 

@@ -248,6 +248,12 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
 
   return {
     observeSeed(seed) { sessionSeed = seed; },
+    abortJump(seed) {
+      sessionSeed = seed;
+      slot.cup = undefined;
+      slot.resumedWind = undefined;
+      slot.warning = '';
+    },
     finishJump(result, wind, open) {
       const countedMarks = result.disqualified ? [] : result.marks.filter((_, index) => result.counted[index]);
       slot.cup.recordJump({ ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 }, wind);

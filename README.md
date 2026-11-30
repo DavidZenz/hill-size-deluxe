@@ -27,6 +27,8 @@ On the standings screen between hills, choose **Save cup** or press **S**. Open 
 
 After a live result, press either jump control or choose **Continue** when it becomes available. You can advance while a jumper is still rolling out. Replay playback continues through full stop.
 
+Choose **Pause** or press **P** during a jump. The menu lets you resume or end the current Practice attempt, replay, or cup. Saved cup checkpoints remain available.
+
 ## Build and verify
 
 ```sh

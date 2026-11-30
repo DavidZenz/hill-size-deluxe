@@ -7,6 +7,7 @@ export function createLiveJumpInput(entryButtons = 0) {
     if (entryButtons & mask) input.recordButton(0, mask, true);
   }
   let confirmations = [];
+  let rearm = false;
 
   function advanceTo(now, step) {
     input.advanceTo(now, frame => {
@@ -17,7 +18,9 @@ export function createLiveJumpInput(entryButtons = 0) {
       const up = Number(Boolean(steering.buttons & 1));
       const confirm = confirmations.some(time => time <= boundary);
       if (confirm) confirmations = confirmations.filter(time => time > boundary);
-      return step(frame, down - up, confirm);
+      const sampled = rearm ? { ...frame, rearm: true } : frame;
+      rearm = false;
+      return step(sampled, down - up, confirm);
     });
   }
 
@@ -26,6 +29,7 @@ export function createLiveJumpInput(entryButtons = 0) {
     recordMove: input.recordMove,
     recordPitch: pitch.recordButton,
     confirm(time) { confirmations.push(time); },
+    resume() { rearm = true; },
     releasePitch: pitch.releaseButtons,
     advanceTo,
   };
