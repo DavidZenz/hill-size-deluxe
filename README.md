@@ -23,7 +23,7 @@ The camera selector offers **Follow**, **Wide**, **Classic** and **First person*
 
 **World Cup** supports up to sixteen competitors, including up to eight CPU opponents. **Team Cup** supports up to four teams of four jumpers, with local or CPU controls per team. Pick the hills and complete two rounds at each hill. Press **Z** or click the left mouse button with mouse lock to leave the gate. You can watch CPU opponents or simulate their jumps immediately. **By opponent** uses the DOS difficulty assignments and draws a level for each random opponent at cup setup.
 
-The cup jump result shows the cumulative score for the current hill and the provisional place. A saved replay shows the individual jump score.
+The cup gate shows the points and estimated distance needed to tie the current hill leader when there is a positive target. The jump result shows the cumulative score for the current hill and the provisional place. A saved replay shows the individual jump score.
 
 A watched CPU jump stays on its result until you continue. Simulating a CPU jump advances the cup at first contact. Either kind of replay shows the full rollout.
 

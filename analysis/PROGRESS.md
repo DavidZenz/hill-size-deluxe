@@ -877,3 +877,11 @@ At EXE `0x1cb19` the native wrapper skips drawing an unwatched CPU turn. The mod
 Northline passes the weather at contact to the next jumper after simulating an unwatched CPU. A watched CPU advances through rollout until dismissal and passes the weather at that point. Both paths produce the same five marks and jump score from equal starting conditions. Opening either replay plays through full stop. The regressions exercise both endpoints on the archived clean and fall CPU inputs and verify that a long wait after stopping keeps wind and RNG fixed. [Regression](../web/cpu-turn-endings.test.mjs)
 
 Chromium started watched and unwatched CPU jumps with the same wind and clock seed. The results matched. The next player's replay recorded the distinct terminal wind from each mode, and both CPU replays played through full stop. All **510 tests** passed and the production build succeeded.
+
+### Cup gate targets
+
+The native World Cup and Team Cup routines at EXE `0x91af–0x924a` and `0x7f9f–0x804a` calculate the points needed to tie the current hill leader. For a returning player or team, the calculation deducts points already scored on the hill. The gate displays positive targets after tick 1 and estimates the distance using 57 style points. The distance routine at EXE `0x3d98–0x3e67` applies the hill's scoring band and clamps the distance at zero. It displays the estimate rounded to a whole metre.
+
+The regression matches **nine native Cup starts** and **21 native distance probes**, including both scoring-band boundaries, the clamp at zero, and half-metre rounding. A second-round World Cup player needed **5.0 points**, shown as **43 m**. The second jumper for a Team Cup team needed **149.3 points**, shown as **123 m**. The existing tied World Cup captures also confirm that a zero or negative target stays hidden. [Native observations](fixtures/dos-cup-lead-targets.json) · [Regression](../web/cup-lead-target.test.mjs)
+
+Northline shows the points and estimated distance at the gate and clears them once the jumper leaves. Chromium verified the desktop World Cup and mobile Team Cup displays. All **513 tests** passed and the production build succeeded.

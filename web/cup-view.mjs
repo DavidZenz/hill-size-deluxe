@@ -248,7 +248,7 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
       return;
     }
     dialog.close();
-    startJump(turn);
+    startJump({ ...turn, target: slot.cup.nextJumpTarget() });
   });
 
   return {

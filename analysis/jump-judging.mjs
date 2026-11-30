@@ -2,14 +2,27 @@ import { centeredNoise, GameRandom } from './game-random.mjs';
 
 const single = Math.fround;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const smallHillScoring = [60, 2];
+const largeHillScoring = [60, 1.7999999999999998];
+const flyingHillScoring = [120, 1.2];
+
+function distanceScoring(kPoint) {
+  if (kPoint <= 90) return smallHillScoring;
+  return kPoint < 145 ? largeHillScoring : flyingHillScoring;
+}
 
 // The gate-timeout and normal result branches use the same K-point bands.
 // EXE 0x19a85–0x19b07 and 0x1aba2–0x1ac33.
 export function distancePoints(kPoint, scoringDistance, previousTotal = 0) {
-  const difference = scoringDistance - kPoint;
-  if (kPoint <= 90) return single(previousTotal + 60 + difference * 2);
-  if (kPoint < 145) return single(previousTotal + 60 + difference * 1.7999999999999998);
-  return single(previousTotal + 120 + difference * 1.2);
+  const [base, pointsPerMeter] = distanceScoring(kPoint);
+  return single(previousTotal + base + (scoringDistance - kPoint) * pointsPerMeter);
+}
+
+// The cup gate estimates the distance using 57 style points (EXE 0x3d98).
+export function estimateJumpDistance(kPoint, points) {
+  const [base, pointsPerMeter] = distanceScoring(kPoint);
+  const pointsAfterStyle = single(points - 57);
+  return Math.max(0, single(kPoint + (pointsAfterStyle - base) / pointsPerMeter));
 }
 
 export function jumpPoints(kPoint, scoringDistance, countedMarks, previousTotal = 0) {

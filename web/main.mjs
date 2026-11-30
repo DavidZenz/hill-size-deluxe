@@ -11,7 +11,7 @@ const byId = id => document.getElementById(id);
 const elements = Object.fromEntries([
   'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-select', 'fullscreen',
   'phase-label', 'gate-light', 'gate-seconds', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status',
-  'hill-select', 'hill-count', 'setup-class', 'pause-jump', 'pause-dialog', 'resume-jump', 'end-jump',
+  'hill-select', 'hill-count', 'setup-class', 'pause-jump', 'pause-dialog', 'resume-jump', 'end-jump', 'cup-target',
   'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'result-points-label', 'judges',
   'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
   'replay-description', 'replay-watch', 'replay-save', 'replay-file', 'replay-notice', 'open-cup', 'open-team-cup', 'cup-dialog',
@@ -518,6 +518,8 @@ function frame(timestamp) {
   write(cueTitle, cue.label);
   const watchingOpponent = Boolean(session?.cupTurn?.cpu);
   const awaitingGateStart = session?.input && !watchingOpponent && run.phase === 'ready';
+  const target = run.phase === 'ready' && run.state.tick > 1 ? session?.cupTurn?.target : null;
+  write(elements['cup-target'], target ? `To tie the lead · ${target.points.toFixed(1)} pts (≈${target.meters} m)` : '');
   write(cueHelp, awaitingGateStart ? 'Press Z or the left mouse button to leave the gate'
     : session?.input && run.canDismissResult ? 'Press either jump control or choose Continue'
     : !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '');

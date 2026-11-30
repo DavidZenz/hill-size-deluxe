@@ -1,4 +1,4 @@
-import { jumpPoints } from '../analysis/jump-judging.mjs';
+import { estimateJumpDistance, jumpPoints } from '../analysis/jump-judging.mjs';
 import { createCpuProfile, cpuProfileForHill } from '../analysis/cpu-controls.mjs';
 import { GameRandom } from '../analysis/game-random.mjs';
 import { decodeWind, dosTimeSeed, encodeWind } from '../analysis/wind.mjs';
@@ -161,6 +161,17 @@ function createCup(entrants, hillIds, history, teamCup, roster, {
     return next;
   }
 
+  function nextJumpTarget() {
+    const next = nextJump();
+    if (!next) return null;
+    const leader = Math.max(...eventScores.filter((_, player) => attempts[player].length));
+    // For a first attempt the current entrant has zero points at this hill.
+    const points = Math.fround(leader - eventScores[next.player]);
+    if (points <= 0) return null;
+    const distance = estimateJumpDistance(kPoints.get(next.hillId), points);
+    return { points, distance, meters: Math.round(distance) };
+  }
+
   function hillScore({ player, hillId }, { scoringDistance, countedMarks }) {
     // DOS applies length and style to the existing entrant total before truncation.
     return jumpPoints(kPoints.get(hillId), scoringDistance, countedMarks, eventScores[player]);
@@ -236,6 +247,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, {
   return {
     beginHill,
     nextJump,
+    nextJumpTarget,
     previewJump,
     recordJump,
     get canSave() { return canSave(); },

@@ -1,0 +1,391 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "inverseOffset": "0x3d98",
+  "cups": [
+    {
+      "mode": "world",
+      "entrants": 2,
+      "k": 105,
+      "turns": [
+        {
+          "round": 1,
+          "slot": 1,
+          "distance": 73.80999755859375,
+          "scoringDistance": 73.5,
+          "marks": [
+            17,
+            17,
+            16,
+            15.5,
+            16.5
+          ],
+          "counted": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "gate": {
+            "tick": 2,
+            "points": -1,
+            "distance": 0,
+            "pointsText": "",
+            "distanceText": ""
+          }
+        },
+        {
+          "round": 1,
+          "slot": 2,
+          "distance": 76.9800033569336,
+          "scoringDistance": 76.5,
+          "marks": [
+            17,
+            15.5,
+            16,
+            17,
+            16
+          ],
+          "counted": [
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "gate": {
+            "tick": 2,
+            "points": 52.70000076293945,
+            "distance": 69.27777862548828,
+            "pointsText": "52.7",
+            "distanceText": "69"
+          }
+        },
+        {
+          "round": 2,
+          "slot": 1,
+          "distance": 76.95999908447266,
+          "scoringDistance": 76.5,
+          "marks": [
+            16,
+            15.5,
+            15.5,
+            16,
+            15.5
+          ],
+          "counted": [
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "gate": {
+            "tick": 2,
+            "points": 5,
+            "distance": 42.77777862548828,
+            "pointsText": "5.0",
+            "distanceText": "43"
+          }
+        },
+        {
+          "round": 2,
+          "slot": 2,
+          "distance": 75.06999969482422,
+          "scoringDistance": 75,
+          "marks": [
+            15.5,
+            15.5,
+            15.5,
+            15,
+            16
+          ],
+          "counted": [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "gate": {
+            "tick": 2,
+            "points": 50.70000076293945,
+            "distance": 68.16666412353516,
+            "pointsText": "50.7",
+            "distanceText": "68"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "team",
+      "entrants": 4,
+      "k": 105,
+      "turns": [
+        {
+          "round": 1,
+          "slot": 1,
+          "distance": 48.34000015258789,
+          "scoringDistance": 48,
+          "marks": [
+            2.5,
+            5.5,
+            3.5,
+            1.5,
+            4
+          ],
+          "counted": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "gate": {
+            "tick": 2,
+            "points": -1,
+            "distance": 0,
+            "pointsText": "",
+            "distanceText": ""
+          }
+        },
+        {
+          "round": 1,
+          "slot": 2,
+          "distance": 86.22000122070312,
+          "scoringDistance": 86,
+          "marks": [
+            19,
+            19,
+            19,
+            19,
+            19.5
+          ],
+          "counted": [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "gate": {
+            "tick": 3,
+            "points": -32.5,
+            "distance": 21.94444465637207,
+            "pointsText": "-32.5",
+            "distanceText": "22"
+          }
+        },
+        {
+          "round": 1,
+          "slot": 3,
+          "distance": 103.68000030517578,
+          "scoringDistance": 103.5,
+          "marks": [
+            20,
+            20,
+            19.5,
+            19.5,
+            20
+          ],
+          "counted": [
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "gate": {
+            "tick": 3,
+            "points": 82.80000305175781,
+            "distance": 86,
+            "pointsText": "82.8",
+            "distanceText": "86"
+          }
+        },
+        {
+          "round": 1,
+          "slot": 4,
+          "distance": 101.58000183105469,
+          "scoringDistance": 101.5,
+          "marks": [
+            19.5,
+            19.5,
+            19.5,
+            19,
+            19
+          ],
+          "counted": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "gate": {
+            "tick": 2,
+            "points": 116.80000305175781,
+            "distance": 104.8888931274414,
+            "pointsText": "116.8",
+            "distanceText": "105"
+          }
+        },
+        {
+          "round": 1,
+          "slot": 5,
+          "distance": 49.06999969482422,
+          "scoringDistance": 49,
+          "marks": [
+            4,
+            1,
+            5.5,
+            2.5,
+            3
+          ],
+          "counted": [
+            1,
+            0,
+            0,
+            1,
+            1
+          ],
+          "gate": {
+            "tick": 2,
+            "points": 149.3000030517578,
+            "distance": 122.94444274902344,
+            "pointsText": "149.3",
+            "distanceText": "123"
+          }
+        }
+      ]
+    }
+  ],
+  "inverse": [
+    {
+      "k": 50,
+      "points": -129,
+      "distance": 0,
+      "text": "0"
+    },
+    {
+      "k": 50,
+      "points": 0.10000000149011612,
+      "distance": 0,
+      "text": "0"
+    },
+    {
+      "k": 50,
+      "points": 17,
+      "distance": 0,
+      "text": "0"
+    },
+    {
+      "k": 50,
+      "points": 18,
+      "distance": 0.5,
+      "text": "1"
+    },
+    {
+      "k": 90,
+      "points": 118,
+      "distance": 90.5,
+      "text": "91"
+    },
+    {
+      "k": 90,
+      "points": 120,
+      "distance": 91.5,
+      "text": "92"
+    },
+    {
+      "k": 90,
+      "points": 124,
+      "distance": 93.5,
+      "text": "94"
+    },
+    {
+      "k": 91,
+      "points": 0,
+      "distance": 26,
+      "text": "26"
+    },
+    {
+      "k": 91,
+      "points": 2.700000047683716,
+      "distance": 27.5,
+      "text": "28"
+    },
+    {
+      "k": 91,
+      "points": 117,
+      "distance": 91,
+      "text": "91"
+    },
+    {
+      "k": 91,
+      "points": 117.9000015258789,
+      "distance": 91.5,
+      "text": "92"
+    },
+    {
+      "k": 105,
+      "points": 54,
+      "distance": 70,
+      "text": "70"
+    },
+    {
+      "k": 105,
+      "points": 2.700000047683716,
+      "distance": 41.5,
+      "text": "42"
+    },
+    {
+      "k": 144,
+      "points": 118.80000305175781,
+      "distance": 145,
+      "text": "145"
+    },
+    {
+      "k": 145,
+      "points": 0,
+      "distance": 0,
+      "text": "0"
+    },
+    {
+      "k": 145,
+      "points": 0.6000000238418579,
+      "distance": 0,
+      "text": "0"
+    },
+    {
+      "k": 145,
+      "points": 177.60000610351562,
+      "distance": 145.5,
+      "text": "146"
+    },
+    {
+      "k": 145,
+      "points": 177,
+      "distance": 145,
+      "text": "145"
+    },
+    {
+      "k": 250,
+      "points": 177.60000610351562,
+      "distance": 250.5,
+      "text": "251"
+    },
+    {
+      "k": 250,
+      "points": 178.8000030517578,
+      "distance": 251.5,
+      "text": "252"
+    },
+    {
+      "k": 250,
+      "points": 1000,
+      "distance": 935.8333129882812,
+      "text": "936"
+    }
+  ]
+}
