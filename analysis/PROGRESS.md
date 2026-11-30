@@ -800,7 +800,7 @@ World Cup initializes active CPU slots in order at EXE `0x8a7b–0x8c98`. The ei
 
 At a fresh hill the native wind initializer consumes 18 draws before each active CPU receives two six-draw tendencies. When a saved cup is loaded, the game restores the base biases and resolved levels, generates wind, then takes a separate clock seed for the new tendencies after the restored standings. Fresh-process resumes of native World Cup and Team Cup saves reproduce those steps. Comparisons cover all default World Cup slots, the 12 default CPU team members, two hill sizes, different clocks, and **62 initialized CPU profiles across 13 hill entries**. The fields and final RNG states agree. [Native profile observations](fixtures/dos-cup-cpu-profiles.json) · [Profile regression](../web/cpu-profile-setup.test.mjs)
 
-Northline keeps the session RNG for new cup setup, uses the DOS difficulty assignments by default and keeps the resolved profiles in checkpoints. Older checkpoints load with their original biases. A new hill consumes the wind draws before updating CPU tendencies. A resumed hill samples its wind and tendency seeds separately. Chromium saved all eight World Cup profiles, reproduced the first resumed CPU replay byte for byte with known seeds, and verified all 12 CPU profiles in the mobile Team Cup save. All **496 tests** passed and the production build succeeded.
+Northline uses the DOS difficulty assignments by default and keeps the resolved profiles in checkpoints. Older checkpoints load with their original biases. A new hill consumes the wind draws before updating CPU tendencies. A resumed hill samples its wind and tendency seeds separately. Chromium saved all eight World Cup profiles, reproduced the first resumed CPU replay byte for byte with known seeds, and verified all 12 CPU profiles in the mobile Team Cup save. All **496 tests** passed and the production build succeeded. [Setup clock verification](#clock-seeds-for-new-cup-rosters)
 
 ### Wind between cup jumps
 
@@ -911,3 +911,11 @@ Unmodified DOS Replay Studio carried the two values after a Finland K105 replay 
 After another replay was stopped on tick **527**, the session carried `0.00114980130456388` and `0` through the menus to tick **2** of Switzerland K170 Practice. Returning to the main menu reseeded the native RNG from the clock. Northline starts each imported JSON replay from its recorded values and passes the playback's last wobble state to the next live jump. Chromium verified repeatable distance and score on successive imports and verified the Practice handoff after both full playback and stopping in flight. [Native traces](fixtures/replay-wobble-dos.json.gz) · [Regression](replay-wobble.test.mjs)
 
 All **534 tests** passed and the production build succeeded.
+
+### Clock seeds for new Cup rosters
+
+Four native starts cover World Cup and Team Cup after a fresh DOS launch and after closing Replay Studio in flight. A clock probe records the caller and seed when `Randomize` stores the DOS time. The final Cup menu redraw after configuring hills ends with the call at EXE `0x1f35e`. Its seed stays fixed while the pointer rests over Start. The base CPU roster loops at EXE `0x8a7b` and `0x777a` begin with that value in all four captures. The first hill then samples a separate clock at EXE `0x185c2` for wind, and the RNG continues into the hill's CPU tendencies.
+
+The comparisons match the final RNG, resolved difficulties, base biases and hill tendencies for **40 CPU profiles**. They also match all five first-hill wind values in each case. Northline combines roster and hill settings in one setup form. Opening the form or committing a settings change samples the setup seed. Starting the Cup uses that stored seed for the roster and samples the clock separately for the hill. Chromium reproduced the native first-hill wind and saved CPU profiles in all four sequences, with different clocks at setup and Start. [Native observations](fixtures/dos-cup-setup-clock.json) · [Regression](../web/cpu-profile-setup.test.mjs)
+
+All **538 tests** passed and the production build succeeded.

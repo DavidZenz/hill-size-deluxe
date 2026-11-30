@@ -38,9 +38,14 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   const watchOpponents = byId('cup-watch-cpu');
   const notice = byId('cup-notice');
   const slots = new Map();
-  let sessionSeed = dosTimeSeed(new Date());
+  let setupSeed;
   let profileScratch = 0;
   let slot;
+
+  function refreshSetupSeed() {
+    setupSeed = dosTimeSeed(new Date());
+  }
+  setup.addEventListener('change', refreshSetupSeed);
 
   function showNotice(message) {
     notice.textContent = message;
@@ -100,12 +105,12 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     const seed = dosTimeSeed(new Date());
     if (resumedWind) {
       // DOS loads the hill, then the restored standings reseed the generator.
-      sessionSeed = cup.beginHill(resumedWind, seed);
+      cup.beginHill(resumedWind, seed);
       return;
     }
     const random = new GameRandom(seed);
     const wind = drawInitialWind(random);
-    sessionSeed = cup.beginHill(wind, random.seed);
+    cup.beginHill(wind, random.seed);
   }
 
   function save() {
@@ -144,7 +149,11 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     byId('team-cup-setup').hidden = !team;
     syncCpuOptions();
     showNotice(slot.warning);
-    if (showSetup) return;
+    if (showSetup) {
+      // DOS preserves the last menu redraw's seed until the roster is generated.
+      refreshSetupSeed();
+      return;
+    }
 
     const turn = cup.nextJump();
     const canSave = cup.canSave;
@@ -223,7 +232,7 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     const schedule = byId('double-cup').checked ? [...selected, ...selected] : selected;
     try {
       const cup = slot.create(entrants, schedule, [], {
-        opponents, watchOpponents: watchOpponents.checked, profileSeed: sessionSeed, profileScratch,
+        opponents, watchOpponents: watchOpponents.checked, profileSeed: setupSeed, profileScratch,
       });
       beginHill(cup);
       profileScratch = cup.profileScratch;
@@ -252,17 +261,14 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   });
 
   return {
-    observeSeed(seed) { sessionSeed = seed; },
     previewJump(result) { return slot.cup.previewJump(cupResult(result)); },
-    abortJump(seed) {
-      sessionSeed = seed;
+    abortJump() {
       slot.cup = undefined;
       slot.resumedWind = undefined;
       slot.warning = '';
     },
     finishJump(result, wind, open) {
       slot.cup.recordJump(cupResult(result), wind);
-      sessionSeed = wind.seed;
       if (open) {
         render();
         showDialog(dialog);
