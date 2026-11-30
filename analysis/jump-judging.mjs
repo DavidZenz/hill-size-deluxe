@@ -5,11 +5,18 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // The gate-timeout and normal result branches use the same K-point bands.
 // EXE 0x19a85–0x19b07 and 0x1aba2–0x1ac33.
-export function distancePoints(kPoint, scoringDistance) {
+export function distancePoints(kPoint, scoringDistance, previousTotal = 0) {
   const difference = scoringDistance - kPoint;
-  if (kPoint <= 90) return single(60 + difference * 2);
-  if (kPoint < 145) return single(60 + difference * 1.7999999999999998);
-  return single(120 + difference * 1.2);
+  if (kPoint <= 90) return single(previousTotal + 60 + difference * 2);
+  if (kPoint < 145) return single(previousTotal + 60 + difference * 1.7999999999999998);
+  return single(previousTotal + 120 + difference * 1.2);
+}
+
+export function jumpPoints(kPoint, scoringDistance, countedMarks, previousTotal = 0) {
+  let total = distancePoints(kPoint, scoringDistance, previousTotal);
+  if (!countedMarks.length) return total;
+  for (const mark of countedMarks) total = single(total + mark);
+  return single(Math.trunc(total * 10) / 10);
 }
 
 // The airborne update reads the pose and wobble before the current input.
@@ -92,12 +99,9 @@ export function evaluateJumpJudging(contact, flight, course = contact.course) {
   }
   const counted = marks.map((_, i) => Number(i + 1 !== lowJudge && i + 1 !== highJudge));
   const revealTicks = marks.map(() => tick + 60 + random.below(120));
-  let total = distancePoints(kPoint, result.scoringDistance);
-  for (const [i, mark] of marks.entries()) {
-    if (counted[i]) total = single(total + mark);
-  }
+  const total = jumpPoints(kPoint, result.scoringDistance, marks.filter((_, i) => counted[i]));
   return {
     flightDeduction, marks, counted, lowJudge, highJudge, revealTicks, capDraws,
-    total: single(Math.trunc(total * 10) / 10), postResultSeed: random.seed,
+    total, postResultSeed: random.seed,
   };
 }

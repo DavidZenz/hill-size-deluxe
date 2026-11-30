@@ -1,0 +1,16 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "mode": "World Cup",
+  "kPoint": 105,
+  "players": ["Player 1", "Player 2", "Player 3"],
+  "control": "Let the gate countdown expire on all six attempts.",
+  "turns": [
+    { "round": 1, "player": 1, "scores": [-129, null, null], "places": [1, null, null] },
+    { "round": 1, "player": 2, "scores": [-129, -129, null], "places": [1, 1, null] },
+    { "round": 1, "player": 3, "scores": [-129, -129, -129], "places": [1, 1, 1] },
+    { "round": 2, "player": 3, "scores": [-129, -129, -258], "places": [1, 1, 3] },
+    { "round": 2, "player": 2, "scores": [-129, -258, -258], "places": [1, 2, 2] },
+    { "round": 2, "player": 1, "scores": [-258, -258, -258], "places": [1, 1, 1] }
+  ],
+  "cupPoints": [100, 100, 100]
+}
