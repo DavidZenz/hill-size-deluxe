@@ -1,0 +1,181 @@
+import { hills } from './hills.mjs';
+import { createTeamCup, createWorldCup, loadTeamCup, loadWorldCup } from './cup.mjs';
+
+const modes = {
+  world: { title: 'World Cup', storageKey: 'northline.world-cup.v1', create: createWorldCup, load: loadWorldCup },
+  team: { title: 'Team Cup', storageKey: 'northline.team-cup.v1', create: createTeamCup, load: loadTeamCup },
+};
+const hillNames = new Map(hills.map(hill => [hill.id, hill.name]));
+const readNames = field => field.value.split('\n').map(name => name.trim()).filter(Boolean);
+
+function renderRows(table, rows) {
+  const body = table.tBodies[0];
+  body.replaceChildren();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  }
+}
+
+export function createCupView(defaultHillId, { showDialog, startJump }) {
+  const byId = id => document.getElementById(id);
+  const dialog = byId('cup-dialog');
+  const setup = byId('cup-setup');
+  const progress = byId('cup-progress');
+  const jumpButton = byId('cup-jump');
+  const selectAll = byId('all-cup-hills');
+  const notice = byId('cup-notice');
+  const slots = new Map();
+  let slot;
+
+  function showNotice(message) {
+    notice.textContent = message;
+    notice.hidden = !message;
+  }
+
+  const hillOptions = hills.map(hill => {
+    const option = document.createElement('input');
+    option.type = 'checkbox';
+    option.value = hill.id;
+    option.checked = hill.id === defaultHillId;
+    const label = document.createElement('label');
+    label.className = 'switch-label';
+    label.append(option, `${hill.name} · K${hill.kPoint}`);
+    byId('cup-hills').append(label);
+    return option;
+  });
+
+  function syncSelectAll() {
+    selectAll.checked = hillOptions.every(option => option.checked);
+    selectAll.indeterminate = !selectAll.checked && hillOptions.some(option => option.checked);
+  }
+  selectAll.addEventListener('change', () => {
+    for (const option of hillOptions) option.checked = selectAll.checked;
+    syncSelectAll();
+  });
+  byId('cup-hills').addEventListener('change', syncSelectAll);
+  syncSelectAll();
+
+  const teamCount = byId('cup-team-count');
+  const teamFields = Array.from({ length: 4 }, (_, index) => {
+    const fields = byId('cup-team-fields').content.firstElementChild.cloneNode(true);
+    const name = fields.querySelector('input');
+    const jumpers = fields.querySelector('textarea');
+    name.value = fields.querySelector('legend').textContent = `Team ${index + 1}`;
+    jumpers.value = Array.from({ length: 4 }, (_, member) => `Jumper ${member + 1}`).join('\n');
+    byId('cup-teams').append(fields);
+    return { fields, name, jumpers };
+  });
+  function syncTeams() {
+    teamFields.forEach(({ fields }, index) => { fields.hidden = index >= Number(teamCount.value); });
+  }
+  teamCount.addEventListener('change', syncTeams);
+  syncTeams();
+
+  function save() {
+    try {
+      localStorage.setItem(slot.storageKey, slot.cup.save());
+      slot.warning = '';
+    } catch {
+      slot.warning = `The ${slot.title} is available in this tab. The browser could not save it.`;
+    }
+  }
+
+  function render(showSetup = !slot.cup) {
+    const { cup, team, title } = slot;
+    setup.hidden = !showSetup;
+    progress.hidden = showSetup;
+    byId('cancel-cup-setup').hidden = !cup;
+    byId('cup-title').textContent = title;
+    byId('close-cup').setAttribute('aria-label', `Close ${title}`);
+    byId('start-cup').textContent = `Start ${title}`;
+    byId('new-cup').textContent = `New ${title}`;
+    byId('world-cup-setup').hidden = team;
+    byId('team-cup-setup').hidden = !team;
+    showNotice(slot.warning);
+    if (showSetup) return;
+
+    const turn = cup.nextJump();
+    const nextLabel = turn ? `${hillNames.get(turn.hillId)} · Hill ${turn.event} of ${cup.eventCount} · Round ${turn.round}`
+      : `${title} complete`;
+    byId('cup-next').textContent = turn && team ? `${nextLabel} · ${turn.teamName} · Jumper ${turn.member}` : nextLabel;
+    jumpButton.hidden = !turn;
+    jumpButton.textContent = turn ? `Jump as ${turn.name}` : '';
+
+    const last = cup.lastEvent;
+    const current = cup.eventResults;
+    const results = current.length ? current : last?.results ?? [];
+    const eventTable = byId('cup-event-results');
+    eventTable.hidden = !results.length;
+    byId('cup-event-title').textContent = `${hillNames.get(current.length ? turn?.hillId : last?.hillId) ?? ''} results`;
+    const columns = team ? ['Place', 'Team', 'Jumps', 'Score'] : ['Place', 'Player', 'Jump 1', 'Jump 2', 'Score'];
+    byId('cup-results-columns').replaceChildren(...columns.map(text => {
+      const heading = document.createElement('th');
+      heading.scope = 'col';
+      heading.textContent = text;
+      return heading;
+    }));
+    renderRows(eventTable, results.map(row => {
+      if (team) return [row.place, row.name, `${row.jumps.length} / 8`, row.score.toFixed(1)];
+      const distance = jump => jump ? `${jump.distance.toFixed(2)} m` : '—';
+      return [row.place, row.name, distance(row.jumps[0]), distance(row.jumps[1]), row.score.toFixed(1)];
+    }));
+    byId('cup-standings-entrant').textContent = team ? 'Team' : 'Player';
+    renderRows(byId('cup-standings'), cup.standings.map(row => [row.place, row.name, row.score]));
+  }
+
+  function open(mode) {
+    if (!slots.has(mode)) {
+      const entry = { ...modes[mode], team: mode === 'team', warning: '' };
+      try {
+        const saved = localStorage.getItem(entry.storageKey);
+        if (saved) entry.cup = entry.load(saved);
+      } catch {
+        entry.warning = `The saved ${entry.title} could not be loaded.`;
+      }
+      slots.set(mode, entry);
+    }
+    slot = slots.get(mode);
+    render();
+    showDialog(dialog);
+  }
+  byId('open-cup').addEventListener('click', () => open('world'));
+  byId('open-team-cup').addEventListener('click', () => open('team'));
+  byId('new-cup').addEventListener('click', () => render(true));
+  byId('cancel-cup-setup').addEventListener('click', () => render(false));
+  setup.addEventListener('submit', event => {
+    event.preventDefault();
+    const entrants = slot.team ? teamFields.slice(0, Number(teamCount.value)).map(({ name, jumpers }) => ({
+      name: name.value, members: readNames(jumpers),
+    })) : readNames(byId('cup-names'));
+    const selected = hillOptions.filter(option => option.checked).map(option => option.value);
+    const schedule = byId('double-cup').checked ? [...selected, ...selected] : selected;
+    try {
+      slot.cup = slot.create(entrants, schedule);
+      save();
+      render();
+      jumpButton.focus();
+    } catch (error) {
+      showNotice(error.message);
+    }
+  });
+  jumpButton.addEventListener('click', () => {
+    const turn = slot.cup.nextJump();
+    if (!turn) return;
+    dialog.close();
+    startJump(turn);
+  });
+
+  return {
+    finishJump(result, open) {
+      const countedMarks = result.disqualified ? [] : result.marks.filter((_, index) => result.counted[index]);
+      slot.cup.recordJump({ ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 });
+      save();
+      if (open) {
+        render();
+        showDialog(dialog);
+        if (!jumpButton.hidden) jumpButton.focus();
+      }
+    },
+  };
+}

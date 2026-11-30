@@ -82,6 +82,7 @@
             <button class="primary-button" id="start-jump" type="button">Start jump <span aria-hidden="true">↗</span></button>
             <button class="secondary-button" id="watch-demo" type="button">Watch demo</button>
             <button class="secondary-button" id="open-cup" type="button">World Cup</button>
+            <button class="secondary-button" id="open-team-cup" type="button">Team Cup</button>
           </section>
 
           <section class="panel result-panel" aria-label="Latest jump results">
@@ -110,7 +111,7 @@
       <form method="dialog"><button class="icon-button dialog-close" aria-label="Close controls">×</button></form>
       <h2>Controls</h2>
       <dl>
-        <dt>Start</dt><dd>Click Start jump. The skier leaves the gate automatically.</dd>
+        <dt>Start</dt><dd>Practice starts automatically. In a cup, press <kbd>Z</kbd> to leave the gate.</dd>
         <dt>Takeoff</dt><dd>Press <kbd>Z</kbd> and <kbd>X</kbd> together at the lip. Hold through takeoff, then release.</dd>
         <dt>Flight</dt><dd>Use <kbd>↑</kbd> and <kbd>↓</kbd> to adjust pitch. Keep movements small.</dd>
         <dt>Landing</dt><dd>Press either <kbd>Z</kbd> or <kbd>X</kbd> for a telemark. Press both for a two-footed landing.</dd>
@@ -120,20 +121,33 @@
       </dl>
     </dialog>
 
-    <dialog id="world-cup-dialog" class="dialog" aria-labelledby="world-cup-title">
-      <form method="dialog"><button class="icon-button dialog-close" aria-label="Close World Cup">×</button></form>
-      <h2 id="world-cup-title">World Cup</h2>
+    <dialog id="cup-dialog" class="dialog" aria-labelledby="cup-title">
+      <form method="dialog"><button class="icon-button dialog-close" id="close-cup" aria-label="Close World Cup">×</button></form>
+      <h2 id="cup-title">World Cup</h2>
       <form id="cup-setup">
-        <label class="field-label" for="cup-names">Player names</label>
-        <textarea id="cup-names" rows="3" spellcheck="false" aria-describedby="cup-names-help">Player 1</textarea>
-        <p class="muted" id="cup-names-help">Enter one name per line for up to 16 local players.</p>
+        <div id="world-cup-setup">
+          <label class="field-label" for="cup-names">Player names</label>
+          <textarea id="cup-names" rows="3" spellcheck="false" aria-describedby="cup-names-help">Player 1</textarea>
+          <p class="muted" id="cup-names-help">Enter one name per line for up to 16 local players.</p>
+        </div>
+        <div id="team-cup-setup" hidden>
+          <label class="field-label" for="cup-team-count">Number of teams</label>
+          <select id="cup-team-count">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+          <p class="muted">Enter one jumper name per line. Each team has four jumpers.</p>
+          <div id="cup-teams"></div>
+        </div>
         <fieldset class="cup-hills">
           <legend>Hills</legend>
           <label class="switch-label"><input type="checkbox" id="all-cup-hills"><span>Select all hills</span></label>
           <div id="cup-hills"></div>
         </fieldset>
         <label class="switch-label"><input type="checkbox" id="double-cup"><span>Jump the schedule twice</span></label>
-        <button class="primary-button" type="submit">Start World Cup</button>
+        <button class="primary-button" id="start-cup" type="submit">Start World Cup</button>
         <button class="secondary-button" id="cancel-cup-setup" type="button" hidden>Keep saved Cup</button>
       </form>
       <section id="cup-progress" hidden>
@@ -141,18 +155,25 @@
         <button class="primary-button" id="cup-jump" type="button">Start jump</button>
         <table class="cup-table" id="cup-event-results" hidden>
           <caption id="cup-event-title">Hill results</caption>
-          <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Jump 1</th><th scope="col">Jump 2</th><th scope="col">Score</th></tr></thead>
+          <thead><tr id="cup-results-columns"></tr></thead>
           <tbody></tbody>
         </table>
         <table class="cup-table" id="cup-standings">
           <caption>Cup standings</caption>
-          <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Points</th></tr></thead>
+          <thead><tr><th scope="col">Place</th><th scope="col" id="cup-standings-entrant">Player</th><th scope="col">Points</th></tr></thead>
           <tbody></tbody>
         </table>
         <button class="secondary-button" id="new-cup" type="button">New World Cup</button>
       </section>
       <p class="notice" role="status" id="cup-notice" hidden></p>
     </dialog>
+    <template id="cup-team-fields">
+      <fieldset class="cup-team-fields">
+        <legend></legend>
+        <label class="field-label">Team name<input type="text" maxlength="40" autocomplete="off"></label>
+        <label class="field-label">Jumper names<textarea rows="4" spellcheck="false"></textarea></label>
+      </fieldset>
+    </template>
 
     <dialog id="replays-dialog" class="dialog">
       <form method="dialog"><button class="icon-button dialog-close" aria-label="Close replays">×</button></form>
