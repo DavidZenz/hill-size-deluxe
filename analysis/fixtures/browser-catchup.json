@@ -1,0 +1,2710 @@
+{
+  "browserVersion": "156.0.8078.79",
+  "longGap": {
+    "before": [
+      {
+        "gapMinutes": 1,
+        "ticks": 4,
+        "elapsedMs": 1.4000000953674316,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 30,
+        "ticks": 4,
+        "elapsedMs": 17.800000190734863,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 120,
+        "ticks": 4,
+        "elapsedMs": 44.5,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 120,
+        "ticks": 4,
+        "elapsedMs": 40.59999990463257,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 120,
+        "ticks": 4,
+        "elapsedMs": 48.40000009536743,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      }
+    ],
+    "after": [
+      {
+        "gapMinutes": 1,
+        "ticks": 4,
+        "elapsedMs": 0.2999997138977051,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 30,
+        "ticks": 4,
+        "elapsedMs": 0,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 120,
+        "ticks": 4,
+        "elapsedMs": 0.20000028610229492,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 120,
+        "ticks": 4,
+        "elapsedMs": 0,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      },
+      {
+        "gapMinutes": 120,
+        "ticks": 4,
+        "elapsedMs": 0,
+        "recording": {
+          "version": 1,
+          "tickHz": 70,
+          "frames": [
+            {
+              "tick": 1,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 2,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 3,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            },
+            {
+              "tick": 4,
+              "dx": 0,
+              "dy": 0,
+              "buttons": 0,
+              "buttonChanges": []
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tabSwitch": {
+    "windows": [
+      1026287083,
+      1026287083
+    ],
+    "before": {
+      "tick": 1,
+      "visibility": "visible"
+    },
+    "background": {
+      "tick": 54,
+      "visibility": "visible"
+    },
+    "after": {
+      "tick": 196,
+      "mask": 1,
+      "visibility": "visible"
+    },
+    "recording": {
+      "version": 1,
+      "tickHz": 70,
+      "frames": [
+        {
+          "tick": 1,
+          "dx": 97,
+          "dy": 103,
+          "buttons": 1,
+          "buttonChanges": [
+            1
+          ]
+        },
+        {
+          "tick": 2,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 3,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 4,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 5,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 6,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 7,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 8,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 9,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 10,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 11,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 12,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 13,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 14,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 15,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 16,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 17,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 18,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 19,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 20,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 21,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 22,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 23,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 24,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 25,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 26,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 27,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 28,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 29,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 30,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 31,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 32,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 33,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 34,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 35,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 36,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 37,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 38,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 39,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 40,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 41,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 42,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 43,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 44,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 45,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 46,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 47,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 48,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 49,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 50,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 51,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 52,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 53,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 54,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 55,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 56,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 57,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 58,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 59,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 60,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 61,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 62,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 63,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 64,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 65,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 66,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 67,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 68,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 69,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 70,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 71,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 72,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 73,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 74,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 75,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 76,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 77,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 78,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 79,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 80,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 81,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 82,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 83,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 84,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 85,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 86,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 87,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 88,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 89,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 90,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 91,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 92,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 93,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 94,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 95,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 96,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 97,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 98,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 99,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 100,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 101,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 102,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 103,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 104,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 105,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 106,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 107,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 108,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 109,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 110,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 111,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 112,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 113,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 114,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 115,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 116,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 117,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 118,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 119,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 120,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 121,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 122,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 123,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 124,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 125,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 126,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 127,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 128,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 129,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 130,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 131,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 132,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 133,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 134,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 135,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 136,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 137,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 138,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 139,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 140,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 141,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 142,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 143,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 144,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 145,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 146,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 147,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 148,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 149,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 150,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 151,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 152,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 153,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 154,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 155,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 156,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 157,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 158,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 159,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 160,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 161,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 162,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 163,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 164,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 165,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 166,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 167,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 168,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 169,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 170,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 171,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 172,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 173,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 174,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 175,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 176,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 177,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 178,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 179,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 180,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 181,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 182,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 183,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 184,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 185,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 186,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 187,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 188,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 189,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 190,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 191,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 192,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 193,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 194,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 195,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 196,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 197,
+          "dx": 4,
+          "dy": -8,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 198,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": [
+            2
+          ]
+        },
+        {
+          "tick": 199,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 200,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        }
+      ]
+    },
+    "rendered": [
+      [
+        5.898000381469728,
+        0,
+        "visible"
+      ],
+      [
+        22.500000381469732,
+        1,
+        "visible"
+      ],
+      [
+        343.70000038146975,
+        24,
+        "visible"
+      ],
+      [
+        360.40000038146974,
+        25,
+        "visible"
+      ],
+      [
+        377.1000003814697,
+        26,
+        "visible"
+      ],
+      [
+        393.8000003814698,
+        27,
+        "visible"
+      ],
+      [
+        410.4000003814697,
+        28,
+        "visible"
+      ],
+      [
+        427.0000003814697,
+        29,
+        "visible"
+      ],
+      [
+        443.8000003814698,
+        31,
+        "visible"
+      ],
+      [
+        460.4000003814697,
+        32,
+        "visible"
+      ],
+      [
+        477.1000003814697,
+        33,
+        "visible"
+      ],
+      [
+        493.8000003814698,
+        34,
+        "visible"
+      ],
+      [
+        510.4000003814697,
+        35,
+        "visible"
+      ],
+      [
+        527.1000003814697,
+        36,
+        "visible"
+      ],
+      [
+        543.8000003814698,
+        38,
+        "visible"
+      ],
+      [
+        560.4000003814697,
+        39,
+        "visible"
+      ],
+      [
+        577.1000003814697,
+        40,
+        "visible"
+      ],
+      [
+        593.7000003814697,
+        41,
+        "visible"
+      ],
+      [
+        610.4000003814697,
+        42,
+        "visible"
+      ],
+      [
+        627.1000003814697,
+        43,
+        "visible"
+      ],
+      [
+        643.7000003814697,
+        45,
+        "visible"
+      ],
+      [
+        660.4000003814697,
+        46,
+        "visible"
+      ],
+      [
+        677.1000003814697,
+        47,
+        "visible"
+      ],
+      [
+        693.7000003814697,
+        48,
+        "visible"
+      ],
+      [
+        710.4000003814697,
+        49,
+        "visible"
+      ],
+      [
+        727.1000003814697,
+        50,
+        "visible"
+      ],
+      [
+        743.7000003814697,
+        52,
+        "visible"
+      ],
+      [
+        760.4000003814697,
+        53,
+        "visible"
+      ],
+      [
+        777.0000003814697,
+        54,
+        "visible"
+      ],
+      [
+        789.2000003814697,
+        55,
+        "visible"
+      ],
+      [
+        805.9000003814697,
+        56,
+        "visible"
+      ],
+      [
+        822.5000003814697,
+        57,
+        "visible"
+      ],
+      [
+        839.2000003814697,
+        58,
+        "visible"
+      ],
+      [
+        855.8000003814698,
+        59,
+        "visible"
+      ],
+      [
+        872.5000003814697,
+        61,
+        "visible"
+      ],
+      [
+        889.2000003814697,
+        62,
+        "visible"
+      ],
+      [
+        905.8000003814698,
+        63,
+        "visible"
+      ],
+      [
+        922.5000003814698,
+        64,
+        "visible"
+      ],
+      [
+        939.2000003814696,
+        65,
+        "visible"
+      ],
+      [
+        955.9000003814697,
+        66,
+        "visible"
+      ],
+      [
+        972.5000003814698,
+        68,
+        "visible"
+      ],
+      [
+        989.2000003814696,
+        69,
+        "visible"
+      ],
+      [
+        1005.8000003814698,
+        70,
+        "visible"
+      ],
+      [
+        1022.5000003814698,
+        71,
+        "visible"
+      ],
+      [
+        1039.2000003814696,
+        72,
+        "visible"
+      ],
+      [
+        1055.8000003814698,
+        73,
+        "visible"
+      ],
+      [
+        1072.5000003814698,
+        75,
+        "visible"
+      ],
+      [
+        1089.1000003814697,
+        76,
+        "visible"
+      ],
+      [
+        1105.8000003814698,
+        77,
+        "visible"
+      ],
+      [
+        1122.5000003814698,
+        78,
+        "visible"
+      ],
+      [
+        1139.1000003814697,
+        79,
+        "visible"
+      ],
+      [
+        1155.8000003814698,
+        80,
+        "visible"
+      ],
+      [
+        1172.5000003814698,
+        82,
+        "visible"
+      ],
+      [
+        1189.1000003814697,
+        83,
+        "visible"
+      ],
+      [
+        1205.8000003814698,
+        84,
+        "visible"
+      ],
+      [
+        1222.5000003814698,
+        85,
+        "visible"
+      ],
+      [
+        1239.1000003814697,
+        86,
+        "visible"
+      ],
+      [
+        1255.9000003814697,
+        87,
+        "visible"
+      ],
+      [
+        1272.5000003814698,
+        89,
+        "visible"
+      ],
+      [
+        1289.2000003814696,
+        90,
+        "visible"
+      ],
+      [
+        1305.8000003814698,
+        91,
+        "visible"
+      ],
+      [
+        1322.5000003814698,
+        92,
+        "visible"
+      ],
+      [
+        1339.1000003814697,
+        93,
+        "visible"
+      ],
+      [
+        1355.8000003814698,
+        94,
+        "visible"
+      ],
+      [
+        1372.5000003814698,
+        96,
+        "visible"
+      ],
+      [
+        1389.1000003814697,
+        97,
+        "visible"
+      ],
+      [
+        1405.8000003814698,
+        98,
+        "visible"
+      ],
+      [
+        1422.5000003814698,
+        99,
+        "visible"
+      ],
+      [
+        1439.1000003814697,
+        100,
+        "visible"
+      ],
+      [
+        1455.8000003814698,
+        101,
+        "visible"
+      ],
+      [
+        1472.5000003814698,
+        103,
+        "visible"
+      ],
+      [
+        1489.1000003814697,
+        104,
+        "visible"
+      ],
+      [
+        1505.8000003814698,
+        105,
+        "visible"
+      ],
+      [
+        1522.5000003814698,
+        106,
+        "visible"
+      ],
+      [
+        1539.1000003814697,
+        107,
+        "visible"
+      ],
+      [
+        1555.8000003814698,
+        108,
+        "visible"
+      ],
+      [
+        1572.5000003814698,
+        110,
+        "visible"
+      ],
+      [
+        1589.1000003814697,
+        111,
+        "visible"
+      ],
+      [
+        1605.8000003814698,
+        112,
+        "visible"
+      ],
+      [
+        1622.5000003814698,
+        113,
+        "visible"
+      ],
+      [
+        1639.1000003814697,
+        114,
+        "visible"
+      ],
+      [
+        1655.8000003814698,
+        115,
+        "visible"
+      ],
+      [
+        1672.5000003814698,
+        117,
+        "visible"
+      ],
+      [
+        1689.1000003814697,
+        118,
+        "visible"
+      ],
+      [
+        1705.8000003814698,
+        119,
+        "visible"
+      ],
+      [
+        1722.4000003814697,
+        120,
+        "visible"
+      ],
+      [
+        1739.1000003814697,
+        121,
+        "visible"
+      ],
+      [
+        1755.8000003814698,
+        122,
+        "visible"
+      ],
+      [
+        1772.4000003814697,
+        124,
+        "visible"
+      ],
+      [
+        1789.1000003814697,
+        125,
+        "visible"
+      ],
+      [
+        1805.8000003814698,
+        126,
+        "visible"
+      ],
+      [
+        1822.5000003814698,
+        127,
+        "visible"
+      ],
+      [
+        1839.1000003814697,
+        128,
+        "visible"
+      ],
+      [
+        1855.8000003814698,
+        129,
+        "visible"
+      ],
+      [
+        1872.4000003814697,
+        131,
+        "visible"
+      ],
+      [
+        1889.1000003814697,
+        132,
+        "visible"
+      ],
+      [
+        1905.8000003814698,
+        133,
+        "visible"
+      ],
+      [
+        1922.5000003814698,
+        134,
+        "visible"
+      ],
+      [
+        1939.1000003814697,
+        135,
+        "visible"
+      ],
+      [
+        1955.8000003814695,
+        136,
+        "visible"
+      ],
+      [
+        1972.5000003814698,
+        138,
+        "visible"
+      ],
+      [
+        1989.2000003814696,
+        139,
+        "visible"
+      ],
+      [
+        2005.8000003814695,
+        140,
+        "visible"
+      ],
+      [
+        2022.40000038147,
+        141,
+        "visible"
+      ],
+      [
+        2039.1000003814697,
+        142,
+        "visible"
+      ],
+      [
+        2055.7000003814696,
+        143,
+        "visible"
+      ],
+      [
+        2072.40000038147,
+        145,
+        "visible"
+      ],
+      [
+        2089.2000003814696,
+        146,
+        "visible"
+      ],
+      [
+        2105.8000003814695,
+        147,
+        "visible"
+      ],
+      [
+        2122.50000038147,
+        148,
+        "visible"
+      ],
+      [
+        2139.1000003814697,
+        149,
+        "visible"
+      ],
+      [
+        2155.8000003814695,
+        150,
+        "visible"
+      ],
+      [
+        2172.50000038147,
+        152,
+        "visible"
+      ],
+      [
+        2189.1000003814697,
+        153,
+        "visible"
+      ],
+      [
+        2205.8000003814695,
+        154,
+        "visible"
+      ],
+      [
+        2222.40000038147,
+        155,
+        "visible"
+      ],
+      [
+        2239.2000003814696,
+        156,
+        "visible"
+      ],
+      [
+        2255.7000003814696,
+        157,
+        "visible"
+      ],
+      [
+        2272.50000038147,
+        159,
+        "visible"
+      ],
+      [
+        2289.1000003814697,
+        160,
+        "visible"
+      ],
+      [
+        2305.8000003814695,
+        161,
+        "visible"
+      ],
+      [
+        2322.50000038147,
+        162,
+        "visible"
+      ],
+      [
+        2339.1000003814697,
+        163,
+        "visible"
+      ],
+      [
+        2355.7000003814696,
+        164,
+        "visible"
+      ],
+      [
+        2372.50000038147,
+        166,
+        "visible"
+      ],
+      [
+        2389.1000003814697,
+        167,
+        "visible"
+      ],
+      [
+        2405.8000003814695,
+        168,
+        "visible"
+      ],
+      [
+        2422.40000038147,
+        169,
+        "visible"
+      ],
+      [
+        2439.1000003814697,
+        170,
+        "visible"
+      ],
+      [
+        2455.8000003814695,
+        171,
+        "visible"
+      ],
+      [
+        2472.50000038147,
+        173,
+        "visible"
+      ],
+      [
+        2489.1000003814697,
+        174,
+        "visible"
+      ],
+      [
+        2505.8000003814695,
+        175,
+        "visible"
+      ],
+      [
+        2522.50000038147,
+        176,
+        "visible"
+      ],
+      [
+        2539.1000003814697,
+        177,
+        "visible"
+      ],
+      [
+        2555.7000003814696,
+        178,
+        "visible"
+      ],
+      [
+        2572.40000038147,
+        180,
+        "visible"
+      ],
+      [
+        2589.1000003814697,
+        181,
+        "visible"
+      ],
+      [
+        2605.8000003814695,
+        182,
+        "visible"
+      ],
+      [
+        2622.40000038147,
+        183,
+        "visible"
+      ],
+      [
+        2639.1000003814697,
+        184,
+        "visible"
+      ],
+      [
+        2655.8000003814695,
+        185,
+        "visible"
+      ],
+      [
+        2672.50000038147,
+        187,
+        "visible"
+      ],
+      [
+        2689.1000003814697,
+        188,
+        "visible"
+      ],
+      [
+        2705.8000003814695,
+        189,
+        "visible"
+      ],
+      [
+        2722.40000038147,
+        190,
+        "visible"
+      ],
+      [
+        2739.1000003814697,
+        191,
+        "visible"
+      ],
+      [
+        2755.8000003814695,
+        192,
+        "visible"
+      ],
+      [
+        2772.40000038147,
+        194,
+        "visible"
+      ],
+      [
+        2789.1000003814697,
+        195,
+        "visible"
+      ],
+      [
+        2805.7000003814696,
+        196,
+        "visible"
+      ],
+      [
+        2822.40000038147,
+        197,
+        "visible"
+      ],
+      [
+        2839.1000003814697,
+        198,
+        "visible"
+      ],
+      [
+        2855.8000003814695,
+        199,
+        "visible"
+      ],
+      [
+        2872.50000038147,
+        200,
+        "visible"
+      ]
+    ],
+    "events": [
+      {
+        "type": "mousemove",
+        "atMs": 1.200000286102295,
+        "visibility": "visible",
+        "focused": true,
+        "trusted": true,
+        "button": 0,
+        "x": 97,
+        "y": 103
+      },
+      {
+        "type": "mousedown",
+        "atMs": 10.900000095367432,
+        "visibility": "visible",
+        "focused": true,
+        "trusted": true,
+        "button": 0,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "type": "mouseup",
+        "atMs": 2809.9000000953674,
+        "visibility": "visible",
+        "focused": true,
+        "trusted": true,
+        "button": 0,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "type": "mousemove",
+        "atMs": 2810.800000190735,
+        "visibility": "visible",
+        "focused": true,
+        "trusted": true,
+        "button": 0,
+        "x": 4,
+        "y": -8
+      },
+      {
+        "type": "mousedown",
+        "atMs": 2825.4000000953674,
+        "visibility": "visible",
+        "focused": true,
+        "trusted": true,
+        "button": 2,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "type": "mouseup",
+        "atMs": 2842.5,
+        "visibility": "visible",
+        "focused": true,
+        "trusted": true,
+        "button": 2,
+        "x": 0,
+        "y": 0
+      }
+    ]
+  },
+  "dos": {
+    "contact": 617,
+    "stop": 1219,
+    "marks": [
+      4.5,
+      6,
+      2.5,
+      5,
+      3.5
+    ],
+    "stalls": [
+      {
+        "first": 334,
+        "last": 344,
+        "skipped": 0,
+        "started": 4743.5,
+        "processedBefore": 332,
+        "ended": 4900
+      },
+      {
+        "first": 598,
+        "last": 603,
+        "skipped": 0,
+        "started": 8515.900000095367,
+        "processedBefore": 596,
+        "ended": 8600
+      }
+    ],
+    "recordingSha256": "fb9442899a5a1bdaec438f0c0f6e2c3139352a88293d11d1d8a9462b694f636c",
+    "replaySha256": "860697b5c938b2318a0882b4ec4d54d1f006e271c77cd7840e91c117a269492a",
+    "trajectorySha256": "9fccf139a4315ff2e597aae45fa8fc25c0b038144915b1f88aa1f4ea7aec4fb1",
+    "source": "finland-k105-subtick-buttons-dos.json.gz",
+    "unlockedEvents": [
+      "mousemove",
+      "mousedown",
+      "mousemove",
+      "mouseup"
+    ]
+  }
+}

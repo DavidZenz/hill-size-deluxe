@@ -1,0 +1,289 @@
+{
+  "frameStalls": [
+    [
+      334,
+      341
+    ],
+    [
+      408,
+      415
+    ]
+  ],
+  "browser": [
+    {
+      "version": "156.0.8078.79",
+      "replaySha256": "79ec427e15490a12477402dc20b252d73b1da392e878bf7e7459e6c2904fbaef",
+      "ticks": 1163,
+      "contact": 682,
+      "stop": 1164,
+      "distance": 105.87999725341797,
+      "fall": 4,
+      "marks": [
+        7,
+        8.5,
+        9.5,
+        9.5,
+        8
+      ],
+      "points": 86.9000015258789,
+      "fields": [
+        "tick",
+        "phase",
+        "airborne",
+        "x",
+        "height",
+        "vx",
+        "vy_down",
+        "p525c",
+        "pose",
+        "angle1",
+        "angle2",
+        "p52c0",
+        "p52ec",
+        "p52b0",
+        "body_scale",
+        "rng"
+      ],
+      "sha256": "fe13217aba3a9918ae3461ba3710caa389870fdd8d715ab102f142b0559cb0c2",
+      "edges": [
+        {
+          "tick": 336,
+          "edge": "end",
+          "events": [
+            {
+              "type": "mousedown",
+              "deltaMs": -0.2142857142853245,
+              "button": 0,
+              "dy": 0,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 8.385714667184402,
+              "processedThrough": 332
+            }
+          ]
+        },
+        {
+          "tick": 337,
+          "edge": "start",
+          "events": [
+            {
+              "type": "mousedown",
+              "deltaMs": 0.2857142857146755,
+              "button": 2,
+              "dy": 0,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 12.48571457181697,
+              "processedThrough": 332
+            }
+          ]
+        },
+        {
+          "tick": 410,
+          "edge": "end",
+          "events": [
+            {
+              "type": "mousemove",
+              "deltaMs": -0.15714257104082208,
+              "button": 0,
+              "dy": 2,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 10.442857333591746,
+              "processedThrough": 405
+            }
+          ]
+        },
+        {
+          "tick": 411,
+          "edge": "start",
+          "events": [
+            {
+              "type": "mousemove",
+              "deltaMs": 0.24285752432660956,
+              "button": 0,
+              "dy": -1,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 26.442857333591746,
+              "processedThrough": 405
+            }
+          ]
+        }
+      ],
+      "stalls": [
+        {
+          "first": 334,
+          "last": 341,
+          "skipped": 7,
+          "catchUp": [
+            333,
+            341
+          ]
+        },
+        {
+          "first": 408,
+          "last": 415,
+          "skipped": 7,
+          "catchUp": [
+            406,
+            415
+          ]
+        }
+      ],
+      "live": {
+        "changes": [
+          2,
+          3,
+          1,
+          3,
+          2,
+          0
+        ],
+        "dx": 7,
+        "dy": -5,
+        "trusted": true,
+        "moves": 27
+      }
+    },
+    {
+      "version": "156.0.8078.79",
+      "replaySha256": "79ec427e15490a12477402dc20b252d73b1da392e878bf7e7459e6c2904fbaef",
+      "ticks": 1163,
+      "contact": 682,
+      "stop": 1164,
+      "distance": 105.87999725341797,
+      "fall": 4,
+      "marks": [
+        7,
+        8.5,
+        9.5,
+        9.5,
+        8
+      ],
+      "points": 86.9000015258789,
+      "fields": [
+        "tick",
+        "phase",
+        "airborne",
+        "x",
+        "height",
+        "vx",
+        "vy_down",
+        "p525c",
+        "pose",
+        "angle1",
+        "angle2",
+        "p52c0",
+        "p52ec",
+        "p52b0",
+        "body_scale",
+        "rng"
+      ],
+      "sha256": "fe13217aba3a9918ae3461ba3710caa389870fdd8d715ab102f142b0559cb0c2",
+      "edges": [
+        {
+          "tick": 336,
+          "edge": "end",
+          "events": [
+            {
+              "type": "mousedown",
+              "deltaMs": -0.2142857142853245,
+              "button": 0,
+              "dy": 0,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 12.085714476449539,
+              "processedThrough": 332
+            }
+          ]
+        },
+        {
+          "tick": 337,
+          "edge": "start",
+          "events": [
+            {
+              "type": "mousedown",
+              "deltaMs": 0.2857142857146755,
+              "button": 2,
+              "dy": 0,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 13.48571457181697,
+              "processedThrough": 332
+            }
+          ]
+        },
+        {
+          "tick": 410,
+          "edge": "end",
+          "events": [
+            {
+              "type": "mousemove",
+              "deltaMs": -0.25714247567339044,
+              "button": 0,
+              "dy": 2,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 14.942857333591746,
+              "processedThrough": 406
+            }
+          ]
+        },
+        {
+          "tick": 411,
+          "edge": "start",
+          "events": [
+            {
+              "type": "mousemove",
+              "deltaMs": 0.24285752432660956,
+              "button": 0,
+              "dy": -1,
+              "trusted": true,
+              "deliveredAfterBoundaryMs": 30.542857238224315,
+              "processedThrough": 406
+            }
+          ]
+        }
+      ],
+      "stalls": [
+        {
+          "first": 334,
+          "last": 341,
+          "skipped": 7,
+          "catchUp": [
+            333,
+            342
+          ]
+        },
+        {
+          "first": 408,
+          "last": 415,
+          "skipped": 7,
+          "catchUp": [
+            407,
+            415
+          ]
+        }
+      ],
+      "live": {
+        "changes": [
+          2,
+          3,
+          1,
+          3,
+          2,
+          0
+        ],
+        "dx": 7,
+        "dy": -5,
+        "trusted": true,
+        "moves": 27
+      }
+    }
+  ],
+  "dos": {
+    "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+    "ticks": 1163,
+    "rowsPerCapture": [
+      1163,
+      1163
+    ],
+    "fieldsCompared": 124,
+    "trajectorySha256": "fe13217aba3a9918ae3461ba3710caa389870fdd8d715ab102f142b0559cb0c2",
+    "replaySha256": "79ec427e15490a12477402dc20b252d73b1da392e878bf7e7459e6c2904fbaef"
+  }
+}

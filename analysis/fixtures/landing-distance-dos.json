@@ -1,0 +1,389 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "cases": {
+    "clean-105": {
+      "tick": 693,
+      "start": 52.29999923706055,
+      "end": 144.2945098876953,
+      "total": 109.25193786621094,
+      "nativeTotal": 109.25193786621094,
+      "nativePrefix": 109.12621307373047,
+      "last": {
+        "origin": 144.1998291015625,
+        "midpoint": 144.24716186523438,
+        "slope": -0.8737088441848755
+      },
+      "distance": 109.25,
+      "scoringDistance": 109,
+      "samples": 920,
+      "querySha256": "8fdf938451e07a4a2b43cd3de39ce0e5d5cc537e1437ca7a5509a6e65052aecc",
+      "contactX": 144.60879516601562,
+      "landingOffset": 0.3142857253551483,
+      "captures": 2
+    },
+    "fall-105": {
+      "tick": 529,
+      "start": 52.29999923706055,
+      "end": 102.83738708496094,
+      "total": 54.592559814453125,
+      "nativeTotal": 54.592559814453125,
+      "nativePrefix": 54.54633331298828,
+      "last": {
+        "origin": 102.79923248291016,
+        "midpoint": 102.81831359863281,
+        "slope": -0.6840595602989197
+      },
+      "distance": 54.59000015258789,
+      "scoringDistance": 54.5,
+      "samples": 506,
+      "querySha256": "41b27f6048008391cbcf83a49879db7bd554cab9bff469eb585c5d9d6619d0bd",
+      "contactX": 102.85166931152344,
+      "landingOffset": 0.014285714365541935,
+      "captures": 2
+    },
+    "clean-135": {
+      "tick": 657,
+      "start": 53,
+      "end": 135.07382202148438,
+      "total": 94.09846496582031,
+      "nativeTotal": 94.09846496582031,
+      "nativePrefix": 93.9990234375,
+      "last": {
+        "origin": 134.99928283691406,
+        "midpoint": 135.03656005859375,
+        "slope": -0.8830177783966064
+      },
+      "distance": 94.08999633789062,
+      "scoringDistance": 94,
+      "samples": 821,
+      "querySha256": "c930a93fc3a424fbc49884b95b764dcc811130c1bbf976f882bbb709a52ec716",
+      "contactX": 135.4023895263672,
+      "landingOffset": 0.3285714387893677,
+      "captures": 2
+    },
+    "fall-135": {
+      "tick": 660,
+      "start": 53,
+      "end": 136.0782470703125,
+      "total": 95.4403076171875,
+      "nativeTotal": 95.4403076171875,
+      "nativePrefix": 95.33476257324219,
+      "last": {
+        "origin": 135.9993438720703,
+        "midpoint": 136.03878784179688,
+        "slope": -0.8884460926055908
+      },
+      "distance": 95.44000244140625,
+      "scoringDistance": 95,
+      "samples": 831,
+      "querySha256": "34eb6bfd779bd9d856dca5ac09222f80f8545ded98b689affa6c19d2c36d481a",
+      "contactX": 136.092529296875,
+      "landingOffset": 0.014285714365541935,
+      "captures": 2
+    },
+    "early-135": {
+      "tick": 656,
+      "start": 53,
+      "end": 136.08079528808594,
+      "total": 95.44371795654297,
+      "nativeTotal": 95.44371795654297,
+      "nativePrefix": 95.33476257324219,
+      "last": {
+        "origin": 135.9993438720703,
+        "midpoint": 136.04006958007812,
+        "slope": -0.8884528279304504
+      },
+      "distance": 95.44000244140625,
+      "scoringDistance": 95,
+      "samples": 831,
+      "querySha256": "5284c1fd6a6ce287e86fd3e228ed431dfe3d07819c317beae8189e11c90bb52a",
+      "contactX": 136.09507751464844,
+      "landingOffset": 0.014285714365541935,
+      "captures": 2
+    },
+    "clean-170": {
+      "tick": 733,
+      "start": 76.69999694824219,
+      "end": 165.39292907714844,
+      "total": 99.5572738647461,
+      "nativeTotal": 99.5572738647461,
+      "nativePrefix": 99.4356918334961,
+      "last": {
+        "origin": 165.30148315429688,
+        "midpoint": 165.34719848632812,
+        "slope": -0.8761942386627197
+      },
+      "distance": 99.55000305175781,
+      "scoringDistance": 99.5,
+      "samples": 887,
+      "querySha256": "093e6035eb19fa7d489e4fa9630c4271886d097a5e2a055faac18b72f9e4d2f9",
+      "contactX": 165.72149658203125,
+      "landingOffset": 0.3285714387893677,
+      "captures": 2
+    },
+    "fall-170": {
+      "tick": 737,
+      "start": 76.69999694824219,
+      "end": 166.6166229248047,
+      "total": 101.18921661376953,
+      "nativeTotal": 101.18921661376953,
+      "nativePrefix": 101.16907501220703,
+      "last": {
+        "origin": 166.6015625,
+        "midpoint": 166.60910034179688,
+        "slope": -0.8882207274436951
+      },
+      "distance": 101.18000030517578,
+      "scoringDistance": 101,
+      "samples": 900,
+      "querySha256": "16e6bf29235de5bcbc58beeaca4485f954f09ec09ffe8828ed03a9f3f8a2b25c",
+      "contactX": 166.6309051513672,
+      "landingOffset": 0.014285714365541935,
+      "captures": 2
+    },
+    "early-170": {
+      "tick": 688,
+      "start": 76.69999694824219,
+      "end": 156.46742248535156,
+      "total": 87.94195556640625,
+      "nativeTotal": 87.94195556640625,
+      "nativePrefix": 87.85733032226562,
+      "last": {
+        "origin": 156.40093994140625,
+        "midpoint": 156.43417358398438,
+        "slope": -0.7874810695648193
+      },
+      "distance": 87.94000244140625,
+      "scoringDistance": 87.5,
+      "samples": 798,
+      "querySha256": "e5d993e1b6bf755efa2d2cd2d9473fae845fa6c9615450f28afdbe5655532828",
+      "contactX": 156.48170471191406,
+      "landingOffset": 0.014285714365541935,
+      "captures": 2
+    },
+    "clean-220": {
+      "tick": 732,
+      "start": 68.5,
+      "end": 155.14859008789062,
+      "total": 101.1084976196289,
+      "nativeTotal": 101.1084976196289,
+      "nativePrefix": 101.04313659667969,
+      "last": {
+        "origin": 155.10073852539062,
+        "midpoint": 155.12466430664062,
+        "slope": -0.9304795265197754
+      },
+      "distance": 101.0999984741211,
+      "scoringDistance": 101,
+      "samples": 867,
+      "querySha256": "3855aaba0d680432dc333fe320272175fded0342b0c3a2dbb8672ab729e2467a",
+      "contactX": 155.47715759277344,
+      "landingOffset": 0.3285714387893677,
+      "captures": 2
+    },
+    "fall-220": {
+      "tick": 735,
+      "start": 68.5,
+      "end": 156.17164611816406,
+      "total": 102.50916290283203,
+      "nativeTotal": 102.50916290283203,
+      "nativePrefix": 102.41195678710938,
+      "last": {
+        "origin": 156.10079956054688,
+        "midpoint": 156.13623046875,
+        "slope": -0.9394601583480835
+      },
+      "distance": 102.5,
+      "scoringDistance": 102.5,
+      "samples": 877,
+      "querySha256": "d35dc80bae7176c90f48c9449401c46ac675349ac13f54f5ebb292404d7f0538",
+      "contactX": 156.18592834472656,
+      "landingOffset": 0.014285714365541935,
+      "captures": 2
+    },
+    "early-220": {
+      "tick": 626,
+      "start": 68.5,
+      "end": 131.02947998046875,
+      "total": 69.84910583496094,
+      "nativeTotal": 69.84910583496094,
+      "nativePrefix": 69.81193542480469,
+      "last": {
+        "origin": 130.999267578125,
+        "midpoint": 131.01437377929688,
+        "slope": -0.7168311476707458
+      },
+      "distance": 69.83999633789062,
+      "scoringDistance": 69.5,
+      "samples": 626,
+      "querySha256": "4b192764f3a5c1b83c68d1750deab89befbfd1bd3003c69cb439131e16d35b15",
+      "contactX": 131.04376220703125,
+      "landingOffset": 0.014285714365541935,
+      "captures": 2
+    }
+  },
+  "replayChecks": {
+    "clean-135": {
+      "hill": 135,
+      "name": "clean",
+      "replaySha256": "fc0859e934e8ddef8152e57bcdda3e10efd70cad7de3a88c5be6c565fa05d0c9",
+      "contact": 657,
+      "stop": 1302,
+      "ticks": 1301,
+      "midpointSamples": 821,
+      "marks": [
+        17.5,
+        16.5,
+        15.5,
+        16.5,
+        16
+      ],
+      "totalPoints": 35.20000076293945,
+      "sharedContactFields": 81
+    },
+    "fall-135": {
+      "hill": 135,
+      "name": "fall",
+      "replaySha256": "1a68755176a5a13488f8b5af727cddea9a15692c083e4a9501041b1435decb96",
+      "contact": 660,
+      "stop": 1466,
+      "ticks": 1465,
+      "midpointSamples": 831,
+      "marks": [
+        6,
+        4,
+        4.5,
+        4,
+        4.5
+      ],
+      "totalPoints": 1,
+      "sharedContactFields": 81
+    },
+    "early-135": {
+      "hill": 135,
+      "name": "early",
+      "replaySha256": "ad7bea8e292aaf62db9aa2a9d07eaf3c98829c8c91a572c7c1f9e5f4d6038de1",
+      "contact": 656,
+      "stop": 1391,
+      "ticks": 1390,
+      "midpointSamples": 831,
+      "marks": [
+        3.5,
+        5,
+        3.5,
+        4,
+        5
+      ],
+      "totalPoints": 0.5,
+      "sharedContactFields": 81
+    },
+    "clean-170": {
+      "hill": 170,
+      "name": "clean",
+      "replaySha256": "4bd257c2f1f770d684e0b3c2dbb06f3bf7adc65953fa7228806fa5803f8c74b3",
+      "contact": 733,
+      "stop": 1384,
+      "ticks": 1383,
+      "midpointSamples": 887,
+      "marks": [
+        16.5,
+        16,
+        16.5,
+        15.5,
+        15
+      ],
+      "totalPoints": 83.4000015258789,
+      "sharedContactFields": 81
+    },
+    "fall-170": {
+      "hill": 170,
+      "name": "fall",
+      "replaySha256": "ab7b905bd7952afecb708029106f684b01dfb06719472b10d41ae3b79bf4617d",
+      "contact": 737,
+      "stop": 1532,
+      "ticks": 1531,
+      "midpointSamples": 900,
+      "marks": [
+        6.5,
+        6,
+        4.5,
+        4.5,
+        3
+      ],
+      "totalPoints": 52.20000076293945,
+      "sharedContactFields": 81
+    },
+    "early-170": {
+      "hill": 170,
+      "name": "early",
+      "replaySha256": "34d1e99f9fc1dd6b4986f885a378d7eb8f6ea09266858150b77a3e316e8ef633",
+      "contact": 688,
+      "stop": 1508,
+      "ticks": 1507,
+      "midpointSamples": 798,
+      "marks": [
+        2.5,
+        3,
+        2.5,
+        3,
+        2
+      ],
+      "totalPoints": 29,
+      "sharedContactFields": 81
+    },
+    "clean-220": {
+      "hill": 220,
+      "name": "clean",
+      "replaySha256": "41f0befe388e3cd56b38789a5ab744d90c464cbf79a2dae58774f8ea551e2075",
+      "contact": 732,
+      "stop": 1439,
+      "ticks": 1438,
+      "midpointSamples": 867,
+      "marks": [
+        16,
+        15.5,
+        16,
+        15.5,
+        15.5
+      ],
+      "totalPoints": 24.200000762939453,
+      "sharedContactFields": 81
+    },
+    "fall-220": {
+      "hill": 220,
+      "name": "fall",
+      "replaySha256": "4cc789cd0aba6fda12be862794e438619b2b23913847b813296a28bb0c3bb728",
+      "contact": 735,
+      "stop": 1561,
+      "ticks": 1560,
+      "midpointSamples": 877,
+      "marks": [
+        7,
+        4.5,
+        5.5,
+        1.5,
+        3.5
+      ],
+      "totalPoints": -7.5,
+      "sharedContactFields": 81
+    },
+    "early-220": {
+      "hill": 220,
+      "name": "early",
+      "replaySha256": "68ac00d5cda871c81d7281a46ceef174c6fd0d4a1d94836e4e8cfa0045268985",
+      "contact": 626,
+      "stop": 1616,
+      "ticks": 1615,
+      "midpointSamples": 626,
+      "marks": [
+        2,
+        3.5,
+        2,
+        4.5,
+        2
+      ],
+      "totalPoints": -53,
+      "sharedContactFields": 81
+    }
+  }
+}

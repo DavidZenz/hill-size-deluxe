@@ -29,6 +29,10 @@ The production build is in `dist/` and can be served by a static web server.
 
 The Northline tests verify a clean landing and a fall on each of the 32 hills. Exported replays reproduce every simulation state through full stop.
 
+### DOS reference checks
+
+For the full reference suite, place `DSJ.EXE` and `EXAMPLE.RPL` from your copy of DSJ 2.10 in the workspace root and run `npm test`. See the [DOS verification log](analysis/PROGRESS.md) for the archived traces and capture tools. The DOS installation, configuration, and registration stay local.
+
 ## Add a hill
 
 Add a roster entry in [web/hills.mjs](web/hills.mjs) with a unique name, K-point, inrun steepness factor and terrain bank parameter. The course generator supplies the starting gate, inrun, lip, landing slope, outrun and K-point marker to both the renderer and simulation. Roster entries derive their replay IDs from their names, so preserve the ID when renaming a previously released hill.

@@ -1,0 +1,357 @@
+{
+  "scenario": {
+    "blockMainThread": true,
+    "frameStalls": [
+      [
+        334,
+        341
+      ],
+      [
+        408,
+        415
+      ]
+    ]
+  },
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "before": {
+    "chromium": "156.0.8078.79",
+    "batch": [
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "button": -1,
+        "dy": 1,
+        "processedThrough": 405,
+        "dx": 0,
+        "pointerType": "mouse",
+        "coalesced": [
+          {
+            "time": 5842.599999904633,
+            "dx": -1,
+            "dy": 2,
+            "trusted": true
+          },
+          {
+            "time": 5843.099999904633,
+            "dx": 1,
+            "dy": -1,
+            "trusted": true
+          }
+        ],
+        "time": 5843.099999904633,
+        "delivered": 5914.299999713898
+      },
+      {
+        "type": "mousemove",
+        "trusted": true,
+        "button": 0,
+        "dy": 1,
+        "processedThrough": 405,
+        "dx": 0,
+        "time": 5843.099999904633,
+        "delivered": 5914.299999713898
+      }
+    ],
+    "inputDifferences": [
+      {
+        "tick": 410,
+        "expectedY": 2,
+        "observedY": 0
+      },
+      {
+        "tick": 411,
+        "expectedY": -1,
+        "observedY": 1
+      }
+    ],
+    "replaySha256": "d23b2284bf285464bd1a644c7a746db16bbced77c915b6ecf5c78c89d3aa2a89",
+    "trajectorySha256": "f75fe94e5c57f75434f4b22dbb2684dfbec4a4f9f168ad6732de50718e2b7b22",
+    "ticks": 1163,
+    "contact": 682,
+    "stop": 1164,
+    "distance": 105.87000274658203,
+    "marks": [
+      7,
+      8.5,
+      9.5,
+      9.5,
+      8
+    ],
+    "points": 86.9000015258789
+  },
+  "after": {
+    "browser": [
+      {
+        "version": "156.0.8078.79",
+        "replaySha256": "79ec427e15490a12477402dc20b252d73b1da392e878bf7e7459e6c2904fbaef",
+        "ticks": 1163,
+        "contact": 682,
+        "stop": 1164,
+        "distance": 105.87999725341797,
+        "fall": 4,
+        "marks": [
+          7,
+          8.5,
+          9.5,
+          9.5,
+          8
+        ],
+        "points": 86.9000015258789,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "fe13217aba3a9918ae3461ba3710caa389870fdd8d715ab102f142b0559cb0c2",
+        "edges": [
+          {
+            "tick": 336,
+            "edge": "end",
+            "events": [
+              {
+                "type": "mousedown",
+                "deltaMs": -0.7142857142853245,
+                "button": 0,
+                "dy": 0,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.58571447644954,
+                "processedThrough": 332
+              }
+            ]
+          },
+          {
+            "tick": 337,
+            "edge": "start",
+            "events": [
+              {
+                "type": "mousedown",
+                "deltaMs": 0.7857142857146755,
+                "button": 2,
+                "dy": 0,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.68571438108211,
+                "processedThrough": 332
+              }
+            ]
+          },
+          {
+            "tick": 410,
+            "edge": "end",
+            "events": [
+              {
+                "type": "pointermove",
+                "deltaMs": -0.7571429525105486,
+                "dy": 2,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.54285723822431,
+                "processedThrough": 406,
+                "coalesced": 2
+              }
+            ]
+          },
+          {
+            "tick": 411,
+            "edge": "start",
+            "events": [
+              {
+                "type": "pointermove",
+                "deltaMs": 0.7428570474894514,
+                "dy": -1,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.54285723822431,
+                "processedThrough": 406,
+                "coalesced": 2
+              }
+            ]
+          }
+        ],
+        "stalls": [
+          {
+            "first": 334,
+            "last": 341,
+            "skipped": 0,
+            "started": 4743.300000190735,
+            "processedBefore": 332,
+            "ended": 4857.200000286102
+          },
+          {
+            "first": 408,
+            "last": 415,
+            "skipped": 0,
+            "started": 5800.200000286102,
+            "processedBefore": 406,
+            "ended": 5914.300000190735
+          }
+        ],
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 26
+        }
+      },
+      {
+        "version": "156.0.8078.79",
+        "replaySha256": "79ec427e15490a12477402dc20b252d73b1da392e878bf7e7459e6c2904fbaef",
+        "ticks": 1163,
+        "contact": 682,
+        "stop": 1164,
+        "distance": 105.87999725341797,
+        "fall": 4,
+        "marks": [
+          7,
+          8.5,
+          9.5,
+          9.5,
+          8
+        ],
+        "points": 86.9000015258789,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "fe13217aba3a9918ae3461ba3710caa389870fdd8d715ab102f142b0559cb0c2",
+        "edges": [
+          {
+            "tick": 336,
+            "edge": "end",
+            "events": [
+              {
+                "type": "mousedown",
+                "deltaMs": -0.8142856189178929,
+                "button": 0,
+                "dy": 0,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.58571447644954,
+                "processedThrough": 332
+              }
+            ]
+          },
+          {
+            "tick": 337,
+            "edge": "start",
+            "events": [
+              {
+                "type": "mousedown",
+                "deltaMs": 0.6857143810821071,
+                "button": 2,
+                "dy": 0,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.68571438108211,
+                "processedThrough": 332
+              }
+            ]
+          },
+          {
+            "tick": 410,
+            "edge": "end",
+            "events": [
+              {
+                "type": "pointermove",
+                "deltaMs": -0.857142857143117,
+                "dy": 2,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.44285733359175,
+                "processedThrough": 405,
+                "coalesced": 2
+              }
+            ]
+          },
+          {
+            "tick": 411,
+            "edge": "start",
+            "events": [
+              {
+                "type": "pointermove",
+                "deltaMs": 0.642857142856883,
+                "dy": -1,
+                "trusted": true,
+                "deliveredAfterBoundaryMs": 71.44285733359175,
+                "processedThrough": 405,
+                "coalesced": 2
+              }
+            ]
+          }
+        ],
+        "stalls": [
+          {
+            "first": 334,
+            "last": 341,
+            "skipped": 0,
+            "started": 4743.700000286102,
+            "processedBefore": 332,
+            "ended": 4857.200000286102
+          },
+          {
+            "first": 408,
+            "last": 415,
+            "skipped": 0,
+            "started": 5800.400000095367,
+            "processedBefore": 405,
+            "ended": 5914.300000190735
+          }
+        ],
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 26
+        }
+      }
+    ],
+    "saturated": {
+      "version": "156.0.8078.79",
+      "replaySha256": "92867da7bb9c501bd069b2905c0222bd52b716e142f68abe37c6cac75c6eeccd",
+      "trajectorySha256": "2ca815adac379dd9e90424fd88303236604f91e44dfef74547df34beb0620602"
+    },
+    "dos": {
+      "ticks": 1163,
+      "fieldsCompared": 124,
+      "replaySha256": "79ec427e15490a12477402dc20b252d73b1da392e878bf7e7459e6c2904fbaef",
+      "trajectorySha256": "fe13217aba3a9918ae3461ba3710caa389870fdd8d715ab102f142b0559cb0c2"
+    }
+  }
+}

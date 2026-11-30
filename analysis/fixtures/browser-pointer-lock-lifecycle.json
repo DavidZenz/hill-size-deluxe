@@ -1,0 +1,839 @@
+{
+  "before": {
+    "browserVersion": "156.0.8078.79",
+    "pointerLockOnly": true,
+    "gapStart": 3,
+    "gapEnd": 12,
+    "recording": {
+      "version": 1,
+      "tickHz": 70,
+      "frames": [
+        {
+          "tick": 1,
+          "dx": 5,
+          "dy": 6,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 2,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": [
+            1
+          ]
+        },
+        {
+          "tick": 3,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 4,
+          "dx": 125,
+          "dy": 129,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 5,
+          "dx": 5,
+          "dy": 5,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 6,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": [
+            2
+          ]
+        },
+        {
+          "tick": 7,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": []
+        },
+        {
+          "tick": 8,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": []
+        },
+        {
+          "tick": 9,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": []
+        },
+        {
+          "tick": 10,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 11,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 12,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 13,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 14,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 15,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 16,
+          "dx": -2,
+          "dy": 4,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 17,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": [
+            2
+          ]
+        },
+        {
+          "tick": 18,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 19,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        }
+      ]
+    },
+    "events": [
+      {
+        "type": "pointerlockchange",
+        "locked": true,
+        "trusted": true,
+        "ms": -42.5
+      },
+      {
+        "type": "mousemove",
+        "x": 5,
+        "y": 6,
+        "button": 0,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 2
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 0,
+        "buttons": 1,
+        "locked": true,
+        "trusted": true,
+        "ms": 14.399999618530273
+      },
+      {
+        "type": "pointerlockchange",
+        "locked": false,
+        "trusted": true,
+        "ms": 30.899999618530273
+      },
+      {
+        "type": "mousemove",
+        "x": 125,
+        "y": 129,
+        "button": 0,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 48.299999713897705
+      },
+      {
+        "type": "mousemove",
+        "x": 5,
+        "y": 5,
+        "button": 0,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 63.799999713897705
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 2,
+        "locked": false,
+        "trusted": true,
+        "ms": 80.5
+      },
+      {
+        "type": "mouseup",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 130.59999990463257
+      },
+      {
+        "type": "pointerlockchange",
+        "locked": true,
+        "trusted": true,
+        "ms": 183.69999980926514
+      },
+      {
+        "type": "mousemove",
+        "x": -2,
+        "y": 4,
+        "button": 0,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 215.09999990463257
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 2,
+        "locked": true,
+        "trusted": true,
+        "ms": 230.7999997138977
+      },
+      {
+        "type": "mouseup",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 248.2999997138977
+      }
+    ],
+    "totals": {
+      "all": {
+        "dx": 133,
+        "dy": 144,
+        "changes": [
+          1,
+          0,
+          2,
+          0,
+          2,
+          0
+        ]
+      },
+      "gap": {
+        "dx": 130,
+        "dy": 134,
+        "changes": [
+          2,
+          0
+        ]
+      }
+    }
+  },
+  "pointerLockOnly": {
+    "browserVersion": "156.0.8078.79",
+    "pointerLockOnly": true,
+    "gapStart": 2,
+    "gapEnd": 10,
+    "recording": {
+      "version": 1,
+      "tickHz": 70,
+      "frames": [
+        {
+          "tick": 1,
+          "dx": 5,
+          "dy": 6,
+          "buttons": 1,
+          "buttonChanges": [
+            1
+          ]
+        },
+        {
+          "tick": 2,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 3,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 4,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 5,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 6,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 7,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 8,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 9,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 10,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 11,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 12,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 13,
+          "dx": -2,
+          "dy": 4,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 14,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 15,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": [
+            2
+          ]
+        },
+        {
+          "tick": 16,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 17,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        }
+      ]
+    },
+    "events": [
+      {
+        "type": "pointerlockchange",
+        "locked": true,
+        "trusted": true,
+        "ms": -29.40000009536743
+      },
+      {
+        "type": "mousemove",
+        "x": 5,
+        "y": 6,
+        "button": 0,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 0.9000000953674316
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 0,
+        "buttons": 1,
+        "locked": true,
+        "trusted": true,
+        "ms": 3
+      },
+      {
+        "type": "pointerlockchange",
+        "locked": false,
+        "trusted": true,
+        "ms": 19.800000190734863
+      },
+      {
+        "type": "mousemove",
+        "x": 125,
+        "y": 129,
+        "button": 0,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 36.90000009536743
+      },
+      {
+        "type": "mousemove",
+        "x": 5,
+        "y": 5,
+        "button": 0,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 52.69999980926514
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 2,
+        "locked": false,
+        "trusted": true,
+        "ms": 69.40000009536743
+      },
+      {
+        "type": "mouseup",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 102.80000019073486
+      },
+      {
+        "type": "pointerlockchange",
+        "locked": true,
+        "trusted": true,
+        "ms": 154.59999990463257
+      },
+      {
+        "type": "mousemove",
+        "x": -2,
+        "y": 4,
+        "button": 0,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 185.59999990463257
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 2,
+        "locked": true,
+        "trusted": true,
+        "ms": 201.30000019073486
+      },
+      {
+        "type": "mouseup",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 219
+      }
+    ],
+    "totals": {
+      "all": {
+        "dx": 3,
+        "dy": 10,
+        "changes": [
+          1,
+          0,
+          2,
+          0
+        ]
+      },
+      "gap": {
+        "dx": 0,
+        "dy": 0,
+        "changes": []
+      }
+    }
+  },
+  "unlockedBinding": {
+    "browserVersion": "156.0.8078.79",
+    "pointerLockOnly": false,
+    "gapStart": 3,
+    "gapEnd": 11,
+    "recording": {
+      "version": 1,
+      "tickHz": 70,
+      "frames": [
+        {
+          "tick": 1,
+          "dx": 5,
+          "dy": 6,
+          "buttons": 1,
+          "buttonChanges": [
+            1
+          ]
+        },
+        {
+          "tick": 2,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 1,
+          "buttonChanges": []
+        },
+        {
+          "tick": 3,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 4,
+          "dx": 125,
+          "dy": 129,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 5,
+          "dx": 5,
+          "dy": 5,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 6,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": [
+            2
+          ]
+        },
+        {
+          "tick": 7,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": []
+        },
+        {
+          "tick": 8,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": []
+        },
+        {
+          "tick": 9,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": []
+        },
+        {
+          "tick": 10,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 11,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 12,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 13,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 14,
+          "dx": -2,
+          "dy": 4,
+          "buttons": 0,
+          "buttonChanges": []
+        },
+        {
+          "tick": 15,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": [
+            2
+          ]
+        },
+        {
+          "tick": 16,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 2,
+          "buttonChanges": []
+        },
+        {
+          "tick": 17,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": [
+            0
+          ]
+        },
+        {
+          "tick": 18,
+          "dx": 0,
+          "dy": 0,
+          "buttons": 0,
+          "buttonChanges": []
+        }
+      ]
+    },
+    "events": [
+      {
+        "type": "pointerlockchange",
+        "locked": true,
+        "trusted": true,
+        "ms": -41.40000009536743
+      },
+      {
+        "type": "mousemove",
+        "x": 5,
+        "y": 6,
+        "button": 0,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 0.8999996185302734
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 0,
+        "buttons": 1,
+        "locked": true,
+        "trusted": true,
+        "ms": 13.199999809265137
+      },
+      {
+        "type": "pointerlockchange",
+        "locked": false,
+        "trusted": true,
+        "ms": 30.5
+      },
+      {
+        "type": "mousemove",
+        "x": 125,
+        "y": 129,
+        "button": 0,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 48
+      },
+      {
+        "type": "mousemove",
+        "x": 5,
+        "y": 5,
+        "button": 0,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 63.39999961853027
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 2,
+        "locked": false,
+        "trusted": true,
+        "ms": 80
+      },
+      {
+        "type": "mouseup",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 0,
+        "locked": false,
+        "trusted": true,
+        "ms": 130.19999980926514
+      },
+      {
+        "type": "pointerlockchange",
+        "locked": true,
+        "trusted": true,
+        "ms": 165.2999997138977
+      },
+      {
+        "type": "mousemove",
+        "x": -2,
+        "y": 4,
+        "button": 0,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 198.39999961853027
+      },
+      {
+        "type": "mousedown",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 2,
+        "locked": true,
+        "trusted": true,
+        "ms": 213.89999961853027
+      },
+      {
+        "type": "mouseup",
+        "x": 0,
+        "y": 0,
+        "button": 2,
+        "buttons": 0,
+        "locked": true,
+        "trusted": true,
+        "ms": 230.19999980926514
+      }
+    ],
+    "totals": {
+      "all": {
+        "dx": 133,
+        "dy": 144,
+        "changes": [
+          1,
+          0,
+          2,
+          0,
+          2,
+          0
+        ]
+      },
+      "gap": {
+        "dx": 130,
+        "dy": 134,
+        "changes": [
+          2,
+          0
+        ]
+      }
+    }
+  }
+}

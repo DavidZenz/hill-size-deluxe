@@ -1,0 +1,397 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "cases": {
+    "clean-135": {
+      "browser": {
+        "ticks": 1301,
+        "contact": 657,
+        "stop": 1302,
+        "distance": 94.08999633789062,
+        "fall": 0,
+        "marks": [
+          17.5,
+          16.5,
+          15.5,
+          16.5,
+          16
+        ],
+        "points": 35.20000076293945,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "e169fb2c5045f2b14f8f26687b955bc3eeeb8dda667df5355b8e2027651c00ee",
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 1
+        },
+        "version": "156.0.8078.79",
+        "hill": 135,
+        "hillId": 3,
+        "inputReplaySha256": "fc0859e934e8ddef8152e57bcdda3e10efd70cad7de3a88c5be6c565fa05d0c9",
+        "replaySha256": "58bd2c8314949d3e355a0f49780bf1f8ae67ae4d1ae7f2affc9c77a96cff4002",
+        "recordingSha256": "d67bf1387e55fa93e0c64b5d2bdfb2e14cd3a70de4b14a40cf42f1fa77b73765"
+      },
+      "dos": {
+        "ticks": 1301,
+        "captures": [
+          1300,
+          1301
+        ],
+        "sharedFields": 103,
+        "comparedValues": 105516,
+        "trajectorySha256": "e169fb2c5045f2b14f8f26687b955bc3eeeb8dda667df5355b8e2027651c00ee"
+      }
+    },
+    "fall-135": {
+      "browser": {
+        "ticks": 1465,
+        "contact": 660,
+        "stop": 1466,
+        "distance": 95.44000244140625,
+        "fall": 4,
+        "marks": [
+          6,
+          4,
+          4.5,
+          4,
+          4.5
+        ],
+        "points": 1,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "d60f268f29e13cdb633b2936b42e3d3d3a8695f7916d90980f9b4f4b67da1d94",
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 1
+        },
+        "version": "156.0.8078.79",
+        "hill": 135,
+        "hillId": 3,
+        "inputReplaySha256": "1a68755176a5a13488f8b5af727cddea9a15692c083e4a9501041b1435decb96",
+        "replaySha256": "83367b2c93708bacb70b2d5b87e6becb15107b6132c4c410c09549fb47640357",
+        "recordingSha256": "74dbb6ba3cb9ec915acaf7a3dbcf9259588e9e8495fa4a6661ebaab06dd013ff"
+      },
+      "dos": {
+        "ticks": 1465,
+        "captures": [
+          1465
+        ],
+        "sharedFields": 103,
+        "comparedValues": 116430,
+        "trajectorySha256": "d60f268f29e13cdb633b2936b42e3d3d3a8695f7916d90980f9b4f4b67da1d94"
+      }
+    },
+    "clean-170": {
+      "browser": {
+        "ticks": 1383,
+        "contact": 733,
+        "stop": 1384,
+        "distance": 99.55000305175781,
+        "fall": 0,
+        "marks": [
+          16.5,
+          16,
+          16.5,
+          15.5,
+          15
+        ],
+        "points": 83.4000015258789,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "e12bc5c140c23c4f5e8d9561aa6f562a387467931a339372736dffa7823e110c",
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 1
+        },
+        "version": "156.0.8078.79",
+        "hill": 170,
+        "hillId": 2,
+        "inputReplaySha256": "4bd257c2f1f770d684e0b3c2dbb06f3bf7adc65953fa7228806fa5803f8c74b3",
+        "replaySha256": "fe191c07a676fed335273bde78741e7f93433d38d7d53b49a2031a07a6cad83e",
+        "recordingSha256": "8567d3e7a7d73a4d499f089653f6fc7b866bf46c847194883f6ac24c93b76f2f"
+      },
+      "dos": {
+        "ticks": 1383,
+        "captures": [
+          1383
+        ],
+        "sharedFields": 103,
+        "comparedValues": 113208,
+        "trajectorySha256": "e12bc5c140c23c4f5e8d9561aa6f562a387467931a339372736dffa7823e110c"
+      }
+    },
+    "fall-170": {
+      "browser": {
+        "ticks": 1531,
+        "contact": 737,
+        "stop": 1532,
+        "distance": 101.18000030517578,
+        "fall": 4,
+        "marks": [
+          6.5,
+          6,
+          4.5,
+          4.5,
+          3
+        ],
+        "points": 52.20000076293945,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "40a9ce622976f711a224ea986bde8e1432fb0c221b394270900d7d8b1aca7c3a",
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 1
+        },
+        "version": "156.0.8078.79",
+        "hill": 170,
+        "hillId": 2,
+        "inputReplaySha256": "ab7b905bd7952afecb708029106f684b01dfb06719472b10d41ae3b79bf4617d",
+        "replaySha256": "59d8b50d8b00f39d02d8b346faf7b288c3cfeef53dba09a5f40d93a0fc032889",
+        "recordingSha256": "1e24f96e651937df4095c2c256c7374cabf3c0c9f7d3cd9457cc6db89fa16f51"
+      },
+      "dos": {
+        "ticks": 1531,
+        "captures": [
+          1530,
+          1531
+        ],
+        "sharedFields": 103,
+        "comparedValues": 123096,
+        "trajectorySha256": "40a9ce622976f711a224ea986bde8e1432fb0c221b394270900d7d8b1aca7c3a"
+      }
+    },
+    "clean-220": {
+      "browser": {
+        "ticks": 1438,
+        "contact": 732,
+        "stop": 1439,
+        "distance": 101.0999984741211,
+        "fall": 0,
+        "marks": [
+          16,
+          15.5,
+          16,
+          15.5,
+          15.5
+        ],
+        "points": 24.200000762939453,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "6a70a98050f6ebb98783184816321451612b13d791129d77f0e0f18947ae06f2",
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 1
+        },
+        "version": "156.0.8078.79",
+        "hill": 220,
+        "hillId": 4,
+        "inputReplaySha256": "41f0befe388e3cd56b38789a5ab744d90c464cbf79a2dae58774f8ea551e2075",
+        "replaySha256": "daca0a2382612f78a9dbc63b7bbd17071be85bca67ee77b636a20d31a7fb3041",
+        "recordingSha256": "e5a8f2816e2281aa7793ac2eb04f6de0ae8f8f404e6b4fb8f9a1b021a4e1233f"
+      },
+      "dos": {
+        "ticks": 1438,
+        "captures": [
+          1438
+        ],
+        "sharedFields": 103,
+        "comparedValues": 116808,
+        "trajectorySha256": "6a70a98050f6ebb98783184816321451612b13d791129d77f0e0f18947ae06f2"
+      }
+    },
+    "fall-220": {
+      "browser": {
+        "ticks": 1560,
+        "contact": 735,
+        "stop": 1561,
+        "distance": 102.5,
+        "fall": 4,
+        "marks": [
+          7,
+          4.5,
+          5.5,
+          1.5,
+          3.5
+        ],
+        "points": -7.5,
+        "fields": [
+          "tick",
+          "phase",
+          "airborne",
+          "x",
+          "height",
+          "vx",
+          "vy_down",
+          "p525c",
+          "pose",
+          "angle1",
+          "angle2",
+          "p52c0",
+          "p52ec",
+          "p52b0",
+          "body_scale",
+          "rng"
+        ],
+        "sha256": "fcd33282e52e04e675f66a5d14a593300bfffd26d8eabdfb87b12d1e78425352",
+        "live": {
+          "changes": [
+            2,
+            3,
+            1,
+            3,
+            2,
+            0
+          ],
+          "dx": 7,
+          "dy": -5,
+          "trusted": true,
+          "moves": 1
+        },
+        "version": "156.0.8078.79",
+        "hill": 220,
+        "hillId": 4,
+        "inputReplaySha256": "4cc789cd0aba6fda12be862794e438619b2b23913847b813296a28bb0c3bb728",
+        "replaySha256": "ef839657e013d9471c26396c16a49ff65d8346d027544c46effb5642f6d9b5d5",
+        "recordingSha256": "2926764887769f1e2ea24b4f490e2d1ac192971e5b44196485bb3d6992e43faa"
+      },
+      "dos": {
+        "ticks": 1560,
+        "captures": [
+          1560
+        ],
+        "sharedFields": 103,
+        "comparedValues": 124950,
+        "trajectorySha256": "fcd33282e52e04e675f66a5d14a593300bfffd26d8eabdfb87b12d1e78425352"
+      }
+    }
+  }
+}
