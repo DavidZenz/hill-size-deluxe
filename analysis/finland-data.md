@@ -8,7 +8,7 @@ All file addresses below are hexadecimal offsets in the unmodified 168,128-byte 
 
 - The first entries in the two parallel tables at `0x28E54` and `0x28F54` are the Pascal strings `rec-fin` and `K105`. Those tables have 32 slots of 8 and 5 bytes, respectively.
 - At `0x16659` the game loads the hill ID and compares it with 1 at `0x1665C`. The selected branch passes its parameters to `2009:051F` and `2009:06E1` at `0x16696` and `0x166CE`. The second call takes the K-point argument 105 at `0x166BE` and writes it to `DS:45FC`. The next three branches pass 170, 135 and 220, matching Switzerland, Czech Republic and Belarus on the demo's hill selector.
-- The bundled replay identifies the course as Finland K105. The game displays 109.25 m for that replay. This result is a distance reference only. [Replay details](sample-replay.png)
+- The bundled replay identifies the course as Finland K105. The game displays 109.25 m for that replay. This result is a distance reference only.
 
 ## Where the full hill roster is defined
 

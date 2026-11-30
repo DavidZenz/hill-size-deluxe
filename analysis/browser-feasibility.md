@@ -21,8 +21,6 @@ Executable SHA-256: `4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e
 | Replay Studio | The game identified the bundled replay as Finland K105, player EXAMPLE, 109.25 m. Playing it showed the jumper moving down the inrun. The distance is the value displayed by Replay Studio. |
 | Interactive practice | On Finland K105 the game accepted the start click, processed a timed two-button input, and displayed a disqualification and an automatic replay of the attempt. |
 
-[Replay details screenshot](sample-replay.png) · [Live practice result screenshot](practice-result.png)
-
 ## Feature coverage
 
 The practice selector showed Finland K105, Switzerland K170, Czech Republic K135 and Belarus K220 as available. Mediamond lists 28 additional hills for the registered version, along with hot-seat multiplayer, Team Cup, cup saves and web hill records. The manual gives a maximum of 16 players and a hill range of K50–K250. The test covered the supplied demo configuration. Full-edition play, save persistence across a browser restart, sound output and external record submission remain untested. [Included manual](../READ-ENG.TXT) · [Publisher's full-version feature list](https://www.mediamond.fi/dsj2/buy/)
