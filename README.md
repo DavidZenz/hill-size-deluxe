@@ -2,6 +2,8 @@
 
 Northline is a standalone Three.js browser game with 32 independently designed hills from K50 to K250. Raven Ridge K105 is the starting hill. Practice runs include inrun, takeoff, flight, telemark or two-footed landing, falls, and rollout to a full stop with five judge marks.
 
+The [project goal](GOAL.md) defines the target for physics and game-rule parity.
+
 ## Run locally
 
 ```sh

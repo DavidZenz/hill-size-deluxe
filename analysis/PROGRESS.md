@@ -733,6 +733,8 @@ Fresh playback in the unmodified DOS executable verified all **1,273 consecutive
 
 ## Checkpoint verification status
 
+This table records the scope of the original four checkpoints. The [current project goal](../GOAL.md) defines acceptance for physics and game rules on Northline's independently designed hills and presentation.
+
 The DOS reference suite passed all **361 tests**. The standalone Finland terrain check also matched **359 terrain coordinates** and **347 inrun height and angle samples**. [Terrain verifier](verify-finland-geometry.mjs)
 
 | Checkpoint | Verified | Outstanding |
