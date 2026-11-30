@@ -21,7 +21,8 @@ export function practiceWind(seed) {
 }
 
 export function createRun(hill, seed, {
-  automaticGate = true, sampleInput, wind, dismissResults = false, entryButtons = 0, hillRecord, recordTime = () => new Date(),
+  automaticGate = true, sampleInput, wind, dismissResults = false, finishAtContact = false,
+  entryButtons = 0, hillRecord, recordTime = () => new Date(),
 } = {}) {
   const initialWind = wind ? { ...wind, seed } : practiceWind(seed);
   const stoppedPhase = dismissResults ? 'result' : 'finished';
@@ -41,6 +42,7 @@ export function createRun(hill, seed, {
   function step(frame = idleInput, steering = 0, confirm = false) {
     if (phase === 'finished') return false;
     let { buttons, dx, dy } = frame;
+    const cpuInControl = sampleInput && !result;
     if (automaticGate && state.tick === gateTick - 1) buttons |= 1;
     // DOS ignores both jump buttons until it polls a neutral sample.
     awaitingRelease = (awaitingRelease || frame.rearm === true) && buttons !== 0;
@@ -58,6 +60,7 @@ export function createRun(hill, seed, {
       const input = sampleInput ? jump => {
         const controls = sampleInput(jump);
         buttons = Number(controls.left) + 2 * Number(controls.right);
+        dx = 0;
         dy = controls.motionY;
         return controls;
       } : { left: Boolean(sampledButtons & 1), right: Boolean(sampledButtons & 2), motionY: dy };
@@ -73,7 +76,7 @@ export function createRun(hill, seed, {
           recordSeed = dosTimeSeed(recordTime());
         }
         state = startSkiRollout(state, recordSeed ?? score.postResultSeed, { ...flight, cost: score.flightDeduction });
-        phase = state.status === 'stopped' ? stoppedPhase : 'rollout';
+        phase = finishAtContact ? 'finished' : state.status === 'stopped' ? stoppedPhase : 'rollout';
       } else if (state.finished) {
         result = { ...state.result, marks: [], fell: false };
         phase = dismissResults && state.phase === 1 ? 'gate-timeout' : 'finished';
@@ -86,11 +89,12 @@ export function createRun(hill, seed, {
       dismissed = true;
       phase = 'finished';
     }
-    const buttonChanges = frame.buttonChanges.filter((mask, index, changes) => mask !== (changes[index - 1] ?? held));
+    const replayFrame = cpuInControl ? idleInput : frame;
+    const buttonChanges = replayFrame.buttonChanges.filter((mask, index, changes) => mask !== (changes[index - 1] ?? held));
     const lastChange = buttonChanges.at(-1) ?? held;
     if (lastChange !== buttons) buttonChanges.push(buttons);
     const recorded = { tick: state.tick - 1, dx, dy, buttons, buttonChanges, ...(confirm && { confirm: true }),
-      ...(frame.rearm && { rearm: true }) };
+      ...(replayFrame.rearm && { rearm: true }) };
     if (!waiting) frames.push(recorded);
     else if (dx || dy || buttonChanges.length || confirm || frame.rearm) {
       waitingFrames.push(recorded);
@@ -112,6 +116,7 @@ export function createRun(hill, seed, {
       ...(entryButtons && { entryButtons }),
       input: { version: 1, tickHz, frames },
       recordSeed,
+      ...(scoredAttempt && finishAtContact && { finishAtContact: true }),
       ...(scoredAttempt && dismissed && { dismissal: wait }),
       ...(!scoredAttempt && through > frames.length && { timeout: wait }) });
   }
@@ -123,7 +128,7 @@ export function createRun(hill, seed, {
     get canDismissResult() { return dismissResults && Boolean(result) && phase !== 'finished' && state.tick >= lastJudgeTick + 60; } };
 }
 
-export function createCpuRun(hill, seed, profile, { wind } = {}) {
+export function createCpuRun(hill, seed, profile, { wind, dismissResults, finishAtContact, entryButtons } = {}) {
   if (!Number.isFinite(profile?.takeoffTendency) || !Number.isFinite(profile.flightTendency)) {
     throw new Error('Start the hill before simulating a CPU jump.');
   }
@@ -132,6 +137,9 @@ export function createCpuRun(hill, seed, profile, { wind } = {}) {
   return createRun(hill, initial.seed, {
     automaticGate: false,
     wind,
+    dismissResults,
+    finishAtContact,
+    entryButtons,
     sampleInput(jump) {
       const sample = sampleCpuControls(controller, jump);
       controller = sample.controller;
@@ -148,7 +156,8 @@ export function createPracticeRun(hill, { entryButtons, clock = () => new Date()
 export function createCupRun(hill, turn, time = new Date()) {
   const seed = dosTimeSeed(time);
   const wind = turn.wind ?? initializeWind(seed);
-  return turn.cpu ? createCpuRun(hill, seed, turn.cpu, { wind })
+  return turn.cpu ? createCpuRun(hill, seed, turn.cpu, { wind, dismissResults: turn.watchOpponent === true,
+    finishAtContact: turn.watchOpponent === false, entryButtons: turn.entryButtons })
     : createRun(hill, seed, { automaticGate: false, wind, dismissResults: true,
       entryButtons: turn.entryButtons, hillRecord: turn.hillRecord ?? 0 });
 }
@@ -188,6 +197,8 @@ export function readReplay(json) {
   if (!hill || !Number.isInteger(replay.seed) || replay.seed < 0 || replay.seed > 0xffffffff) throw new Error('Invalid hill or seed.');
   const { entryButtons = 0 } = replay;
   if (!Number.isInteger(entryButtons) || entryButtons < 0 || entryButtons > 3) throw new Error('Invalid gate button state.');
+  const { finishAtContact } = replay;
+  if (finishAtContact !== undefined && finishAtContact !== true) throw new Error('Invalid replay contact ending.');
   const { recordSeed } = replay;
   if (recordSeed !== undefined && (!Number.isInteger(recordSeed) || recordSeed < 0 || recordSeed > 0xffffffff)) {
     throw new Error('Invalid hill record seed.');
@@ -197,17 +208,17 @@ export function readReplay(json) {
   const wind = replay.wind === undefined ? undefined : decodeWind(replay.wind);
   const timeout = replay.timeout === undefined ? undefined : readResultInput(replay.timeout, input, 'timeout');
   const dismissal = replay.dismissal === undefined ? undefined : readResultInput(replay.dismissal, input, 'dismissal');
-  if (timeout && dismissal) throw new Error('Invalid replay ending.');
+  if ((timeout && dismissal) || (finishAtContact && (timeout || dismissal))) throw new Error('Invalid replay ending.');
   const frames = input.frames.map((frame, index) => readControlFlags(frame, replay.input.frames[index]));
   return { hill, seed: replay.seed, frames, ...(entryButtons && { entryButtons }), ...(wind && { wind }),
-    ...(timeout && { timeout }), ...(dismissal && { dismissal }),
+    ...(timeout && { timeout }), ...(dismissal && { dismissal }), ...(finishAtContact && { finishAtContact }),
     ...(recordSeed !== undefined && { recordSeed }) };
 }
 
 export function replayInput(replay, tick, held) {
   if (tick <= replay.frames.length) return replay.frames[tick - 1];
   if (tick <= replay.timeout?.through) return replay.timeout.frames.get(tick) ?? { ...idleInput, buttons: held };
-  if (replay.dismissal) return idleInput;
+  if (replay.dismissal || replay.finishAtContact) return idleInput;
 }
 
 export function gateSignal({ tick, phase, gateSeconds }) {

@@ -25,6 +25,8 @@ The camera selector offers **Follow**, **Wide**, **Classic** and **First person*
 
 The cup jump result shows the cumulative score for the current hill and the provisional place. A saved replay shows the individual jump score.
 
+A watched CPU jump stays on its result until you continue. Simulating a CPU jump advances the cup at first contact. Either kind of replay shows the full rollout.
+
 On the standings screen between hills, choose **Save cup** or press **S**. Open the cup menu and choose **Resume saved World Cup** or **Resume saved Team Cup** to return to those standings. Each cup has its own save, and the next hill starts with fresh wind.
 
 After a live result, press either jump control or choose **Continue** when it becomes available. You can advance while a jumper is still rolling out. Replay playback continues through full stop.

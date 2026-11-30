@@ -1,0 +1,56 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "mode": "Team Cup",
+  "kPoint": 105,
+  "withoutViewing": {
+    "round": 1,
+    "player": 2,
+    "score": 94,
+    "distance": 92.16000366210938,
+    "scoringDistance": 92,
+    "marks": [
+      19,
+      19,
+      19.5,
+      19,
+      19.5
+    ],
+    "counts": [
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "sequence": 2,
+    "event": 1,
+    "tick": 641,
+    "speed": 24.889692306518555,
+    "phase": 11,
+    "result": 1,
+    "contactTick": 641,
+    "seed": 277178599,
+    "x": 132.00587463378906,
+    "wind": [
+      3203939021,
+      3227755578,
+      1051662533,
+      1080409880,
+      1083340318
+    ]
+  },
+  "withViewing": {
+    "firstContact": 672,
+    "total": 105.5,
+    "k": 105,
+    "tick": 1288,
+    "phase": 11,
+    "result": 1,
+    "round": 1,
+    "slot": 2,
+    "lastJudge": 848,
+    "exit": 0,
+    "speed": 0.006373146083205938,
+    "seed": 2180878107
+  }
+}

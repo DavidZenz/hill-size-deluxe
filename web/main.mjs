@@ -362,22 +362,22 @@ function setCupControls(jumping) {
 }
 
 function start(mode, recorded, cupTurn) {
-  const isLive = mode === 'live' || Boolean(cupTurn && !cupTurn.cpu);
+  const hasLiveInput = mode === 'live' || Boolean(cupTurn && (!cupTurn.cpu || cupTurn.watchOpponent));
   inputs.keyboard = heldKeyboard;
   inputs.mouse = heldMouse;
   pitchInputs.keyboard = 0;
   pitchInputs.touch = 0;
-  const entryButtons = isLive ? inputs.keyboard | inputs.mouse | inputs.touch : 0;
+  const entryButtons = hasLiveInput ? inputs.keyboard | inputs.mouse | inputs.touch : 0;
   if (recorded) updateHill(recorded.hill);
   if (cupTurn) updateHill(hills.find(candidate => candidate.id === cupTurn.hillId));
   if (cupTurn) run = createCupRun(hill, { ...cupTurn, entryButtons, hillRecord: cupRecords.get(hill.id) });
-  else if (isLive) run = createPracticeRun(hill, { entryButtons });
+  else if (mode === 'live') run = createPracticeRun(hill, { entryButtons });
   else run = createRun(hill, recorded?.seed ?? defaultSeed, { automaticGate: !recorded, wind: recorded?.wind,
     entryButtons: recorded?.entryButtons, dismissResults: Boolean(recorded?.timeout) });
   session = {
     mode, startedAt: performance.now(), pausedAt: null, pauseTime: 0, ended: false,
-    input: isLive ? createLiveJumpInput(entryButtons) : null,
-    mouseHeldOnEntry: isLive && heldMouse !== 0,
+    input: hasLiveInput ? createLiveJumpInput(entryButtons) : null,
+    mouseHeldOnEntry: hasLiveInput && heldMouse !== 0,
     recorded, demoHeld: 0, cupTurn,
   };
   setCupControls(Boolean(cupTurn));
@@ -517,7 +517,7 @@ function frame(timestamp) {
   write(elements['profile-status'], cue.label);
   write(cueTitle, cue.label);
   const watchingOpponent = Boolean(session?.cupTurn?.cpu);
-  const awaitingGateStart = session?.input && run.phase === 'ready';
+  const awaitingGateStart = session?.input && !watchingOpponent && run.phase === 'ready';
   write(cueHelp, awaitingGateStart ? 'Press Z or the left mouse button to leave the gate'
     : session?.input && run.canDismissResult ? 'Press either jump control or choose Continue'
     : !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '');
