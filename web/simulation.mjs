@@ -22,11 +22,12 @@ export function practiceWind(seed) {
 
 export function createRun(hill, seed, {
   automaticGate = true, sampleInput, wind, dismissResults = false, finishAtContact = false,
-  entryButtons = 0, hillRecord, recordTime = () => new Date(),
+  entryButtons = 0, hillRecord, recordTime = () => new Date(), skiWobble,
 } = {}) {
   const initialWind = wind ? { ...wind, seed } : practiceWind(seed);
   const stoppedPhase = dismissResults ? 'result' : 'finished';
-  let state = createSkiJump(initialWind, hill.geometry);
+  let state = createSkiJump(initialWind, hill.geometry, skiWobble);
+  const initialSkiWobble = state.wobble.slice(2);
   let flight = { cost: 0, airSeconds: 0, prepSeconds: 0 };
   let previous = state;
   let result = null;
@@ -113,6 +114,7 @@ export function createRun(hill, seed, {
     const scoredAttempt = result?.contactTick !== undefined;
     return JSON.stringify({ format: 'northline', version: replayVersion, hill: hill.id, seed,
       wind: wind && encodeWind(initialWind),
+      ...(initialSkiWobble.some(value => value !== 0) && { skiWobble: initialSkiWobble }),
       ...(entryButtons && { entryButtons }),
       input: { version: 1, tickHz, frames },
       recordSeed,
@@ -128,7 +130,7 @@ export function createRun(hill, seed, {
     get canDismissResult() { return dismissResults && Boolean(result) && phase !== 'finished' && state.tick >= lastJudgeTick + 60; } };
 }
 
-export function createCpuRun(hill, seed, profile, { wind, dismissResults, finishAtContact, entryButtons } = {}) {
+export function createCpuRun(hill, seed, profile, { wind, dismissResults, finishAtContact, entryButtons, skiWobble } = {}) {
   if (!Number.isFinite(profile?.takeoffTendency) || !Number.isFinite(profile.flightTendency)) {
     throw new Error('Start the hill before simulating a CPU jump.');
   }
@@ -140,6 +142,7 @@ export function createCpuRun(hill, seed, profile, { wind, dismissResults, finish
     dismissResults,
     finishAtContact,
     entryButtons,
+    skiWobble,
     sampleInput(jump) {
       const sample = sampleCpuControls(controller, jump);
       controller = sample.controller;
@@ -148,18 +151,18 @@ export function createCpuRun(hill, seed, profile, { wind, dismissResults, finish
   });
 }
 
-export function createPracticeRun(hill, { entryButtons, clock = () => new Date() } = {}) {
+export function createPracticeRun(hill, { entryButtons, clock = () => new Date(), skiWobble } = {}) {
   const wind = initializeWind(dosTimeSeed(clock()));
-  return createRun(hill, dosTimeSeed(clock()), { automaticGate: false, wind, dismissResults: true, entryButtons });
+  return createRun(hill, dosTimeSeed(clock()), { automaticGate: false, wind, dismissResults: true, entryButtons, skiWobble });
 }
 
 export function createCupRun(hill, turn, time = new Date()) {
   const seed = dosTimeSeed(time);
   const wind = turn.wind ?? initializeWind(seed);
   return turn.cpu ? createCpuRun(hill, seed, turn.cpu, { wind, dismissResults: turn.watchOpponent === true,
-    finishAtContact: turn.watchOpponent === false, entryButtons: turn.entryButtons })
+    finishAtContact: turn.watchOpponent === false, entryButtons: turn.entryButtons, skiWobble: turn.skiWobble })
     : createRun(hill, seed, { automaticGate: false, wind, dismissResults: true,
-      entryButtons: turn.entryButtons, hillRecord: turn.hillRecord ?? 0 });
+      entryButtons: turn.entryButtons, hillRecord: turn.hillRecord ?? 0, skiWobble: turn.skiWobble });
 }
 
 function readControlFlags(frame, { confirm, rearm }) {
@@ -197,6 +200,11 @@ export function readReplay(json) {
   if (!hill || !Number.isInteger(replay.seed) || replay.seed < 0 || replay.seed > 0xffffffff) throw new Error('Invalid hill or seed.');
   const { entryButtons = 0 } = replay;
   if (!Number.isInteger(entryButtons) || entryButtons < 0 || entryButtons > 3) throw new Error('Invalid gate button state.');
+  const { skiWobble } = replay;
+  if (skiWobble !== undefined && (!Array.isArray(skiWobble) || skiWobble.length !== 2
+      || !skiWobble.every(value => Number.isFinite(value) && value >= 0 && Math.fround(value) === value))) {
+    throw new Error('Invalid replay ski wobble.');
+  }
   const { finishAtContact } = replay;
   if (finishAtContact !== undefined && finishAtContact !== true) throw new Error('Invalid replay contact ending.');
   const { recordSeed } = replay;
@@ -211,6 +219,7 @@ export function readReplay(json) {
   if ((timeout && dismissal) || (finishAtContact && (timeout || dismissal))) throw new Error('Invalid replay ending.');
   const frames = input.frames.map((frame, index) => readControlFlags(frame, replay.input.frames[index]));
   return { hill, seed: replay.seed, frames, ...(entryButtons && { entryButtons }), ...(wind && { wind }),
+    ...(skiWobble && { skiWobble }),
     ...(timeout && { timeout }), ...(dismissal && { dismissal }), ...(finishAtContact && { finishAtContact }),
     ...(recordSeed !== undefined && { recordSeed }) };
 }

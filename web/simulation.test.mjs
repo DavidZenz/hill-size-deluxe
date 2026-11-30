@@ -59,4 +59,8 @@ test('replay import requires a known hill, a valid seed and 70 Hz input', () => 
   assert.throws(() => readReplay(JSON.stringify({ ...json, hill: 'missing' })), /Invalid hill or seed/);
   assert.throws(() => readReplay(JSON.stringify({ ...json, seed: -1 })), /Invalid hill or seed/);
   assert.throws(() => readReplay(JSON.stringify({ ...json, input: { ...json.input, tickHz: 60 } })), /Unsupported fixed-tick replay/);
+  assert.equal(readReplay(JSON.stringify(json)).skiWobble, undefined);
+  for (const skiWobble of [null, [0], [0, -1], [0, 0.1], [0, '0']]) {
+    assert.throws(() => readReplay(JSON.stringify({ ...json, skiWobble })), /Invalid replay ski wobble/);
+  }
 });

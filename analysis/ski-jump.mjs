@@ -12,13 +12,14 @@ function disqualifiedResult(kPoint) {
 
 // The DOS replay supplies the initial weather and random seed. The jumper,
 // timing, animation and hill are initialized by the game.
-export function createSkiJump(wind, course) {
+// EXE 0x209d4 clears the first two wobble fields and retains the ski pair.
+export function createSkiJump(wind, course, skiWobble = [0, 0]) {
   const motion = createSkiMotion(course);
   return {
     // EXE 0x20935 initializes the counter to 1 before the first update.
     tick: 1, phase: 1, finished: false, gateSeconds: 16, startSteps: 0,
     wind: { ...wind }, course, motion, animation: createJumpAnimation(motion.surfaceAngle),
-    pose: 0, wobble: [0, 0, 0, 0], lastImpulse: 0, takeoffTime: 0,
+    pose: 0, wobble: [0, 0, ...skiWobble], lastImpulse: 0, takeoffTime: 0,
     landingSide: 0, landingOffset: 0, result: null,
   };
 }

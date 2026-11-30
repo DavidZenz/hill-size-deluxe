@@ -893,3 +893,13 @@ Eight live DOS World Cup jumps cover both ends of the difficulty scale on Englan
 The probe publishes the sample tick after writing the fields at EXE `0x1982d`. It also records the native height and slope at the jumper's position and the surface angle five units ahead when the controller predicts landing impact. The regression uses these terrain readings and the observed motion to test the controller. The K50 opponents landed at **46.91 m** and **44.30 m**. The K250 opponents landed at **271.83 m** and **233.38 m**. [DOS traces](fixtures/cross-hill-cpu-dos.json.gz) · [Controller regression](cpu-controls.test.mjs)
 
 All **521 tests** passed and the production build succeeded.
+
+### CPU trajectories and ski wobble between jumps
+
+The DOS gate initializer at EXE `0x209d4–0x209ec` clears `DS:4c70` and `DS:4c74`. The ski wobble fields at `DS:4c78` and `DS:4c7c` carry over. On K250, the second CPU jumper entered with **0.006258759181946516** and **0.021337002515792847**, the preceding jumper's final values. Resetting them to zero changed the ski animation once flight started. Three native Practice sequences also carried both values from Finland K105 to Switzerland K170 after dismissal.
+
+Northline carries the ski pair between live jumps in Practice and Cup. Its JSON replay stores the initial pair when either value is nonzero. Older Northline replays start with zero for both fields. The compact DOS replay format has no starting ski wobble field. Chromium verified the carried values in downloaded replays after both watched and skipped CPU jumps and after switching to Practice on another hill.
+
+Eight end-to-end CPU jumps on K50, K170, K220 and K250 match through full stop across **10,143 consecutive ticks**. The production runner gets the initial weather, seed, CPU profile, ski wobble and measured terrain queries. It computes the controls, motion, animation, style and all five judge marks. Distance calculation integrates **10,465 native midpoint slopes** from zero. The controlled-seed K170 case landed at **171.92 m** on tick **884**, fell with type 2, and stopped on tick **1392**. The eight Northline replays reproduce every computed state and score. [DOS traces](fixtures/cross-hill-cpu-motion-dos.json.gz) · [End-to-end regression](cross-hill-cpu-motion.test.mjs)
+
+All **531 tests** passed and the production build succeeded.
