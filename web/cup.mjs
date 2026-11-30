@@ -6,7 +6,7 @@ import { hills } from './hills.mjs';
 
 const worldCupPoints = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15];
 const teamCupPoints = [200, 160, 120, 100];
-const version = 1;
+const version = 2;
 const kPoints = new Map(hills.map(hill => [hill.id, hill.kPoint]));
 
 function validName(name) {
@@ -67,6 +67,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
     throw new Error(`Choose the hills for this ${title}.`);
   }
   const schedule = hillIds.slice();
+  const jumpsPerHill = 2 * teamSize * entrants.length;
   // Northline seeds its local roster reproducibly, including when the cup is resumed.
   const opponentRandom = new GameRandom(502);
   const baseProfiles = entrants.map(({ members, cpuLevel }) => cpuLevel === undefined ? []
@@ -82,7 +83,20 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
   let round = 1;
   let member = 0;
   let turn = 0;
-  let wind = initialWind && decodeWind(encodeWind(initialWind));
+  let wind;
+
+  function atHillBoundary() {
+    return events.length < schedule.length && jumps.length === events.length * jumpsPerHill;
+  }
+
+  function canSave() {
+    return events.length > 0 && atHillBoundary() && wind === undefined;
+  }
+
+  function beginHill(weather) {
+    if (!atHillBoundary() || wind !== undefined) throw new Error('The hill has already started.');
+    wind = decodeWind(encodeWind(weather));
+  }
 
   function nextJump() {
     if (events.length === schedule.length) return null;
@@ -139,6 +153,7 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
       return { ...entry, name: entrants[entry.player].name, points, jumps: attempts[entry.player] };
     });
     events.push({ hillId, results });
+    wind = undefined;
     if (events.length < schedule.length) profiles = nextProfiles();
     round = 1;
     order = rank(cupScores).map(entry => entry.player).reverse();
@@ -147,9 +162,15 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
   }
 
   for (const result of history) recordJump(result);
+  // Version 1 could save in the middle of a hill, including its live wind.
+  if (initialWind && (jumps.length === 0 || !atHillBoundary() && events.length < schedule.length)) {
+    wind = decodeWind(encodeWind(initialWind));
+  }
   return {
+    beginHill,
     nextJump,
     recordJump,
+    get canSave() { return canSave(); },
     get eventCount() { return schedule.length; },
     get eventResults() {
       const scores = eventScores.map((score, player) => attempts[player].length ? score : -Infinity);
@@ -161,20 +182,27 @@ function createCup(entrants, hillIds, history, teamCup, roster, initialWind) {
     get standings() {
       return rank(cupScores).map(entry => ({ ...entry, name: entrants[entry.player].name }));
     },
-    save() { return JSON.stringify({ version, ...roster, schedule, jumps, wind: wind && encodeWind(wind) }); },
+    save() {
+      if (!canSave()) throw new Error('Save after completing a hill, before continuing to the next.');
+      return JSON.stringify({ version, ...roster, schedule, jumps });
+    },
   };
 }
 
-export function loadWorldCup(json) {
+function loadCup(json, create, rosterKey, title) {
   const saved = JSON.parse(json);
-  if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid World Cup save.');
-  const wind = saved.wind === undefined ? undefined : decodeWind(saved.wind);
-  return createWorldCup(saved.players, saved.schedule, saved.jumps, { ...saved, wind });
+  const invalid = `Invalid ${title} save.`;
+  if ((saved?.version !== 1 && saved?.version !== version) || !Array.isArray(saved.jumps)) throw new Error(invalid);
+  const wind = saved.version === 1 && saved.wind !== undefined ? decodeWind(saved.wind) : undefined;
+  const cup = create(saved[rosterKey], saved.schedule, saved.jumps, { ...saved, wind });
+  if (saved.version === version && !cup.canSave) throw new Error(invalid);
+  return cup;
+}
+
+export function loadWorldCup(json) {
+  return loadCup(json, createWorldCup, 'players', 'World Cup');
 }
 
 export function loadTeamCup(json) {
-  const saved = JSON.parse(json);
-  if (saved?.version !== version || !Array.isArray(saved.jumps)) throw new Error('Invalid Team Cup save.');
-  const wind = saved.wind === undefined ? undefined : decodeWind(saved.wind);
-  return createTeamCup(saved.teams, saved.schedule, saved.jumps, { ...saved, wind });
+  return loadCup(json, createTeamCup, 'teams', 'Team Cup');
 }

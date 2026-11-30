@@ -34,11 +34,12 @@ test('World Cup adds second-round distance and marks to the prior score before t
   assert.deepEqual(ranking(cup.eventResults), [
     [1, 1, Math.fround(126.6)], [2, 1, Math.fround(126.6)], [3, 3, -129],
   ]);
-  const resumed = loadWorldCup(cup.save());
+  assert.throws(() => cup.save(), /after completing a hill/);
   for (const [player, jump] of [[2, disqualified], [1, longJump], [0, longJump]]) {
-    assert.equal(resumed.nextJump().player, player);
-    resumed.recordJump(jump);
+    assert.equal(cup.nextJump().player, player);
+    cup.recordJump(jump);
   }
+  const resumed = loadWorldCup(cup.save());
   assert.deepEqual(ranking(resumed.lastEvent.results), [
     [1, 1, Math.fround(253.3)], [2, 1, Math.fround(253.3)], [3, 3, -258],
   ]);

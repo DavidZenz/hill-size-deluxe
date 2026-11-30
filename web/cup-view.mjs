@@ -24,6 +24,8 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   const setup = byId('cup-setup');
   const progress = byId('cup-progress');
   const jumpButton = byId('cup-jump');
+  const saveButton = byId('save-cup');
+  const resumeButton = byId('resume-cup');
   const selectAll = byId('all-cup-hills');
   const opponentCount = byId('cup-opponents');
   const watchOpponents = byId('cup-watch-cpu');
@@ -85,23 +87,41 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   teamCount.addEventListener('change', syncTeams);
   syncTeams();
 
-  function save() {
-    try {
-      localStorage.setItem(slot.storageKey, slot.cup.save());
-      slot.warning = '';
-    } catch {
-      slot.warning = `The ${slot.title} is available in this tab. The browser could not save it.`;
-    }
+  function beginHill(cup) {
+    cup.beginHill(initializeWind(dosTimeSeed(new Date())));
   }
+
+  function save() {
+    if (!slot.cup?.canSave || progress.hidden) return;
+    try {
+      const saved = slot.cup.save();
+      localStorage.setItem(slot.storageKey, saved);
+      slot.saved = saved;
+      slot.warning = `${slot.title} saved.`;
+    } catch {
+      slot.warning = `The browser could not save the ${slot.title}.`;
+    }
+    showNotice(slot.warning);
+  }
+  saveButton.addEventListener('click', save);
+  dialog.addEventListener('keydown', event => {
+    if (event.key.toLowerCase() === 's' && !event.repeat && !saveButton.hidden && !progress.hidden) {
+      event.preventDefault();
+      save();
+    }
+  });
 
   function render(showSetup = !slot.cup) {
     const { cup, team, title } = slot;
     setup.hidden = !showSetup;
     progress.hidden = showSetup;
     byId('cancel-cup-setup').hidden = !cup;
+    byId('cancel-cup-setup').textContent = `Back to ${title}`;
     byId('cup-title').textContent = title;
     byId('close-cup').setAttribute('aria-label', `Close ${title}`);
     byId('start-cup').textContent = `Start ${title}`;
+    resumeButton.textContent = `Resume saved ${title}`;
+    resumeButton.hidden = !slot.saved;
     byId('new-cup').textContent = `New ${title}`;
     byId('world-cup-setup').hidden = team;
     byId('team-cup-setup').hidden = !team;
@@ -110,12 +130,14 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     if (showSetup) return;
 
     const turn = cup.nextJump();
+    const canSave = cup.canSave;
     const nextLabel = turn ? `${hillNames.get(turn.hillId)} · Hill ${turn.event} of ${cup.eventCount} · Round ${turn.round}`
       : `${title} complete`;
     byId('cup-next').textContent = turn && team ? `${nextLabel} · ${turn.teamName} · Jumper ${turn.member}` : nextLabel;
     jumpButton.hidden = !turn;
+    saveButton.hidden = !canSave;
     const action = turn?.cpu ? (turn.watchOpponent ? 'Watch' : 'Simulate') : 'Jump as';
-    jumpButton.textContent = turn ? `${action} ${turn.name}` : '';
+    jumpButton.textContent = canSave ? `Continue to ${hillNames.get(turn.hillId)}` : turn ? `${action} ${turn.name}` : '';
 
     const last = cup.lastEvent;
     const current = cup.eventResults;
@@ -144,7 +166,10 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
       const entry = { ...modes[mode], team: mode === 'team', warning: '' };
       try {
         const saved = localStorage.getItem(entry.storageKey);
-        if (saved) entry.cup = entry.load(saved);
+        if (saved) {
+          entry.load(saved);
+          entry.saved = saved;
+        }
       } catch {
         entry.warning = `The saved ${entry.title} could not be loaded.`;
       }
@@ -159,6 +184,13 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   byId('open-team-cup').addEventListener('click', () => open('team'));
   byId('new-cup').addEventListener('click', () => render(true));
   byId('cancel-cup-setup').addEventListener('click', () => render(false));
+  resumeButton.addEventListener('click', () => {
+    if (!slot.saved) return;
+    slot.cup = slot.load(slot.saved);
+    slot.warning = '';
+    render();
+    if (!jumpButton.hidden) jumpButton.focus();
+  });
   setup.addEventListener('submit', event => {
     event.preventDefault();
     const level = Number(byId('cup-cpu-level').value);
@@ -171,10 +203,10 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     const selected = hillOptions.filter(option => option.checked).map(option => option.value);
     const schedule = byId('double-cup').checked ? [...selected, ...selected] : selected;
     try {
-      slot.cup = slot.create(entrants, schedule, [], {
-        opponents, watchOpponents: watchOpponents.checked, wind: initializeWind(dosTimeSeed(new Date())),
-      });
-      save();
+      const cup = slot.create(entrants, schedule, [], { opponents, watchOpponents: watchOpponents.checked });
+      beginHill(cup);
+      slot.cup = cup;
+      slot.warning = '';
       render();
       jumpButton.focus();
     } catch (error) {
@@ -184,6 +216,13 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
   jumpButton.addEventListener('click', () => {
     const turn = slot.cup.nextJump();
     if (!turn) return;
+    if (slot.cup.canSave) {
+      beginHill(slot.cup);
+      slot.warning = '';
+      render();
+      jumpButton.focus();
+      return;
+    }
     dialog.close();
     startJump(turn);
   });
@@ -192,7 +231,6 @@ export function createCupView(defaultHillId, { showDialog, startJump }) {
     finishJump(result, wind, open) {
       const countedMarks = result.disqualified ? [] : result.marks.filter((_, index) => result.counted[index]);
       slot.cup.recordJump({ ...result, countedMarks, scoringDistance: result.scoringDistance ?? 0 }, wind);
-      save();
       if (open) {
         render();
         showDialog(dialog);

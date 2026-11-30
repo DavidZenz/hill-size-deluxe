@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { finlandK105 } from '../analysis/finland-k105.mjs';
 import { decodeWind, dosTimeSeed, encodeWind, initializeWind } from '../analysis/wind.mjs';
-import { createTeamCup, createWorldCup, loadTeamCup, loadWorldCup } from './cup.mjs';
+import { createWorldCup, loadTeamCup } from './cup.mjs';
 import { defaultHill } from './hills.mjs';
 import { createCupRun, createRun, readReplay } from './simulation.mjs';
 
@@ -26,12 +26,10 @@ test('DOS clock seeding and initial wind match all five native binary32 values',
 });
 
 test('a mixed World Cup carries the native wind through four jumps and reseeds each start', () => {
-  let cup = createWorldCup(['First player', 'Second player'], [nativeHill.id], [], {
+  const cup = createWorldCup(['First player', 'Second player'], [nativeHill.id], [], {
     wind: decodeWind(first.observations[0].slice(1)),
     opponents: [{ name: 'First opponent', level: 4 }, { name: 'Second opponent', level: 3 }],
   });
-  assert.deepEqual(loadWorldCup(cup.save()).nextJump(), cup.nextJump());
-
   for (const { slot, clock, clockSeed, attemptSeed, profile, result, observations } of fixture.sequence) {
     const turn = cup.nextJump();
     assert.equal(Boolean(turn.cpu), Boolean(profile), `DOS slot ${slot}`);
@@ -68,16 +66,14 @@ test('a mixed World Cup carries the native wind through four jumps and reseeds e
     cup.recordJump(run.result.disqualified ? disqualified : {
       ...run.result, countedMarks: run.result.marks.filter((_, index) => run.result.counted[index]),
     }, run.state.wind);
-    cup = loadWorldCup(cup.save());
   }
 });
 
-test('Team Cup saves weather and preserves a signed zero in replay exports', () => {
+test('old Team Cup saves and replay exports preserve a signed zero', () => {
   const stillWind = decodeWind(fixture.initializations.at(-1).wind);
-  const cup = createTeamCup([{ name: 'Team', members: ['A', 'B', 'C', 'D'] }], [defaultHill.id]);
-  assert.equal(loadTeamCup(cup.save()).nextJump().wind, undefined);
-  cup.recordJump(disqualified, { ...stillWind, seed: 123 });
-  const resumed = loadTeamCup(cup.save());
+  const savedCup = { version: 1, teams: [{ name: 'Team', members: ['A', 'B', 'C', 'D'] }],
+    schedule: [defaultHill.id], jumps: [disqualified], wind: encodeWind(stillWind) };
+  const resumed = loadTeamCup(JSON.stringify(savedCup));
   const turn = resumed.nextJump();
   assert.equal(turn.name, 'B');
   assert.deepEqual(turn.wind, stillWind);
@@ -90,5 +86,5 @@ test('Team Cup saves weather and preserves a signed zero in replay exports', () 
   assert.deepEqual(replay.wind, stillWind);
   saved.wind[1] = 0x7f800000;
   assert.throws(() => readReplay(JSON.stringify(saved)), /Invalid wind state/);
-  assert.throws(() => loadTeamCup(JSON.stringify({ ...JSON.parse(cup.save()), wind: saved.wind })), /Invalid wind state/);
+  assert.throws(() => loadTeamCup(JSON.stringify({ ...savedCup, wind: saved.wind })), /Invalid wind state/);
 });

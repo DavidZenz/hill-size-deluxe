@@ -9,25 +9,30 @@ const opponent = { name: 'Opponent', level: 4 };
 const disqualified = { distance: 0, scoringDistance: 0, countedMarks: [], disqualified: true };
 
 test('CPU opponents keep their cup profile and display preference after reloading', () => {
-  const cup = createWorldCup(['Player'], [hillId], [], { opponents: [opponent], watchOpponents: false });
+  const schedule = [hillId, hills.at(-1).id];
+  const cup = createWorldCup(['Player'], schedule, [], { opponents: [opponent], watchOpponents: false });
   assert.equal(cup.nextJump().cpu, undefined);
   cup.recordJump(disqualified);
   const cpuTurn = cup.nextJump();
   assert.equal(cpuTurn.cpu.level, 4);
   assert.equal(cpuTurn.watchOpponent, false);
-  assert.deepEqual(loadWorldCup(cup.save()).nextJump(), cpuTurn);
+  for (let turn = 1; turn < 4; turn++) cup.recordJump(disqualified);
+  assert.ok(cup.nextJump().cpu);
+  assert.deepEqual(loadWorldCup(cup.save()).nextJump(), cup.nextJump());
 
   const team = createTeamCup([
     { name: 'Local team', members: ['A', 'B', 'C', 'D'] },
     { name: 'CPU team', members: ['E', 'F', 'G', 'H'], cpuLevel: 2 },
-  ], [hillId]);
+  ], schedule);
   team.recordJump(disqualified);
   assert.equal(team.nextJump().name, 'E');
   assert.equal(team.nextJump().cpu.level, 2);
-  assert.deepEqual(loadTeamCup(team.save()).nextJump(), team.nextJump());
   team.recordJump(disqualified);
   assert.equal(team.nextJump().name, 'B');
   assert.equal(team.nextJump().cpu, undefined);
+  for (let turn = 2; turn < 16; turn++) team.recordJump(disqualified);
+  assert.ok(team.nextJump().cpu);
+  assert.deepEqual(loadTeamCup(team.save()).nextJump(), team.nextJump());
 });
 
 test('CPU jumps use the normal fixed-tick replay format', () => {

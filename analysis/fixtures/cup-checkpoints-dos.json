@@ -1,0 +1,485 @@
+{
+  "executableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "cycles": 100000,
+  "hillScheduleKPoints": [
+    105,
+    170
+  ],
+  "world": {
+    "save": {
+      "name": "WORLDCUP.SAV",
+      "bytes": 1606,
+      "sha256": "072e8bc46a8b84ec25f8053f53f62b5bca3dbea1305cff04c24a50233a8738b3"
+    },
+    "firstHillGates": [
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 1,
+        "player": 1,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": 0,
+        "cupPoints": 0,
+        "seed": 286526496,
+        "wind": [
+          1066609084,
+          1050449945,
+          1036829491,
+          1066944509,
+          1048911544
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 2,
+        "player": 1,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -129,
+        "cupPoints": 0,
+        "seed": 571870240,
+        "wind": [
+          1066156689,
+          1062237058,
+          1036829491,
+          1068416703,
+          1059297698
+        ]
+      }
+    ],
+    "savedStandings": {
+      "kPoint": 105,
+      "tick": 0,
+      "round": 2,
+      "player": 1,
+      "hillSlot": 1,
+      "hillNumber": 1,
+      "score": -258,
+      "cupPoints": 100,
+      "seed": 3886607909,
+      "wind": [
+        1070496880,
+        1066371708,
+        1036829491,
+        1073445382,
+        1058767664
+      ]
+    },
+    "continuingGate": {
+      "kPoint": 170,
+      "tick": 2,
+      "round": 1,
+      "player": 1,
+      "hillSlot": 2,
+      "hillNumber": 2,
+      "score": 0,
+      "cupPoints": 100,
+      "seed": 121375778,
+      "wind": [
+        3229404365,
+        1074395323,
+        1048751468,
+        1083179008,
+        1076434567
+      ]
+    },
+    "coldLoadedStandings": {
+      "kPoint": 170,
+      "tick": 0,
+      "round": 2,
+      "player": 1,
+      "hillSlot": 1,
+      "hillNumber": 1,
+      "score": -258,
+      "cupPoints": 100,
+      "seed": 558304289,
+      "wind": [
+        1074129539,
+        3188307824,
+        1051790793,
+        1074147648,
+        1086784012
+      ]
+    },
+    "coldResumedGate": {
+      "kPoint": 170,
+      "tick": 2,
+      "round": 1,
+      "player": 1,
+      "hillSlot": 2,
+      "hillNumber": 2,
+      "score": 0,
+      "cupPoints": 100,
+      "seed": 537857058,
+      "wind": [
+        1074129539,
+        3188307824,
+        1051790793,
+        1074147648,
+        1086784012
+      ]
+    },
+    "fixedClock": {
+      "seed": 942279691,
+      "resumedGate": {
+        "kPoint": 170,
+        "tick": 2,
+        "round": 1,
+        "player": 1,
+        "hillSlot": 2,
+        "hillNumber": 2,
+        "score": 0,
+        "cupPoints": 100,
+        "seed": 942279691,
+        "wind": [
+          3210804022,
+          3221449709,
+          1048703424,
+          1074721694,
+          1082776355
+        ]
+      }
+    },
+    "finalStandings": {
+      "kPoint": 170,
+      "tick": 0,
+      "round": 2,
+      "player": 1,
+      "hillSlot": 2,
+      "hillNumber": 2,
+      "score": -168,
+      "cupPoints": 200,
+      "seed": 274271268,
+      "wind": [
+        3220919300,
+        1062317379,
+        1048751468,
+        1074276523,
+        1076872454
+      ]
+    },
+    "finalSaveKeyPreservedCheckpoint": true,
+    "sameSessionLoadedStandings": {
+      "kPoint": 170,
+      "tick": 0,
+      "round": 2,
+      "player": 1,
+      "hillSlot": 1,
+      "hillNumber": 1,
+      "score": -258,
+      "cupPoints": 100,
+      "seed": 625413156,
+      "wind": [
+        3220919300,
+        1062317379,
+        1048751468,
+        1074276523,
+        1076872454
+      ]
+    },
+    "sameSessionResumedGate": {
+      "kPoint": 170,
+      "tick": 2,
+      "round": 1,
+      "player": 1,
+      "hillSlot": 2,
+      "hillNumber": 2,
+      "score": 0,
+      "cupPoints": 100,
+      "seed": 539954213,
+      "wind": [
+        1067620909,
+        1038453099,
+        1046009982,
+        1067662304,
+        1035221336
+      ]
+    },
+    "delayedTimeoutDismissal": {
+      "waitingAfterTimeout": {
+        "kPoint": 170,
+        "tick": 1576,
+        "round": 1,
+        "player": 1,
+        "hillSlot": 2,
+        "hillNumber": 2,
+        "score": -84,
+        "cupPoints": 100,
+        "seed": 1681439146,
+        "wind": [
+          3225403946,
+          1066525282,
+          1048751468,
+          1078798779,
+          1077005449
+        ]
+      },
+      "nextGate": {
+        "kPoint": 170,
+        "tick": 2,
+        "round": 2,
+        "player": 1,
+        "hillSlot": 2,
+        "hillNumber": 2,
+        "score": -84,
+        "cupPoints": 100,
+        "seed": 323095587,
+        "wind": [
+          3225403946,
+          1066525282,
+          1048751468,
+          1078798779,
+          1077005449
+        ]
+      }
+    }
+  },
+  "team": {
+    "save": {
+      "name": "TEAMCUP.SAV",
+      "bytes": 1462,
+      "sha256": "15344bc3023b1a1c8ce9400ce19885ad56f3d8abf667b3284dfd550ee37feae4"
+    },
+    "firstHillGates": [
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 1,
+        "player": 1,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -99998,
+        "cupPoints": 0,
+        "seed": 269814816,
+        "wind": [
+          1065537915,
+          3189942048,
+          1040530221,
+          1065640841,
+          1086595269
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 1,
+        "player": 5,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -129,
+        "cupPoints": 0,
+        "seed": 555551776,
+        "wind": [
+          1062484466,
+          1039508725,
+          1040530221,
+          1062629286,
+          1041441384
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 1,
+        "player": 9,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -258,
+        "cupPoints": 0,
+        "seed": 841288736,
+        "wind": [
+          1070238292,
+          1051356789,
+          1040530221,
+          1070528822,
+          1045713402
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 1,
+        "player": 13,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -387,
+        "cupPoints": 0,
+        "seed": 120785953,
+        "wind": [
+          1071324154,
+          1043403096,
+          1040530221,
+          1071397232,
+          1036922432
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 2,
+        "player": 1,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -516,
+        "cupPoints": 0,
+        "seed": 406522913,
+        "wind": [
+          1056050191,
+          1046851758,
+          1040530221,
+          1057354901,
+          1055052648
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 2,
+        "player": 5,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -645,
+        "cupPoints": 0,
+        "seed": 692259873,
+        "wind": [
+          1058641521,
+          1045276075,
+          1040530221,
+          1059190474,
+          1051025982
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 2,
+        "player": 9,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -774,
+        "cupPoints": 0,
+        "seed": 978390049,
+        "wind": [
+          1055459993,
+          1067469701,
+          1040530221,
+          1068142052,
+          1067217028
+        ]
+      },
+      {
+        "kPoint": 105,
+        "tick": 2,
+        "round": 2,
+        "player": 13,
+        "hillSlot": 1,
+        "hillNumber": 1,
+        "score": -903,
+        "cupPoints": 0,
+        "seed": 257494050,
+        "wind": [
+          1055889566,
+          1069302432,
+          1040530221,
+          1069911878,
+          1067557347
+        ]
+      }
+    ],
+    "savedStandings": {
+      "kPoint": 105,
+      "tick": 0,
+      "round": 2,
+      "player": 16,
+      "hillSlot": 1,
+      "hillNumber": 1,
+      "score": -1032,
+      "cupPoints": 100,
+      "seed": 1995404808,
+      "wind": [
+        1049806687,
+        1068263797,
+        1040530221,
+        1068516874,
+        1068382290
+      ]
+    },
+    "continuingGate": {
+      "kPoint": 170,
+      "tick": 2,
+      "round": 1,
+      "player": 1,
+      "hillSlot": 2,
+      "hillNumber": 2,
+      "score": -99994,
+      "cupPoints": 100,
+      "seed": 239799332,
+      "wind": [
+        3213703255,
+        1054146882,
+        1049641863,
+        1066855726,
+        1077017575
+      ]
+    },
+    "coldLoadedStandings": {
+      "kPoint": 170,
+      "tick": 0,
+      "round": 2,
+      "player": 16,
+      "hillSlot": 1,
+      "hillNumber": 1,
+      "score": -1032,
+      "cupPoints": 100,
+      "seed": 151391267,
+      "wind": [
+        3220760371,
+        1065552320,
+        1052989677,
+        1074570508,
+        1076497482
+      ]
+    },
+    "coldResumedGate": {
+      "kPoint": 170,
+      "tick": 2,
+      "round": 1,
+      "player": 1,
+      "hillSlot": 2,
+      "hillNumber": 2,
+      "score": -99994,
+      "cupPoints": 100,
+      "seed": 425069603,
+      "wind": [
+        3220760371,
+        1065552320,
+        1052989677,
+        1074570508,
+        1076497482
+      ]
+    },
+    "fixedClock": {
+      "seed": 83888389,
+      "resumedGate": {
+        "kPoint": 170,
+        "tick": 2,
+        "round": 1,
+        "player": 1,
+        "hillSlot": 2,
+        "hillNumber": 2,
+        "score": -99994,
+        "cupPoints": 100,
+        "seed": 83888389,
+        "wind": [
+          1059978437,
+          3230554403,
+          1039300137,
+          1083179008,
+          1083942371
+        ]
+      }
+    }
+  }
+}

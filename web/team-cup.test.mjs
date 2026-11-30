@@ -57,12 +57,13 @@ test('Team Cup holds team order across all four members and both rounds', () => 
           jumpNumber: ((round - 1) * 4 + (member - 1)) * teams.length + player + 1,
         });
         cup.recordJump(disqualified);
-        if (round === 1 && member === 3 && player === 1) cup = loadTeamCup(cup.save());
+        assert.equal(cup.canSave, round === 2 && member === 4 && player === 3);
       }
     }
   }
   assert.deepEqual(cup.lastEvent.results.map(row => [row.place, row.score, row.points, row.jumps.length]),
     teams.map(() => [1, -1032, 200, 8]));
+  cup = loadTeamCup(cup.save());
   assert.deepEqual(cup.nextJump(), {
     player: 3, name: 'Valley jumper 1', teamName: 'Valley', hillId: 'high-divide', event: 2, round: 1, member: 1,
     jumpNumber: 33,
