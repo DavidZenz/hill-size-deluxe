@@ -2,6 +2,8 @@
 // Units follow the DOS state: height increases upward and velocityDown increases
 // downward. Angles are radians. Inputs and returned fields are binary32 stores.
 const f32 = Math.fround;
+// DOSBox loads the 80-bit literal at EXE 0x20b23 as binary64 0x40239eb851eb851e.
+export const gravity = 9.809999999999999;
 
 export function stepAirborne(state) {
   const x = f32(state.x);
@@ -44,10 +46,10 @@ export function stepAirborne(state) {
   );
   dragForce = f32(0.1166 * vx * vx + dragForce);
   upwardForce = f32(0.1166 * vy * vy + upwardForce);
-  const weight = 9.81 * mass;
+  const weight = gravity * mass;
   if (upwardForce > weight) upwardForce = f32(weight);
 
-  const velocityDown = f32(vy + (9.81 - upwardForce / mass) * dt);
+  const velocityDown = f32(vy + (gravity - upwardForce / mass) * dt);
   const velocityX = f32(vx - (dragForce / mass) * dt);
   return {
     x: f32(x + velocityX * dt),

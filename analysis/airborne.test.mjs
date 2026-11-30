@@ -44,6 +44,23 @@ test("the lift cap stores weight at single precision before acceleration", () =>
   );
 });
 
+test("DOS lift and vertical velocity match at and around gravitational equilibrium", () => {
+  const fixture = new URL("./fixtures/dos-airborne-lift-cap.json", import.meta.url);
+  const { captures, cases } = JSON.parse(readFileSync(fixture, "utf8"));
+  assert.deepEqual(captures.map(capture => capture.cycles), [40000, 65000]);
+  assert.equal(cases.length, 7);
+  for (const { name, input, uncappedLift, output } of cases) {
+    assert.deepEqual(stepAirborne(input), output, name);
+    const weight = 588.6;
+    const capped = uncappedLift > weight ? Math.fround(weight) : uncappedLift;
+    assert.equal(output.upwardForce, capped, name);
+  }
+  const [below, above] = cases;
+  assert.equal(below.uncappedLift, 588.5999145507812);
+  assert.equal(above.uncappedLift, 588.6000366210938);
+  assert.equal(cases.find(({ name }) => name === "near-equilibrium-velocity").output.velocityDown, 8.323500281603411e-17);
+});
+
 test("airborne steps reproduce the original Finland K105 replay", (t) => {
   const fixture = new URL("./fixtures/finland-k105-example.csv", import.meta.url);
   const lines = readFileSync(fixture, "utf8").trim().split(/\r?\n/);

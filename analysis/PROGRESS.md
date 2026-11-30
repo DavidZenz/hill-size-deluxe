@@ -965,3 +965,9 @@ The production simulator matches **6,940 consecutive native draws** summed acros
 To repeat the native measurements, extract a case's replay bytes and pass them to the reference capture driver with `--replay path/to/case.RPL --through-rollout --judging --landing-side --airflow --frame-samples`. The airflow option reads the two stored binary32 values at `DS:426a` and `DS:426e`. An independent replay of the exact-cancellation case reproduced all **1,388** draws with this option. [Reference capture driver](reference-capture.cjs)
 
 All **550 tests** passed and the production build succeeded.
+
+### Lift cap and near-zero vertical velocity
+
+Two DOSBox runs supplied seven airborne input states immediately before the native motion branch at EXE `0x20bc2`. A second hook read the stored lift at `0x21140`, before the game compared it with the jumper's weight. Both runs agreed on the lift before the cap and all eleven airborne outputs. One case retained **588.5999145507812** units of lift and the adjacent case capped **588.6000366210938** at **588.5999755859375**. [Native observations](fixtures/dos-airborne-lift-cap.json) · [Airborne regression](airborne.test.mjs)
+
+The old airborne calculation differed in four cases where gravity nearly canceled the incoming upward velocity. On tick **353** it stored approximately `1.0861e-16` instead of the native `8.3235e-17`. Airborne integration now shares the measured DOSBox gravity constant with ground movement. An additional check matches all **17 capped ticks** and **12 adjacent ticks** from six archived registered jumps. [Registered replay regression](registered-hill-replays.test.mjs)

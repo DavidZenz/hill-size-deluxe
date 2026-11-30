@@ -1,0 +1,245 @@
+{
+  "sourceExecutableSha256": "4565152f18f3de25cae3fe220a2d19ce96744ba70b9b5c4eeb5ea5d338e65e30",
+  "probedExecutableSha256": "ad7eaf1f00a365033bd77ff3308f0c354b51f34e63dfe0b694d1b40442409b5d",
+  "replaySha256": "c608c15b91fcbb3a47e09ebd8409064588a3ccbd924d814f2370a920ffb4ac4d",
+  "inputOffset": "0x20bc2",
+  "uncappedLiftOffset": "0x21140",
+  "captures": [
+    {
+      "cycles": 40000,
+      "ticks": 7,
+      "snapshotsSha256": "d41118899519af649cb2b9657cdb1b332c95ff9d50cb85a8a4ac16f443c3ed1c"
+    },
+    {
+      "cycles": 65000,
+      "ticks": 7,
+      "snapshotsSha256": "d41118899519af649cb2b9657cdb1b332c95ff9d50cb85a8a4ac16f443c3ed1c"
+    }
+  ],
+  "cases": [
+    {
+      "name": "just-under-weight",
+      "tick": 350,
+      "input": {
+        "x": 80,
+        "height": 300,
+        "velocityX": 32.464115142822266,
+        "velocityDown": 0,
+        "timeStep": 0.014285714365541935,
+        "mass": 60,
+        "windSpeed": 4.5,
+        "windAngle": 3.1415927410125732,
+        "bodyScale": 1,
+        "pose": 0.4353981614112854,
+        "firstSurfaceAngle": 0.7853981852531433,
+        "secondSurfaceAngle": 0.7853981852531433
+      },
+      "uncappedLift": 588.5999145507812,
+      "output": {
+        "x": 80.46134948730469,
+        "height": 300,
+        "velocityX": 32.29471206665039,
+        "velocityDown": 2.034505186543356e-8,
+        "airAngle": 0,
+        "airSpeed": 36.964115142822266,
+        "bodyForce": 563.266845703125,
+        "firstForce": 134.56956481933594,
+        "secondForce": 134.56956481933594,
+        "upwardForce": 588.5999145507812,
+        "dragForce": 711.48681640625
+      }
+    },
+    {
+      "name": "just-over-weight",
+      "tick": 351,
+      "input": {
+        "x": 80,
+        "height": 300,
+        "velocityX": 32.46411895751953,
+        "velocityDown": 0,
+        "timeStep": 0.014285714365541935,
+        "mass": 60,
+        "windSpeed": 4.5,
+        "windAngle": 3.1415927410125732,
+        "bodyScale": 1,
+        "pose": 0.4353981614112854,
+        "firstSurfaceAngle": 0.7853981852531433,
+        "secondSurfaceAngle": 0.7853981852531433
+      },
+      "uncappedLift": 588.6000366210938,
+      "output": {
+        "x": 80.46134948730469,
+        "height": 300,
+        "velocityX": 32.294715881347656,
+        "velocityDown": 5.812871961552446e-9,
+        "airAngle": 0,
+        "airSpeed": 36.96411895751953,
+        "bodyForce": 563.2669677734375,
+        "firstForce": 134.56959533691406,
+        "secondForce": 134.56959533691406,
+        "upwardForce": 588.5999755859375,
+        "dragForce": 711.4869995117188
+      }
+    },
+    {
+      "name": "capped-at-apex",
+      "tick": 352,
+      "input": {
+        "x": 80,
+        "height": 300,
+        "velocityX": 32.5,
+        "velocityDown": 0,
+        "timeStep": 0.014285714365541935,
+        "mass": 60,
+        "windSpeed": 4.5,
+        "windAngle": 3.1415927410125732,
+        "bodyScale": 1,
+        "pose": 0.4353981614112854,
+        "firstSurfaceAngle": 0.7853981852531433,
+        "secondSurfaceAngle": 0.7853981852531433
+      },
+      "uncappedLift": 589.7432861328125,
+      "output": {
+        "x": 80.46186065673828,
+        "height": 300,
+        "velocityX": 32.33026123046875,
+        "velocityDown": 5.812871961552446e-9,
+        "airAngle": 0,
+        "airSpeed": 37,
+        "bodyForce": 564.3610229492188,
+        "firstForce": 134.8309783935547,
+        "secondForce": 134.8309783935547,
+        "upwardForce": 588.5999755859375,
+        "dragForce": 712.9020385742188
+      }
+    },
+    {
+      "name": "near-equilibrium-velocity",
+      "tick": 353,
+      "input": {
+        "x": 80,
+        "height": 300,
+        "velocityX": 32.5,
+        "velocityDown": -5.812871961552446e-9,
+        "timeStep": 0.014285714365541935,
+        "mass": 60,
+        "windSpeed": 4.5,
+        "windAngle": 3.1415927410125732,
+        "bodyScale": 1,
+        "pose": 0.4353981614112854,
+        "firstSurfaceAngle": 0.7853981852531433,
+        "secondSurfaceAngle": 0.7853981852531433
+      },
+      "uncappedLift": 589.7432861328125,
+      "output": {
+        "x": 80.46186065673828,
+        "height": 300,
+        "velocityX": 32.33026123046875,
+        "velocityDown": 8.323500281603411e-17,
+        "airAngle": -1.571046487347516e-10,
+        "airSpeed": 37,
+        "bodyForce": 564.3610229492188,
+        "firstForce": 134.8309783935547,
+        "secondForce": 134.8309783935547,
+        "upwardForce": 588.5999755859375,
+        "dragForce": 712.9020385742188
+      }
+    },
+    {
+      "name": "near-equilibrium-less-upward",
+      "tick": 354,
+      "input": {
+        "x": 80,
+        "height": 300,
+        "velocityX": 32.5,
+        "velocityDown": -5.812871517463236e-9,
+        "timeStep": 0.014285714365541935,
+        "mass": 60,
+        "windSpeed": 4.5,
+        "windAngle": 3.1415927410125732,
+        "bodyScale": 1,
+        "pose": 0.4353981614112854,
+        "firstSurfaceAngle": 0.7853981852531433,
+        "secondSurfaceAngle": 0.7853981852531433
+      },
+      "uncappedLift": 589.7432861328125,
+      "output": {
+        "x": 80.46186065673828,
+        "height": 300,
+        "velocityX": 32.33026123046875,
+        "velocityDown": 5.273242259009865e-16,
+        "airAngle": -1.571046348569638e-10,
+        "airSpeed": 37,
+        "bodyForce": 564.3610229492188,
+        "firstForce": 134.8309783935547,
+        "secondForce": 134.8309783935547,
+        "upwardForce": 588.5999755859375,
+        "dragForce": 712.9020385742188
+      }
+    },
+    {
+      "name": "near-equilibrium-more-upward",
+      "tick": 355,
+      "input": {
+        "x": 80,
+        "height": 300,
+        "velocityX": 32.5,
+        "velocityDown": -5.812872405641656e-9,
+        "timeStep": 0.014285714365541935,
+        "mass": 60,
+        "windSpeed": 4.5,
+        "windAngle": 3.1415927410125732,
+        "bodyScale": 1,
+        "pose": 0.4353981614112854,
+        "firstSurfaceAngle": 0.7853981852531433,
+        "secondSurfaceAngle": 0.7853981852531433
+      },
+      "uncappedLift": 589.7432861328125,
+      "output": {
+        "x": 80.46186065673828,
+        "height": 300,
+        "velocityX": 32.33026123046875,
+        "velocityDown": -3.608541937991387e-16,
+        "airAngle": -1.5710466261253941e-10,
+        "airSpeed": 37,
+        "bodyForce": 564.3610229492188,
+        "firstForce": 134.8309783935547,
+        "secondForce": 134.8309783935547,
+        "upwardForce": 588.5999755859375,
+        "dragForce": 712.9020385742188
+      }
+    },
+    {
+      "name": "uncapped-cancellation",
+      "tick": 356,
+      "input": {
+        "x": 80,
+        "height": 300,
+        "velocityX": 32.464115142822266,
+        "velocityDown": -2.034505186543356e-8,
+        "timeStep": 0.014285714365541935,
+        "mass": 60,
+        "windSpeed": 4.5,
+        "windAngle": 3.1415927410125732,
+        "bodyScale": 1,
+        "pose": 0.4353981614112854,
+        "firstSurfaceAngle": 0.7853981852531433,
+        "secondSurfaceAngle": 0.7853981852531433
+      },
+      "uncappedLift": 588.5999145507812,
+      "output": {
+        "x": 80.46134948730469,
+        "height": 300,
+        "velocityX": 32.29471206665039,
+        "velocityDown": 3.166990544730417e-16,
+        "airAngle": -5.504000588629765e-10,
+        "airSpeed": 36.964115142822266,
+        "bodyForce": 563.266845703125,
+        "firstForce": 134.56956481933594,
+        "secondForce": 134.56956481933594,
+        "upwardForce": 588.5999145507812,
+        "dragForce": 711.48681640625
+      }
+    }
+  ]
+}

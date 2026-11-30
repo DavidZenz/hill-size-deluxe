@@ -1,9 +1,6 @@
-import { stepAirborne } from "./airborne.mjs";
+import { gravity, stepAirborne } from "./airborne.mjs";
 
 const single = Math.fround;
-// The DOSBox reference loads EXE 0x20b23 (the 80-bit 9.81 literal) as
-// binary64 0x40239eb851eb851e. A direct FLD/FSTP guest probe confirmed it.
-const gravity = 9.809999999999999;
 const rampFriction = single(0.02);
 const slopeFriction = single(0.05);
 
