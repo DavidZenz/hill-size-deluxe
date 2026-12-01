@@ -3,6 +3,7 @@ import { GameRandom } from './game-random.mjs';
 import { stepSkiMotion } from './ski-motion.mjs';
 import { airbornePitchTargets, approach, groundedLandingTargets, groundedPitchTarget } from './jump-animation.mjs';
 import { stepWind } from './wind.mjs';
+import { advanceBodyJoints, selectBodyTemplate, setBodyJoint, setLandingBodyTargets } from './body-joints.mjs';
 
 const single = Math.fround;
 const standing = {
@@ -39,6 +40,8 @@ export function startSkiRollout(contact, postResultSeed, flightStyle, course = c
     firstBendRate: bendRate, secondBendRate: bendRate,
   };
   rolloutAnimation.torso = { pitch: posture.torso, target: posture.torsoTarget, rate: posture.torsoRate };
+  rolloutAnimation.lean = { value: posture.lean ?? 0, target: posture.leanTarget ?? 0, rate: posture.leanRate ?? 0 };
+  rolloutAnimation.bodyJoints ??= selectBodyTemplate({}, 1);
   return {
     tick, phase, pose, motion, wind: { ...wind, seed: postResultSeed }, course,
     animation: rolloutAnimation, landingSide, landingOffset, delayedReboundCount: 0,
@@ -51,8 +54,7 @@ function rolloutStatus(motion) {
   return !motion.airborne && motion.speed <= 0.01 ? 'stopped' : 'rolling';
 }
 
-// EXE 0x21847. Draws for the untracked joints still advance the generator
-// before the stance values and the next wind tick.
+// EXE 0x21847. Preserve the native target and rate draw order.
 function setTumbleTargets(animation, random, { targetBase, targetBound, rateBase, rateBound }) {
   const offset = () => single(targetBase) + random.below(targetBound) / 100;
   const rate = () => single(single(rateBase) + random.below(rateBound) / 100);
@@ -80,36 +82,46 @@ function setTumbleTargets(animation, random, { targetBase, targetBound, rateBase
   animation.secondPitchTarget = single(bends.secondBendTarget - 1.5);
   animation.firstPitchRate = animation.secondPitchRate = single(0.4);
 
-  // The remaining upper-body channels each draw two targets and two rates.
-  // The resulting torso rate is also used by both knees.
-  for (let joint = 0; joint < 3; joint++) {
-    offset();
-    offset();
-    const firstRate = rate();
-    rate();
-    if (joint === 0) bends.firstBendRate = bends.secondBendRate = firstRate;
-  }
+  const joints = animation.bodyJoints;
+  offset(); // The torso target is replaced by the mean of the knee targets.
+  offset(); // Unused second torso channel.
+  const torsoRate = rate();
+  rate();
+  bends.firstBendRate = bends.secondBendRate = torsoRate;
+  offset(); // The head target is replaced by the same mean.
+  offset(); // Unused second head channel.
+  rate();
+  rate();
+  const armPitchTarget = joint => (joint.target + joint.value) * 0.5 - offset();
+  const firstArmTarget = armPitchTarget(joints.arm1Pitch);
+  const secondArmTarget = armPitchTarget(joints.arm2Pitch);
+  setBodyJoint(joints, 'arm1Pitch', firstArmTarget, rate());
+  setBodyJoint(joints, 'arm2Pitch', secondArmTarget, rate());
   // EXE 0x21af2 sets the torso target to the mean of the two knee targets.
   animation.torso = {
     ...animation.torso,
     target: single((bends.firstBendTarget + bends.secondBendTarget) * 0.5),
     rate: bends.firstBendRate,
   };
-  for (let joint = 0; joint < 4; joint++) random.below(4);
+  setBodyJoint(joints, 'headPitch', animation.torso.target, torsoRate);
+  for (const name of ['leg1Side', 'leg2Side']) setBodyJoint(joints, name, (8 + random.below(4)) / 10);
+  for (const name of ['arm1Side', 'arm2Side']) setBodyJoint(joints, name, (9 + random.below(4)) / 10);
   animation.stanceTarget = single((0.6 + random.below(40) / 100) * 1.08);
   animation.secondStanceTarget = single((0.6 + random.below(40) / 100) * 1.08);
-  random.below(30);
-  random.below(30);
+  const firstArmLength = (0.7 + random.below(30) / 100) * 0.74;
+  const secondArmLength = (0.7 + random.below(30) / 100) * 0.74;
   animation.stanceRate = single(offset() * tumbleScale);
   animation.secondStanceRate = single(offset() * tumbleScale);
-  offset();
-  offset();
+  setBodyJoint(joints, 'arm1Length', firstArmLength, offset() * tumbleScale);
+  setBodyJoint(joints, 'arm2Length', secondArmLength, offset() * tumbleScale);
 }
 
 function setFirstReboundTargets(animation, random) {
   const yawTarget = target => single(target * (firstReboundYawScale + random.below(60) / 100));
   animation.firstYawTarget = yawTarget(animation.firstYawTarget);
   animation.secondYawTarget = yawTarget(animation.secondYawTarget);
+  setBodyJoint(animation.bodyJoints, 'leg1Side', animation.firstYawTarget + 0.2, 3);
+  setBodyJoint(animation.bodyJoints, 'leg2Side', animation.secondYawTarget + 0.2, 3);
   setTumbleTargets(animation, random, { targetBase: 3.4, targetBound: 250, rateBase: 0.3, rateBound: 220 });
   animation.phase = 12;
   animation.template = 100;
@@ -157,14 +169,15 @@ function applyRecontactTumble(motion, animation, landingSide, random) {
     const oddTurn = roundToEven(animation.torso.target / pi) % 2 !== 0;
     const rateBound = oddTurn ? 2 : 3;
     animation.torso.rate = random.below(rateBound) + (oddTurn ? 2 : 4);
-    random.below(rateBound); // Auxiliary joint rate.
+    setBodyJoint(animation.bodyJoints, 'headPitch', animation.bodyJoints.headPitch.target,
+      random.below(rateBound) + (oddTurn ? 2 : 4));
     animation.bends.firstBendRate = random.below(rateBound) + rateBound;
     animation.bends.secondBendRate = random.below(rateBound) + rateBound;
     if (oddTurn) motion.impulseUp = single(motion.impulseUp * 1.4);
   }
 
   // EXE 0x1c0f9–0x1c366 adjusts the knee targets before the torso target.
-  random.below(15); // Auxiliary joint target.
+  setBodyJoint(animation.bodyJoints, 'headPitch', animation.torso.target + random.below(15) / 10);
   const bendTarget = () => single(animation.torso.target + random.below(5) / 20 * (random.below(3) - 1));
   const leading = bendTarget();
   const trailing = bendTarget();
@@ -174,7 +187,12 @@ function applyRecontactTumble(motion, animation, landingSide, random) {
     const oddTurn = roundToEven(animation.torso.target / pi) % 2 !== 0;
     const offset = random.below(15) / 20;
     animation.torso.target = single(animation.torso.target + (oddTurn ? offset : -offset));
-    for (let joint = 0; joint < 6; joint++) random.below(1);
+    for (const name of ['arm1Pitch', 'arm2Pitch']) {
+      const joint = animation.bodyJoints[name];
+      setBodyJoint(animation.bodyJoints, name, roundToEven((joint.value - (7 + random.below(10)) / 10) / pi) * pi);
+    }
+    for (const name of ['arm1Side', 'arm2Side']) setBodyJoint(animation.bodyJoints, name, 0.8 + random.below(5) / 10);
+    for (const name of ['leg1Side', 'leg2Side']) setBodyJoint(animation.bodyJoints, name, 0.5 + random.below(5) / 10);
   }
 }
 
@@ -215,15 +233,19 @@ function advanceRolloutJoints(animation, dt) {
     const torso = animation.torso;
     animation.torso = { ...torso, pitch: approach(torso.pitch, torso.target, torso.rate, dt) };
   }
+  const { lean } = animation;
+  animation.lean = { ...lean, value: approach(lean.value, lean.target, lean.rate, dt) };
+  advanceBodyJoints(animation.bodyJoints, dt);
 }
 
 function selectRolloutTargets({ animation: previous, landingSide, landingOffset }, motion, { surfaceSlope }) {
   const { firstSurfaceAngle, secondSurfaceAngle, yaw, secondYaw } = previous;
-  const animation = { ...previous };
+  const animation = { ...previous, bodyJoints: { ...previous.bodyJoints } };
   if (!motion.airborne) {
     animation.firstPitchTarget = groundedPitchTarget(firstSurfaceAngle, yaw, motion.surfaceAngle);
     animation.secondPitchTarget = groundedPitchTarget(secondSurfaceAngle, secondYaw, motion.surfaceAngle);
     animation.firstPitchRate = animation.secondPitchRate = 3;
+    animation.lean = { ...animation.lean, target: single(motion.surfaceAngle / 3 + 0.2), rate: 1 };
   }
 
   // EXE 0x1bc1b–0x1bd37. New templates write targets after ground alignment.
@@ -241,6 +263,7 @@ function selectRolloutTargets({ animation: previous, landingSide, landingOffset 
       animation.torso = { ...previous.torso, target: torsoTarget, rate: 1 };
       animation.firstYawTarget = animation.secondYawTarget = 0;
       animation.firstYawRate = animation.secondYawRate = 1;
+      setLandingBodyTargets(animation.bodyJoints, motion.surfaceAngle);
     }
   }
   if (animation.template !== previous.template) {
@@ -254,6 +277,8 @@ function selectRolloutTargets({ animation: previous, landingSide, landingOffset 
     animation.firstPitchRate = animation.secondPitchRate = single(0.1);
     animation.bends = { ...previous.bends, firstBendTarget: 1.5, secondBendTarget: 1.5, firstBendRate: 1, secondBendRate: 1 };
     animation.torso = { ...previous.torso, target: targets.torso, rate: 2 };
+    animation.lean = { ...animation.lean, target: 0, rate: 1 };
+    selectBodyTemplate(animation.bodyJoints, animation.template);
   }
   return animation;
 }
@@ -293,6 +318,7 @@ export function stepSkiRollout(previous, course = previous.course) {
     // The normal airborne pitch update still runs before phase 12 begins.
     Object.assign(nextAnimation, airbornePitchTargets(animation, { ...motion, phase: 11 }, course).targets);
   }
+  if (fallType) nextAnimation.lean = { ...nextAnimation.lean, target: motion.surfaceAngle, rate: 1 };
   nextAnimation.elapsed = single(nextAnimation.elapsed + motion.timeStep);
   advanceRolloutJoints(nextAnimation, motion.timeStep);
   return {

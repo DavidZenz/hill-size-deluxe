@@ -1,4 +1,7 @@
 import { GameRandom } from './game-random.mjs';
+import { advanceBodyJoints, approach, selectBodyTemplate, setBodyJoint, setFlightBodyTargets, setLandingBodyTargets } from './body-joints.mjs';
+
+export { approach } from './body-joints.mjs';
 
 const single = Math.fround;
 const scaledStance = value => single(1.08 * single(value));
@@ -8,15 +11,6 @@ const bendTargets = [0, 0, 0, 1.096, 0.48, 0.64];
 const bendRates = [0, 0, 0, 3, 2.1, 2.1];
 const torsoTargets = [0, 1.134, 0.534, -0.13, 0.087, 0.257, 0.9];
 const torsoRates = [0, 0, 3, 3, 2, 2, 2];
-
-// Interpolation used by the original joint step at EXE 0x2246D.
-export function approach(current, target, rate, dt) {
-  const delta = target - current;
-  const step = rate * dt;
-  if (delta === 0) return current;
-  if (Math.abs(delta) <= Math.abs(step)) return target;
-  return single(current + Math.sign(delta) * step);
-}
 
 export function groundedPitchTarget(pitch, yaw, surfaceAngle) {
   return single(Math.trunc(pitch / (2 * Math.PI)) % 2 * Math.PI + Math.cos(yaw) * surfaceAngle);
@@ -66,7 +60,8 @@ function touchdownImpact(previous, posture, input, takeoffX) {
   const random = new GameRandom(input.randomSeed);
   const excess = Math.max(0, rounded - 42 - random.below(10));
   const penalty = fallType === 1 ? 500 : Math.min(700, excess * excess);
-  return { fallType, penalty, targets: touchdownYaw(random, penalty, fallType, input.landingSide) };
+  const targets = touchdownYaw(random, penalty, fallType, input.landingSide);
+  return { fallType, penalty, targets, armPitchFactors: [1 + random.below(5), 1 + random.below(5)] };
 }
 
 // Set the joint targets before evaluating impact. The flight controller can
@@ -156,6 +151,7 @@ export function createJumpAnimation(initialSurfaceAngle) {
     firstSurfaceAngle: pitch, secondSurfaceAngle: pitch,
     firstPitchTarget: 0, secondPitchTarget: 0, firstPitchRate: 0, secondPitchRate: 0,
     bodyScale: 0.5, animationParameter: extension, secondExtension: extension,
+    bodyJoints: selectBodyTemplate({}, 1),
     stanceTarget: 0, secondStanceTarget: 0, stanceRate: 0,
     posture: {
       firstBend: single(1.396), secondBend: single(1.396), torso: single(1.134), lean: 0,
@@ -213,6 +209,12 @@ export function advanceJumpAnimation(previous, input, course = input.course) {
   if (phase >= 8 && previous.phase < 8 && !unpreparedContact) template = 6;
   if (firstContact) elapsed = 0;
   const posture = selectPosture(previous, template, input);
+  const bodyJoints = { ...previous.bodyJoints };
+  const flightPose = input.flightPose ?? (phase === 6 || phase === 7 ? pose : undefined);
+  const changesTemplate = template !== previous.template;
+  if (changesTemplate && template !== 6) selectBodyTemplate(bodyJoints, template);
+  if (flightPose !== undefined) setFlightBodyTargets(bodyJoints, flightPose, input.wobble);
+  if (changesTemplate && template === 6) selectBodyTemplate(bodyJoints, template);
 
   const initialTarget = scaledStance(stanceTargets[template]);
   let { stanceTarget = initialTarget, secondStanceTarget = initialTarget,
@@ -252,7 +254,7 @@ export function advanceJumpAnimation(previous, input, course = input.course) {
       stanceRate = 1.5;
     }
   } else if (firstContact) {
-    const { fallType, penalty, targets } = touchdownImpact(previous, posture, input, course.takeoffX);
+    const { fallType, penalty, targets, armPitchFactors } = touchdownImpact(previous, posture, input, course.takeoffX);
     impact = { fallType, penalty };
     [firstYawTarget, secondYawTarget] = targets;
     firstYawRate = single(0.3 + 5 * firstYawTarget);
@@ -265,9 +267,19 @@ export function advanceJumpAnimation(previous, input, course = input.course) {
       stanceRate = tuckOnImpact ? 1 : 2;
       Object.assign(posture, groundedLandingTargets(surfaceAngle, landingOffset, input.landingSide));
       posture.bendRate = 2;
+      setLandingBodyTargets(bodyJoints, surfaceAngle);
     }
     posture.torsoTarget = single(posture.torsoTarget - Math.abs(firstYawTarget) - Math.abs(secondYawTarget));
     posture.torsoRate = 3;
+    if (fallType) {
+      posture.leanTarget = surfaceAngle;
+      posture.leanRate = 1;
+    }
+    setBodyJoint(bodyJoints, 'leg1Side', 0.24 + firstYawTarget, 3);
+    setBodyJoint(bodyJoints, 'leg2Side', 0.24 + secondYawTarget, 3);
+    const yawMagnitude = Math.abs(firstYawTarget) + Math.abs(secondYawTarget);
+    setBodyJoint(bodyJoints, 'arm1Pitch', bodyJoints.arm1Pitch.target + yawMagnitude * armPitchFactors[0], 5);
+    setBodyJoint(bodyJoints, 'arm2Pitch', bodyJoints.arm2Pitch.target + yawMagnitude * armPitchFactors[1], 5);
   }
 
   return {
@@ -279,6 +291,7 @@ export function advanceJumpAnimation(previous, input, course = input.course) {
     firstSurfaceAngle: approach(previous.firstSurfaceAngle, firstPitchTarget, firstPitchRate, dt),
     secondSurfaceAngle: approach(previous.secondSurfaceAngle, secondPitchTarget, secondPitchRate, dt),
     bodyScale: phase >= 4 ? 1 : 0.5,
+    bodyJoints: advanceBodyJoints(bodyJoints, dt),
     stanceTarget, secondStanceTarget, stanceRate,
     impact,
     animationParameter: approach(previous.animationParameter, stanceTarget, stanceRate, dt),
