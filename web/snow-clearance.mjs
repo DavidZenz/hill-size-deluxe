@@ -107,13 +107,26 @@ export function createSkiContact(ski, shin) {
     const desiredLift = liftAt(desiredPitch);
     const lipContact = MathUtils.smoothstep(lipOverlap, 0, 0.015);
     let shinLift = 0;
+    let minRingX = Infinity, maxRingX = -Infinity;
     for (const [index, point] of bindingRing.entries()) {
       vertex.copy(point).applyMatrix4(shin.matrix).add(origin);
       ringX[index] = vertex.x;
       ringY[index] = vertex.y;
+      minRingX = Math.min(minRingX, vertex.x);
+      maxRingX = Math.max(maxRingX, vertex.x);
       shinLift = Math.max(shinLift, track.topAt(vertex.x) + clearance - vertex.y);
     }
-    shinLift = Math.max(shinLift, liftAtLip(ringEdges, ringX, ringY, lip, lipClearance));
+    if (minRingX <= lip && maxRingX > lip) {
+      shinLift = Math.max(shinLift, liftAtLip(ringEdges, ringX, ringY, lip, lipClearance));
+      let landingLift = 0;
+      for (let index = 0; index < ringX.length; index++) {
+        landingLift = Math.max(landingLift, track.landing.topAt(ringX[index]) + clearance - ringY[index]);
+      }
+      // The last corner can lose the full height of the ledge in one step.
+      // Taper its influence on pitch across the footprint of the binding ring.
+      const onInrun = MathUtils.smoothstep(lip - minRingX, 0, Math.min(0.06, maxRingX - minRingX));
+      shinLift = MathUtils.lerp(Math.min(landingLift, shinLift), shinLift, onInrun);
+    }
 
     if (shinLift > desiredLift + 0.002) {
       // The leg must lift the binding, but the rigid ski can keep its tip

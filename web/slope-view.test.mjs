@@ -183,6 +183,52 @@ test('mesh edges clear the takeoff lip after an early takeoff falls back onto th
   assert.ok(checkLipEdges(scene, track) > 0);
 });
 
+for (const [k, crossing, bindingHeights] of [
+  [60, 477, [7.2894641452, 7.3054465861]],
+  [75, 505, [7.3696027903, 7.3529031012]],
+]) {
+  test(`K${k} releases shin support at the lip without a pitch snap or binding lift`, () => {
+    const hill = hills.find(hill => hill.kPoint === k);
+    const run = earlyFallAt(hill, crossing - 2);
+    const scene = new Group();
+    const place = createSkier(scene);
+    const track = createSnowTrack(hill);
+    const skis = ['left-ski', 'right-ski'].map(name => scene.getObjectByName(name));
+    const point = new Vector3();
+    const subdivisions = 512;
+    const totals = [0, 0];
+    let crossings = 0;
+
+    for (let tick = crossing - 2; tick <= crossing + 2; tick++) {
+      if (run.state.tick < tick) run.step({ buttons: 0, dx: 0, dy: 0, buttonChanges: [] });
+      if (tick === crossing) {
+        const lip = track.inrun.max;
+        assert.ok(run.previous.motion.x <= lip && run.state.motion.x > lip);
+      }
+      let previousPitch;
+      for (let sample = 0; sample <= subdivisions; sample++) {
+        const alpha = sample / subdivisions;
+        place(run.state, run.previous, alpha, track);
+        scene.updateMatrixWorld(true);
+        const pitch = skis.map(ski => ski.rotation.z);
+        for (const [side, ski] of skis.entries()) {
+          if (previousPitch) {
+            assert.ok(Math.abs(pitch[side] - previousPitch[side]) < 0.01, `tick ${tick}, ski ${side}, alpha ${alpha}`);
+          }
+          totals[side] += ski.getWorldPosition(point).y;
+        }
+        previousPitch = pitch;
+        crossings += checkLipEdges(scene, track);
+      }
+    }
+
+    assert.ok(crossings > 0);
+    for (const [side, sum] of totals.entries()) {
+      assert.ok(sum / (5 * (subdivisions + 1)) <= bindingHeights[side] + 1e-7);
+    }
+  });
+}
+
 test('K200 releases both skis over the lip with smoother pitch and lower height', () => {
   const hill = hills.find(hill => hill.kPoint === 200);
   const run = earlyFallAt(hill, 618);

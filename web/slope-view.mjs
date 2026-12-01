@@ -164,6 +164,7 @@ export function createSnowTrack(hill) {
   return {
     inrun, landing, topAt: x => sectionAt(x).topAt(x), slopeAt: x => sectionAt(x).slopeAt(x),
     renderOffsetAt: x => x <= takeoffX ? inrunOffset : landingOffset,
+    skiFitOffsetAt: x => MathUtils.lerp(landingOffset, inrunOffset, MathUtils.smoothstep(takeoffX - x, 0, 0.1)),
   };
 }
 
@@ -283,6 +284,7 @@ export function createSkier(scene) {
   const up = new THREE.Vector3(0, 1, 0);
   const lateral = new THREE.Vector3(0, 0, 1);
   const direction = new THREE.Vector3();
+  const pitchOrigin = new THREE.Vector3();
   function segment(object, from, to) {
     direction.subVectors(to, from);
     object.position.copy(from).addScaledVector(direction, 0.5);
@@ -310,8 +312,15 @@ export function createSkier(scene) {
     // tick so switching from a common lift to individual joints stays continuous.
     const jointBlend = previousAnimation.impact?.fallType ? 1 : animation.impact?.fallType ? alpha : 0;
     const x = lerp(prior.x, motion.x);
-    const offset = track && jointBlend ? 0.15 + (track.renderOffsetAt(x) - 0.15) * jointBlend : 0.15;
+    const renderOffset = track && jointBlend ? track.renderOffsetAt(x) : 0.15;
+    const offset = 0.15 + (renderOffset - 0.15) * jointBlend;
     root.position.set(x, lerp(prior.height, motion.height) + offset, 0);
+    if (track && jointBlend) {
+      // The visual height offset steps at the lip. Ease just the pitch
+      // fit through that change and leave the mesh clearance pass exact.
+      pitchOrigin.copy(root.position);
+      pitchOrigin.y += (track.skiFitOffsetAt(x) - renderOffset) * jointBlend;
+    }
     positionSkierJoints(previous, previousJoints);
     positionSkierJoints(state, currentJoints);
     const { hip, shoulders } = currentJoints;
@@ -337,7 +346,7 @@ export function createSkier(scene) {
       interpolateLimb(currentJoints.legs[index], previousJoints.legs[index], legs[index], alpha);
       interpolateLimb(currentJoints.arms[index], previousJoints.arms[index], arms[index], alpha, shoulders);
       ski.position.copy(currentJoints.legs[index].end);
-      if (track && jointBlend) skiContact[index](root.position, track, jointBlend);
+      if (track && jointBlend) skiContact[index](pitchOrigin, track, jointBlend);
     }
     clearSnow(track, jointBlend);
     if (eyes) head.localToWorld(eyes.set(0.13, 0.02, 0));
