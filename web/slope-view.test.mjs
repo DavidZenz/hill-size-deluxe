@@ -145,21 +145,19 @@ test('a contact edge at the knee does not jerk the ski binding up', () => {
   assert.ok(Math.abs(after - before) < 0.001);
 });
 
-test('mesh edges clear the takeoff lip after an early takeoff falls back onto the inrun', () => {
-  const hill = hills.find(hill => hill.kPoint === 200);
-  const lip = hill.geometry.takeoffX;
-  const run = earlyFallAt(hill, 617);
-
-  const scene = new Group();
-  const track = createSnowTrack(hill);
-  createSkier(scene)(run.state, run.previous, 0.75, track);
-  scene.updateMatrixWorld(true);
+function checkLipEdges(scene, track) {
+  const lip = track.inrun.max;
+  const height = track.topAt(lip);
   const from = new Vector3();
   const to = new Vector3();
   let crossings = 0;
   scene.traverse(part => {
     if (!part.isMesh) return;
     const vertices = part.geometry.getAttribute('position');
+    for (let index = 0; index < vertices.count; index++) {
+      from.fromBufferAttribute(vertices, index).applyMatrix4(part.matrixWorld);
+      assert.ok(from.y >= track.topAt(from.x), `mesh vertex at x=${from.x}, y=${from.y}`);
+    }
     const indices = part.geometry.index;
     for (let start = 0; start < indices.count; start += 3) {
       for (let edge = 0; edge < 3; edge++) {
@@ -167,10 +165,65 @@ test('mesh edges clear the takeoff lip after an early takeoff falls back onto th
         to.fromBufferAttribute(vertices, indices.getX(start + (edge + 1) % 3)).applyMatrix4(part.matrixWorld);
         if ((from.x <= lip) === (to.x <= lip)) continue;
         from.lerp(to, (lip - from.x) / (to.x - from.x));
-        assert.ok(from.y >= track.topAt(lip), `mesh edge at x=${from.x}, y=${from.y}`);
+        assert.ok(from.y >= height, `mesh edge at x=${from.x}, y=${from.y}`);
         crossings++;
       }
     }
   });
+  return crossings;
+}
+
+test('mesh edges clear the takeoff lip after an early takeoff falls back onto the inrun', () => {
+  const hill = hills.find(hill => hill.kPoint === 200);
+  const run = earlyFallAt(hill, 617);
+  const scene = new Group();
+  const track = createSnowTrack(hill);
+  createSkier(scene)(run.state, run.previous, 0.75, track);
+  scene.updateMatrixWorld(true);
+  assert.ok(checkLipEdges(scene, track) > 0);
+});
+
+test('K200 releases both skis over the lip with smoother pitch and lower height', () => {
+  const hill = hills.find(hill => hill.kPoint === 200);
+  const run = earlyFallAt(hill, 618);
+  const scene = new Group();
+  const place = createSkier(scene);
+  const track = createSnowTrack(hill);
+  const skis = ['left-ski', 'right-ski'].map(name => scene.getObjectByName(name));
+  const lip = track.inrun.max;
+  const surface = track.topAt(lip);
+  const point = new Vector3();
+  assert.ok(run.previous.motion.x < lip && lip < run.state.motion.x);
+  assert.deepEqual([run.previous.motion.airborne, run.state.motion.airborne], [false, true]);
+
+  const subdivisions = 1000;
+  let crossings = 0;
+  let meanBinding = 0;
+  let meanTip = 0;
+  let previousPitch;
+  for (let index = 0; index <= subdivisions; index++) {
+    const alpha = index / subdivisions;
+    place(run.state, run.previous, alpha, track);
+    scene.updateMatrixWorld(true);
+    const pitch = skis.map(ski => ski.rotation.z);
+    if (previousPitch) {
+      for (const [side, angle] of pitch.entries()) {
+        assert.ok(Math.abs(angle - previousPitch[side]) < 0.014, `ski ${side}, alpha ${alpha}`);
+      }
+    }
+    previousPitch = pitch;
+    const left = skis[0];
+    const binding = left.getWorldPosition(point).y - surface;
+    assert.ok(binding < 0.11, `left binding height at alpha ${alpha}`);
+    meanBinding += binding;
+    meanTip += left.localToWorld(point.set(1.67, 0, 0)).y - surface;
+    crossings += checkLipEdges(scene, track);
+  }
   assert.ok(crossings > 0);
+  // The maximum pitch step used to be 0.2065 radians. The left binding and
+  // tip must also stay below their old mean heights relative to the lip.
+  assert.ok(meanBinding / (subdivisions + 1) < 0.1172);
+  assert.ok(meanTip / (subdivisions + 1) < -0.3861);
+  place(run.state, run.previous, 1);
+  assert.deepEqual(previousPitch, skis.map(ski => ski.rotation.z));
 });

@@ -2,17 +2,29 @@ import { MathUtils, Vector3 } from 'three';
 
 const clearanceAt = blend => MathUtils.lerp(0.04, 0.003, blend);
 
-function localVertices(group) {
-  const points = new Map();
+function localVertices(group, edges) {
+  const points = [];
+  const indices = new Map();
   for (const mesh of group.children) {
     mesh.updateMatrix();
     const positions = mesh.geometry.getAttribute('position');
+    const vertexIndices = [];
     for (let index = 0; index < positions.count; index++) {
       const point = new Vector3().fromBufferAttribute(positions, index).applyMatrix4(mesh.matrix);
-      points.set(point.toArray().join(','), point);
+      const key = point.toArray().join(',');
+      if (!indices.has(key)) {
+        indices.set(key, points.length);
+        points.push(point);
+      }
+      if (edges) vertexIndices.push(indices.get(key));
+    }
+    if (edges) {
+      for (const [first, second] of meshEdges(mesh.geometry)) {
+        edges.push([vertexIndices[first], vertexIndices[second]]);
+      }
     }
   }
-  return [...points.values()];
+  return points;
 }
 
 // Zero is the safe end of the range. Subdivide finely so the fitted angle
@@ -28,16 +40,38 @@ function lastClearFraction(marginAt) {
   return low;
 }
 
+function liftAtLip(crossings, x, y, lip, clearanceHeight) {
+  let lift = 0;
+  for (const [first, second] of crossings) {
+    const a = x[first], b = x[second];
+    if ((a <= lip) === (b <= lip)) continue;
+    const height = MathUtils.lerp(y[first], y[second], (lip - a) / (b - a));
+    lift = Math.max(lift, clearanceHeight - height);
+  }
+  return lift;
+}
+
 // Fit the rigid ski to the clearance shared by the blade and shin, and
 // keep the tip near its saved height where that clearance allows it.
 export function createSkiContact(ski, shin) {
-  const corners = localVertices(ski);
+  const edges = [];
+  const corners = localVertices(ski, edges);
+  const cornerX = new Float64Array(corners.length);
+  const cornerY = new Float64Array(corners.length);
   const tipReach = Math.max(...corners.map(point => point.x));
   const shinPositions = shin.geometry.getAttribute('position');
   const bindingRing = [];
+  const ringIndices = new Map();
   for (let index = 0; index < shinPositions.count; index++) {
-    if (shinPositions.getY(index) > 0) bindingRing.push(new Vector3().fromBufferAttribute(shinPositions, index));
+    if (shinPositions.getY(index) <= 0) continue;
+    ringIndices.set(index, bindingRing.length);
+    bindingRing.push(new Vector3().fromBufferAttribute(shinPositions, index));
   }
+  const ringEdges = meshEdges(shin.geometry)
+    .filter(([a, b]) => ringIndices.has(a) && ringIndices.has(b))
+    .map(([a, b]) => [ringIndices.get(a), ringIndices.get(b)]);
+  const ringX = new Float64Array(bindingRing.length);
+  const ringY = new Float64Array(bindingRing.length);
   const vertex = new Vector3();
 
   return (origin, track, blend) => {
@@ -47,22 +81,39 @@ export function createSkiContact(ski, shin) {
     const facingX = Math.cos(ski.rotation.y);
     const facingZ = Math.sin(ski.rotation.y);
     const desiredPitch = ski.rotation.z;
+    const lip = track.inrun.max;
+    const lipClearance = track.inrun.topAt(lip) + clearance;
+    let lipOverlap;
     const liftAt = pitch => {
       const c = Math.cos(pitch), s = Math.sin(pitch);
       let rise = 0;
-      for (const { x, y, z } of corners) {
+      let minX = Infinity, maxX = -Infinity;
+      for (let index = 0; index < corners.length; index++) {
+        const { x, y, z } = corners[index];
         const px = bindingX + facingX * (c * x - s * y) + facingZ * z;
         const py = bindingY + s * x + c * y;
+        cornerX[index] = px;
+        cornerY[index] = py;
+        minX = Math.min(minX, px);
+        maxX = Math.max(maxX, px);
         rise = Math.max(rise, track.topAt(px) + clearance - py);
       }
+      // Vertices alone drop their inrun constraint too early at the lip.
+      // The part of an edge still over the upper slope must clear it too.
+      lipOverlap = Math.min(lip - minX, maxX - lip);
+      if (lipOverlap > 0) rise = Math.max(rise, liftAtLip(edges, cornerX, cornerY, lip, lipClearance));
       return rise;
     };
     const desiredLift = liftAt(desiredPitch);
+    const lipContact = MathUtils.smoothstep(lipOverlap, 0, 0.015);
     let shinLift = 0;
-    for (const point of bindingRing) {
+    for (const [index, point] of bindingRing.entries()) {
       vertex.copy(point).applyMatrix4(shin.matrix).add(origin);
+      ringX[index] = vertex.x;
+      ringY[index] = vertex.y;
       shinLift = Math.max(shinLift, track.topAt(vertex.x) + clearance - vertex.y);
     }
+    shinLift = Math.max(shinLift, liftAtLip(ringEdges, ringX, ringY, lip, lipClearance));
 
     if (shinLift > desiredLift + 0.002) {
       // The leg must lift the binding, but the rigid ski can keep its tip
@@ -89,7 +140,10 @@ export function createSkiContact(ski, shin) {
     // pass still checks exact mesh edges where the slope changes or drops away.
     const fraction = lastClearFraction(amount =>
       targetLift + 0.002 - liftAt(MathUtils.lerp(surfacePitch, desiredPitch, amount)));
-    ski.rotation.z = MathUtils.lerp(desiredPitch, surfacePitch, (1 - fraction) * blend);
+    // Let the ski return to its saved pitch as the ledge clearance runs out.
+    // The final mesh check only supplies the vertical correction still needed.
+    const lipBlend = MathUtils.lerp(1, MathUtils.smoothstep(desiredLift, 0, tipReach * 0.2), lipContact);
+    ski.rotation.z = MathUtils.lerp(desiredPitch, surfacePitch, (1 - fraction) * blend * lipBlend);
   };
 }
 
