@@ -20,6 +20,13 @@ assert.equal(createHash('sha256').update(replay).digest('hex'), replaySha256);
 const heightObjects = ['upper-body', 'head', 'left-ski', 'right-ski', 'left-ski', 'right-ski'];
 const heightScale = 14 * 200 / 240;
 const heightAnchor = 87;
+const fallProbes = [
+  [1, 'impact', () => makeFinlandImpactProbe(replay, 1)],
+  [2, 'landing timing', () => makeFinlandImpactProbe(replay, 2)],
+  [3, 'posture mismatch', () => makeFinlandImpactProbe(replay, 3)],
+  [4, 'unprepared landing', () => makeSingleButtonTakeoffProbe(replay)],
+  [5, 'missed takeoff', () => makeFinlandStressProbe(replay, 'missed-takeoff')],
+];
 
 function* completeReplay(bytes) {
   let style = { cost: 0, airSeconds: 0, prepSeconds: 0 };
@@ -96,12 +103,9 @@ test('fall clearance brings the rendered body and skis closer to the native scre
 
 const dosHeights = JSON.parse(gunzipSync(readFileSync(fallHeightsArchive)));
 assert.equal(dosHeights.replaySha256, replaySha256);
-for (const [type, name] of [
-  [1, 'impact'], [2, 'landing timing'], [3, 'posture mismatch'], [4, 'unprepared landing'], [5, 'missed takeoff'],
-]) {
+for (const [type, name, makeProbe] of fallProbes) {
   test(`Finland ${name} fall stays closer to DOS heights at touchdown and through rebound`, () => {
-    const bytes = type === 5 ? makeFinlandStressProbe(replay, 'missed-takeoff')
-      : type === 4 ? makeSingleButtonTakeoffProbe(replay) : makeFinlandImpactProbe(replay, type);
+    const bytes = makeProbe();
     const { rows, contactTick, stopTick, replaySha256: probeSha, eventTicks, baselineError,
       baselineEventBindingError, baselineReboundError, reboundSamples } = dosHeights.cases[type];
     assert.equal(createHash('sha256').update(bytes).digest('hex'), probeSha);
@@ -189,6 +193,104 @@ for (const [type, name] of [
     }
   });
 }
+
+test('Finland rebounds preserve smooth body and ski heights between the DOS frames', () => {
+  const columns = Object.fromEntries(dosHeights.columns.map((key, index) => [key, index]));
+  const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
+  const scene = new Group();
+  const place = createSkier(scene);
+  const objects = heightObjects.map(name => scene.getObjectByName(name));
+  const meshes = [];
+  scene.traverse(part => { if (part.isMesh) meshes.push(part); });
+  const vertex = new Vector3();
+  const subdivisions = 256;
+  const measured = [0, 1, 4, 5]; // Hips, helmet and both ski tips.
+  const rotating = [objects[0], objects[2], objects[3]];
+  const angleDelta = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  let releases = 0;
+  let endpointCount = 0;
+  let excessHeight = 0;
+
+  for (const [type, , makeProbe] of fallProbes) {
+    const { rows, contactTick } = dosHeights.cases[type];
+    const endpoints = new Set();
+    const window = new Set();
+    for (let index = 1; index < rows.length; index++) {
+      if (!rows[index][columns.airborne] || rows[index - 1][columns.airborne]) continue;
+      const release = rows[index][columns.tick];
+      releases++;
+      for (let offset = -2; offset <= 2; offset++) {
+        window.add(release + offset);
+        if (Math.abs(offset) <= 1) endpoints.add(release + offset);
+      }
+    }
+    let previous;
+    for (const frame of completeReplay(makeProbe())) {
+      if (window.has(frame.tick)) {
+        const readPose = row => {
+          const points = dosHeights.points.map(name => new Vector3(
+            row[columns[name + '_forward']], row[columns[name + '_height']], row[columns[name + '_lateral']]));
+          return {
+            reaches: [0, 0, 0, 0, points[4].distanceTo(points[2]), points[5].distanceTo(points[3])],
+            heights: points.map(point => row[columns.height] + point.y
+              - finlandK105.landingHeight(row[columns.x] + point.x)),
+          };
+        };
+        const from = readPose(rows[frame.tick - contactTick - 1]);
+        const to = readPose(rows[frame.tick - contactTick]);
+        const [startAngles, endAngles] = [0, 1].map(alpha => {
+          place(frame, previous, alpha);
+          return rotating.map(part => part.rotation.z);
+        });
+        let last;
+        let lastAngles;
+        for (let index = 0; index <= subdivisions; index++) {
+          const alpha = index / subdivisions;
+          place(frame, previous, alpha, track);
+          scene.updateMatrixWorld(true);
+          const heights = objects.map((object, limb) => {
+            const reach = from.reaches[limb] + alpha * (to.reaches[limb] - from.reaches[limb]);
+            const point = object.localToWorld(vertex.set(reach, 0, 0));
+            return point.y - track.topAt(point.x);
+          });
+          const angles = rotating.map(part => part.rotation.z);
+          let clearance = Infinity;
+          for (const part of meshes) {
+            const positions = part.geometry.getAttribute('position');
+            for (let position = 0; position < positions.count; position++) {
+              vertex.fromBufferAttribute(positions, position).applyMatrix4(part.matrixWorld);
+              clearance = Math.min(clearance, vertex.y - track.topAt(vertex.x));
+            }
+          }
+          assert.ok(clearance >= 0, `fall ${type}, tick ${frame.tick}, alpha ${alpha}, clearance ${clearance}`);
+          if (last) {
+            for (const limb of measured) {
+              const nativeStep = (to.heights[limb] - from.heights[limb]) / subdivisions;
+              const error = Math.abs(heights[limb] - last[limb] - nativeStep);
+              assert.ok(error < 0.001, `fall ${type}, tick ${frame.tick}, alpha ${alpha}, ${heightObjects[limb]}, step error ${error}`);
+            }
+            for (const [part, angle] of angles.entries()) {
+              const nativeStep = angleDelta(startAngles[part], endAngles[part]) / subdivisions;
+              const error = Math.abs(angleDelta(lastAngles[part], angle) - nativeStep);
+              assert.ok(error < 0.0007, `fall ${type}, tick ${frame.tick}, alpha ${alpha}, ${rotating[part].name}, angle error ${error}`);
+            }
+          }
+          last = heights;
+          lastAngles = angles;
+        }
+        if (endpoints.has(frame.tick)) {
+          endpointCount++;
+          for (const limb of measured) excessHeight += Math.max(0, last[limb] - to.heights[limb]);
+        }
+      }
+      previous = frame;
+    }
+  }
+  assert.equal(releases, 26);
+  assert.equal(endpointCount, 78);
+  // The mean at the same endpoints before smoothing was about 0.32303.
+  assert.ok(excessHeight / (endpointCount * measured.length) < 0.323026);
+});
 
 for (const [name, bytes] of [['clean', replay], ['fall', makeSingleButtonTakeoffProbe(replay)]]) {
   test(`Finland ${name} renders the DOS ski directions and body joints through full stop`, () => {
