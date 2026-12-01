@@ -50,22 +50,36 @@ test('a tumble drives the torso and both skis from independent interpolated join
   const scene = new Group();
   const place = createSkier(scene);
   const track = createSnowTrack(defaultHill);
+  const root = scene.children[0];
   const torso = scene.getObjectByName('upper-body');
-  const left = scene.getObjectByName('left-ski');
-  const right = scene.getObjectByName('right-ski');
+  const skis = ['left-ski', 'right-ski'].map(name => scene.getObjectByName(name));
+  const localPoint = (part, x, y) => part.localToWorld(new Vector3(x, y, 0)).sub(root.position);
+  const bodyPoints = () => [localPoint(torso, 0, 0), localPoint(torso, 0, 0.49),
+    ...skis.map(ski => localPoint(ski, 0, 0))];
   let checked = 0;
   const run = simulateFall(defaultHill, false, ({ state, previous }) => {
     if (state.phase !== 12 || previous.phase !== 12) return;
     const { animation } = state;
     const before = previous.animation;
     if (Math.abs(animation.yaw - animation.secondYaw) < 0.05) return;
+    place(state, previous, 0, track);
+    const first = bodyPoints();
+    place(state, previous, 1, track);
+    const last = bodyPoints();
     place(state, previous, 0.5, track);
-    assert.equal(torso.rotation.z, MathUtils.lerp(before.torso.pitch, animation.torso.pitch, 0.5) - Math.PI / 2);
-    assert.equal(left.rotation.z, MathUtils.lerp(before.firstSurfaceAngle, animation.firstSurfaceAngle, 0.5));
-    assert.equal(right.rotation.z, MathUtils.lerp(before.secondSurfaceAngle, animation.secondSurfaceAngle, 0.5));
-    assert.equal(left.rotation.y, -MathUtils.lerp(before.yaw, animation.yaw, 0.5));
-    assert.equal(right.rotation.y, MathUtils.lerp(before.secondYaw, animation.secondYaw, 0.5));
-    assert.equal(scene.children[0].rotation.z, 0);
+    for (const [index, actual] of bodyPoints().entries()) {
+      assert.ok(actual.distanceTo(first[index].lerp(last[index], 0.5)) < 0.0001);
+    }
+    for (const [index, ski] of skis.entries()) {
+      const pitchKey = index ? 'secondSurfaceAngle' : 'firstSurfaceAngle';
+      const yawKey = index ? 'secondYaw' : 'yaw';
+      const pitch = MathUtils.lerp(before[pitchKey], animation[pitchKey], 0.5);
+      const yaw = MathUtils.lerp(before[yawKey], animation[yawKey], 0.5);
+      const expected = new Vector3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch),
+        (index ? 1 : -1) * Math.sin(yaw)).normalize();
+      const actual = localPoint(ski, 1, 0).sub(localPoint(ski, 0, 0)).normalize();
+      assert.ok(actual.distanceTo(expected) < 1e-10);
+    }
     checked++;
   });
   assert.ok(checked > 0);

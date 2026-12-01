@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { setCameraProjection, setCameraTargets } from './jump-camera.mjs';
+import { createSkierJoints, positionSkierJoints, setSkiDirection } from './skier-pose.mjs';
 
 const { MathUtils } = THREE;
 const clamp = MathUtils.clamp;
@@ -206,20 +207,29 @@ export function createSkier(scene) {
   const upper = new THREE.Group();
   upper.name = 'upper-body';
   root.add(upper);
-  const torso = mesh(new THREE.CapsuleGeometry(0.235, 0.51, 4, 9), bib, upper, 0, 0.32, 0);
+  const torso = mesh(new THREE.CapsuleGeometry(0.19, 0.18, 4, 9), bib, upper, 0, 0.245, 0);
   torso.scale.z = 1.13;
-  const head = mesh(new THREE.SphereGeometry(0.19, 12, 8), helmet, upper, 0.035, 0.78, 0);
-  head.scale.set(1, 0.98, 0.9);
-  const mask = mesh(new THREE.SphereGeometry(0.152, 10, 7), visor, upper, 0.145, 0.77, 0);
+  const head = new THREE.Group();
+  head.name = 'head';
+  root.add(head);
+  const helmetMesh = mesh(new THREE.SphereGeometry(0.145, 12, 8), helmet, head);
+  helmetMesh.scale.set(1, 0.98, 0.9);
+  const mask = mesh(new THREE.SphereGeometry(0.115, 10, 7), visor, head, 0.105, 0, 0);
   mask.scale.set(0.44, 0.66, 0.96);
-  const arms = [-0.31, 0.31].map(z => mesh(new THREE.CapsuleGeometry(0.084, 0.40, 4, 8), outfit, upper, -0.07, 0.18, z));
+  const armGeometry = new THREE.CylinderGeometry(0.074, 0.064, 1, 8);
   const legGeometry = new THREE.CylinderGeometry(0.102, 0.085, 1, 8);
-  const legs = [-0.19, 0.19].map(() => [mesh(legGeometry, outfit, root), mesh(legGeometry, outfit, root)]);
-  for (const part of [torso, head, mask, ...arms, ...legs.flat()]) part.layers.set(skierBodyLayer);
-  const points = Array.from({ length: 3 }, () => new THREE.Vector3());
+  const segments = (geometry, first, second) => ['left', 'right'].map(side => [first, second].map(name => {
+    const piece = mesh(geometry, outfit, root);
+    piece.name = side + '-' + name;
+    return piece;
+  }));
+  const legs = segments(legGeometry, 'thigh', 'shin');
+  const arms = segments(armGeometry, 'upper-arm', 'forearm');
+  for (const part of [torso, helmetMesh, mask, ...arms.flat(), ...legs.flat()]) part.layers.set(skierBodyLayer);
+  const currentJoints = createSkierJoints();
+  const previousJoints = createSkierJoints();
   const up = new THREE.Vector3(0, 1, 0);
   const direction = new THREE.Vector3();
-  const boot = new THREE.Vector3();
   const vertex = new THREE.Vector3();
   const triangle = Array.from({ length: 3 }, () => new THREE.Vector3());
   const renderedParts = [];
@@ -232,6 +242,14 @@ export function createSkier(scene) {
     object.position.copy(from).addScaledVector(direction, 0.5);
     object.scale.y = direction.length();
     object.quaternion.setFromUnitVectors(up, direction.normalize());
+  }
+
+  function interpolateLimb({ top, middle, end }, prior, pieces, alpha) {
+    top.lerpVectors(prior.top, top, alpha);
+    middle.lerpVectors(prior.middle, middle, alpha);
+    end.lerpVectors(prior.end, end, alpha);
+    segment(pieces[0], top, middle);
+    segment(pieces[1], middle, end);
   }
 
   function lowestLipCrossing(part, vertices, lipX) {
@@ -281,59 +299,32 @@ export function createSkier(scene) {
   return (state, previous, alpha, track, eyes) => {
     const motion = state.motion;
     const prior = previous.motion;
-    const { animation, phase } = state;
+    const { animation } = state;
     const previousAnimation = previous.animation;
     const lerp = (from, to) => MathUtils.lerp(from, to, alpha);
-    const crashed = animation.impact?.fallType > 0;
-    const impactTime = lerp(previousAnimation.impact?.fallType ? previousAnimation.elapsed : 0, animation.elapsed);
-    const crashBlend = crashed ? (phase === 11 ? clamp(impactTime / 0.12, 0, 1) : 1) : 0;
-    const flight = motion.airborne && !crashed;
-    const landing = phase >= 8 && !flight;
-    const crouch = phase === 2 || phase === 3;
     root.position.set(lerp(prior.x, motion.x), lerp(prior.height, motion.height) + 0.15, 0);
-    root.rotation.z = flight ? clamp(-motion.velocityDown / Math.max(1, motion.velocityX) * 0.4, -0.48, 0.30) : 0;
-    upper.position.set(crouch ? -0.25 : flight ? -0.08 : 0, crouch ? 0.65 : flight ? 0.49 : landing ? 0.73 : 0.94, 0);
-    upper.rotation.z = crouch ? -1.12 : flight ? -1.14 + state.pose * 0.56 : landing ? -0.48 : -0.13;
-    if (crashed) {
-      const priorTorso = previousAnimation.torso?.pitch ?? previousAnimation.posture.torso;
-      const torso = lerp(priorTorso, animation.torso.pitch);
-      upper.rotation.z = MathUtils.lerp(upper.rotation.z, torso - Math.PI / 2, crashBlend);
-    }
+    positionSkierJoints(previous, previousJoints);
+    positionSkierJoints(state, currentJoints);
+    const { hip, shoulders } = currentJoints;
+    upper.position.lerpVectors(previousJoints.hip, hip, alpha);
+    shoulders.lerpVectors(previousJoints.shoulders, shoulders, alpha);
+    direction.subVectors(shoulders, upper.position);
+    upper.rotation.z = Math.atan2(direction.y, direction.x) - Math.PI / 2;
+    upper.scale.y = direction.length() / 0.49;
+    head.position.lerpVectors(previousJoints.head, currentJoints.head, alpha);
+    head.rotation.z = Math.atan2(head.position.y - shoulders.y, head.position.x - shoulders.x) - Math.PI / 2;
     for (const [index, ski] of skis.entries()) {
       const pitchField = index ? 'secondSurfaceAngle' : 'firstSurfaceAngle';
       const yawField = index ? 'secondYaw' : 'yaw';
       const pitch = lerp(previousAnimation[pitchField], animation[pitchField]);
       const yaw = lerp(previousAnimation[yawField], animation[yawField]);
-      const side = index === 0 ? -1 : 1;
-      ski.rotation.z = pitch - root.rotation.z;
-      ski.rotation.y = side * (flight ? clamp(Math.abs(yaw), 0.1, 0.43) : yaw * crashBlend);
-      ski.position.set(landing && state.landingSide === index + 1 ? -0.23 : 0, 0, side * 0.22);
-      arms[index].rotation.z = crouch ? 0.37 : flight ? 0.2 : -0.26;
-      arms[index].rotation.x = side * (flight ? 0.44 : landing ? 0.30 : 0.12);
-      boot.set(0, 0.14, 0).applyQuaternion(ski.quaternion);
-      points[0].copy(ski.position).add(boot);
-      points[1].set(crouch ? 0.14 : flight ? -0.35 : 0.22, upper.position.y * 0.47, ski.position.z);
-      points[2].set(upper.position.x, upper.position.y, side * 0.15);
-      if (crashed) {
-        const bendField = index === 0 ? 'firstBend' : 'secondBend';
-        const extensionField = index === 0 ? 'animationParameter' : 'secondExtension';
-        const previousBends = previousAnimation.bends ?? previousAnimation.posture;
-        const bend = lerp(previousBends[bendField], animation.bends[bendField]);
-        const reach = 0.8 * lerp(previousAnimation[extensionField], animation[extensionField]);
-        const { x, y } = points[2];
-        direction.set(x - Math.cos(bend) * reach, y - Math.sin(bend) * reach, ski.position.z);
-        points[0].lerp(direction, crashBlend);
-        ski.position.copy(points[0]).sub(boot);
-        direction.lerpVectors(points[0], points[2], 0.5);
-        direction.x += 0.16 * Math.sin(bend);
-        direction.y -= 0.16 * Math.cos(bend);
-        points[1].lerp(direction, crashBlend);
-      }
-      segment(legs[index][0], points[0], points[1]);
-      segment(legs[index][1], points[1], points[2]);
+      setSkiDirection(ski, pitch, yaw, index === 0 ? -1 : 1);
+      interpolateLimb(currentJoints.legs[index], previousJoints.legs[index], legs[index], alpha);
+      interpolateLimb(currentJoints.arms[index], previousJoints.arms[index], arms[index], alpha);
+      ski.position.copy(currentJoints.legs[index].end);
     }
     clearSnow(track);
-    if (eyes) upper.localToWorld(eyes.set(0.15, 0.77, 0));
+    if (eyes) head.localToWorld(eyes.set(0.13, 0.02, 0));
   };
 }
 

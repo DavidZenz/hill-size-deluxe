@@ -72,6 +72,24 @@ const rolloutFields = [
   ['release_pending', 0x5247, 'u8'], ['result_latch', 0x4c58, 'u8'],
 ];
 
+// Local coordinates materialized before the native skier is projected.
+const posePoints = {
+  hip: 0x447e, shoulder: 0x448a, head: 0x44c6,
+  boot1: 0x4436, boot2: 0x445a, knee1: 0x4442, knee2: 0x4466,
+  shoulder1: 0x4496, shoulder2: 0x44ae, elbow1: 0x44ea, elbow2: 0x44f6,
+  hand1: 0x44a2, hand2: 0x44ba,
+  tail1: 0x4406, tail2: 0x441e, tip1: 0x4412, tip2: 0x442a,
+};
+const poseFields = [
+  ...Object.entries({
+    lean: 0x52e0, leg1Side: 0x52cc, leg2Side: 0x52f8, headPitch: 0x52d4,
+    arm1Pitch: 0x52d8, arm2Pitch: 0x5304, arm1Side: 0x52dc, arm2Side: 0x5308,
+    arm1Length: 0x52b4, arm2Length: 0x52bc,
+  }),
+  ...Object.entries(posePoints).flatMap(([point, address]) =>
+    ['lateral', 'forward', 'height'].map((axis, index) => [point + '_' + axis, address + 4 * index])),
+];
+
 // The headings' yellow glyphs identify each menu independently of CPU speed.
 function headingMask(pixels, replayToolbar) {
   const [left, right, top, bottom] = replayToolbar ? [2, 71, 1, 11] : [9, 92, 45, 54];
@@ -155,21 +173,23 @@ async function openDosGame(dist, files, { cycles = 40000 } = {}) {
 
 async function capture(dist, outputPath, {
   oneButton, replayPath, throughContact, throughRollout, judging, landingSide, hillK, scoreSeed, brakingSlopes, jumpTerrain,
-  distanceProbe, recordedJumpCheck, hostClock, cycles, untilTick, frameSamples, pollMs, gameDir, terrainParameters, boundaryProbe, airflow,
+  distanceProbe, recordedJumpCheck, hostClock, cycles, untilTick, frameSamples, pollMs, gameDir, terrainParameters, boundaryProbe, airflow, skierPose,
 }) {
   const columns = [...fields];
   if (oneButton || replayPath || throughRollout || judging) columns.push(...landingFields);
   if (judging) columns.push(...judgingFields);
-  if (landingSide) columns.push(...landingSideFields);
+  if (landingSide || skierPose) columns.push(...landingSideFields);
   if (scoreSeed) columns.push(['input_rng', 0x56a4, 'u32']);
   if (brakingSlopes) columns.push(...brakingSlopeFields);
   if (jumpTerrain) columns.push(...jumpTerrainFields);
   if (terrainParameters) columns.push(...additionalTerrainFields);
   if (airflow) columns.push(['air_angle', 0x426a], ['air_speed', 0x426e]);
-  if (throughRollout) columns.push(...rolloutFields);
+  if (throughRollout || skierPose) columns.push(...rolloutFields);
+  if (skierPose) columns.push(...poseFields);
   const captureContact = throughContact || judging;
   const qualified = captureContact || throughRollout || untilTick !== undefined;
   const speedIndex = columns.findIndex(([name]) => name === 'p525c');
+  const resultLatchIndex = columns.findIndex(([name]) => name === 'result_latch');
   const installation = gameDir ?? path.join(__dirname, '..');
   const filenames = fs.existsSync(path.join(installation, 'DSJ.VER'))
     ? [...gameFiles, 'DSJ.VER'] : gameFiles;
@@ -273,7 +293,7 @@ async function capture(dist, outputPath, {
       }
       // Replay Studio stops once the result is latched, the jumper is grounded
       // and the surface speed is at most 0.01 (EXE 0x1c993).
-      if (throughRollout && completedUpdate && row.at(-1) && !row[4] && row[speedIndex] <= 0.01) {
+      if (throughRollout && completedUpdate && row[resultLatchIndex] && !row[4] && row[speedIndex] <= 0.01) {
         finalTick ??= latestTick;
       }
       const fingerprint = qualified ? [completedUpdate, ...row].join(',') : row.join(',');
@@ -340,7 +360,7 @@ async function capture(dist, outputPath, {
   }
 }
 
-module.exports = { click, headingMask, fields, landingFields, landingSideFields, judgingFields, rolloutFields, gameFiles, loadGameFiles,
+module.exports = { click, headingMask, fields, landingFields, landingSideFields, judgingFields, rolloutFields, poseFields, gameFiles, loadGameFiles,
   openDosGame, readGuestFields, isDrawingSample };
 
 if (require.main === module) {
@@ -358,6 +378,7 @@ if (require.main === module) {
     'jump-terrain': { type: 'boolean' },
     'terrain-parameters': { type: 'boolean' },
     airflow: { type: 'boolean' },
+    'skier-pose': { type: 'boolean' },
     'outrun-boundary': { type: 'boolean' },
     'outrun-interior': { type: 'boolean' },
     'inrun-boundaries': { type: 'boolean' },
@@ -388,7 +409,7 @@ if (require.main === module) {
       || (pollMs !== undefined && (!Number.isSafeInteger(pollMs) || pollMs < 1 || pollMs > 0x7fffffff))
       || (distanceProbe && !values['through-contact'] && !values['through-rollout'])
       || (values['verify-recorded-jump'] && !values.replay)) {
-    console.error('Usage: node analysis/reference-capture.cjs <emulators-dist> <new-output-path> [--game-dir directory] [--one-button | --replay path] [--through-contact | --through-rollout | --outrun-boundary | --outrun-interior | --inrun-boundaries] [--judging] [--landing-side] [--hill-k number] [--score-seed] [--braking-slopes] [--jump-terrain] [--terrain-parameters] [--airflow] [--distance-probe | --verify-recorded-jump] [--host-clock] [--cycles count] [--until-tick tick] [--frame-samples] [--poll-ms interval]');
+    console.error('Usage: node analysis/reference-capture.cjs <emulators-dist> <new-output-path> [--game-dir directory] [--one-button | --replay path] [--through-contact | --through-rollout | --outrun-boundary | --outrun-interior | --inrun-boundaries] [--judging] [--landing-side] [--hill-k number] [--score-seed] [--braking-slopes] [--jump-terrain] [--terrain-parameters] [--airflow] [--skier-pose] [--distance-probe | --verify-recorded-jump] [--host-clock] [--cycles count] [--until-tick tick] [--frame-samples] [--poll-ms interval]');
     process.exit(2);
   }
   capture(path.resolve(positionals[0]), positionals[1], {
@@ -399,7 +420,7 @@ if (require.main === module) {
     hillK, scoreSeed: values['score-seed'], brakingSlopes: values['braking-slopes'] || verifyFreshCapture,
     jumpTerrain: values['jump-terrain'],
     terrainParameters: values['terrain-parameters'],
-    boundaryProbe, airflow: values.airflow,
+    boundaryProbe, airflow: values.airflow, skierPose: values['skier-pose'],
     distanceProbe, recordedJumpCheck: values['verify-recorded-jump'], hostClock: values['host-clock'],
     cycles: values.cycles === undefined ? undefined : Number(values.cycles), untilTick, frameSamples: values['frame-samples'], pollMs,
   }).then(

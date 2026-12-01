@@ -987,3 +987,13 @@ At exactly the lip, DOS tests for contact against the inrun height and snaps a c
 Immediately after the lip, the landing offset can make the measured arc length slightly negative. DOS converts it to an integer number of centimetres before storing the measured distance, and to an integer number of half-metres for scoring (EXE `0x1aadb–0x1ab22`). The simulator now matches the raw **+0** bits when either conversion truncates to zero. The reverse-motion case retains its displayed **−0.01 m** and scores at **0 m**.
 
 All **562 tests** passed and the production build succeeded.
+
+### Rendered skis and body joints
+
+The pose capture reads the local landmarks produced by the DOS draw routine at EXE `0x22808–0x230fd` alongside the stored joint values. The unmodified Finland K105 clean replay supplies **1,130** consecutive draws through tick **1131**. The one-button fall supplies **1,204** through tick **1205**. Repeated DOSBox runs corroborate the captured points and fill polling gaps. The archive contains numeric observations and source hashes. [DOS pose traces](fixtures/finland-k105-skier-pose-dos.json.gz) · [Rendering regression](skier-pose.test.mjs)
+
+The browser uses signed ski yaw and carries the measured joint targets and rates through takeoff, contact and rollout. The renderer follows the resulting torso lean, head, knees, arms and boots, including changes in the leading leg at landing. Both normalized ski directions and all compared relative landmarks in the Three.js meshes match every native draw within **10⁻⁷**. This compares the pose relative to the skier's origin. The browser applies its own whole-model clearance correction against the snow.
+
+The Finland distances remain **109.25 m** on tick **693** and **54.59 m** on tick **529**. Chromium played a clean landing and a fall on Raven Ridge K105 through full stop and switched between Classic and First person during playback. All **564 tests** passed and the production build succeeded.
+
+For a fresh capture, add `--skier-pose --through-rollout --frame-samples` to the [DOS capture driver](reference-capture.cjs). Add `--one-button` to capture the fall.
