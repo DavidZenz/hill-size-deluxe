@@ -14,7 +14,7 @@ import { makeFinlandImpactProbe, makeFinlandStressProbe, makeSingleButtonTakeoff
 const archive = new URL('./fixtures/finland-k105-skier-pose-dos.json.gz', import.meta.url);
 const { columns, cases, replaySha256 } = JSON.parse(gunzipSync(readFileSync(archive)));
 const heightArchive = new URL('./fixtures/finland-k105-fall-screen-y-dos.json.gz', import.meta.url);
-const otherFallsArchive = new URL('./fixtures/finland-k105-other-fall-screen-y-dos.json.gz', import.meta.url);
+const fallHeightsArchive = new URL('./fixtures/finland-k105-fall-heights-dos.json.gz', import.meta.url);
 const replay = readFileSync(new URL('../EXAMPLE.RPL', import.meta.url));
 assert.equal(createHash('sha256').update(replay).digest('hex'), replaySha256);
 const heightObjects = ['upper-body', 'head', 'left-ski', 'right-ski', 'left-ski', 'right-ski'];
@@ -94,13 +94,16 @@ test('fall clearance brings the rendered body and skis closer to the native scre
   }
 });
 
-const dosHeights = JSON.parse(gunzipSync(readFileSync(otherFallsArchive)));
+const dosHeights = JSON.parse(gunzipSync(readFileSync(fallHeightsArchive)));
 assert.equal(dosHeights.replaySha256, replaySha256);
-for (const [type, name] of [[1, 'impact'], [2, 'landing timing'], [3, 'posture mismatch'], [5, 'missed takeoff']]) {
+for (const [type, name] of [
+  [1, 'impact'], [2, 'landing timing'], [3, 'posture mismatch'], [4, 'unprepared landing'], [5, 'missed takeoff'],
+]) {
   test(`Finland ${name} fall stays closer to DOS heights at touchdown and through rebound`, () => {
-    const bytes = type === 5 ? makeFinlandStressProbe(replay, 'missed-takeoff') : makeFinlandImpactProbe(replay, type);
+    const bytes = type === 5 ? makeFinlandStressProbe(replay, 'missed-takeoff')
+      : type === 4 ? makeSingleButtonTakeoffProbe(replay) : makeFinlandImpactProbe(replay, type);
     const { rows, contactTick, stopTick, replaySha256: probeSha, eventTicks, baselineError,
-      baselineEventBindingError } = dosHeights.cases[type];
+      baselineEventBindingError, baselineReboundError, reboundSamples } = dosHeights.cases[type];
     assert.equal(createHash('sha256').update(bytes).digest('hex'), probeSha);
     const events = new Set(eventTicks.flatMap(tick => [tick - 2, tick - 1, tick, tick + 1, tick + 2]));
     const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
@@ -113,8 +116,10 @@ for (const [type, name] of [[1, 'impact'], [2, 'landing timing'], [3, 'posture m
     const vertex = new Vector3();
     const totals = objects.map(() => 0);
     const eventTotals = objects.map(() => 0);
+    const reboundTotals = objects.map(() => 0);
     const actualEvents = [];
     let eventSamples = 0;
+    let checkedRebounds = 0;
     let checked = 0;
     let previous;
 
@@ -149,7 +154,9 @@ for (const [type, name] of [[1, 'impact'], [2, 'landing timing'], [3, 'posture m
 
       const nativePoint = name => new Vector3(row[name + '_forward'], row[name + '_height'], row[name + '_lateral']);
       const nearEvent = events.has(frame.tick);
+      const duringRebound = motion.airborne || (nearEvent && frame.tick > contactTick + 2);
       if (nearEvent) eventSamples++;
+      if (duringRebound) checkedRebounds++;
       for (const [index, name] of dosHeights.points.entries()) {
         const point = nativePoint(name);
         const height = (heightAnchor - row[name + '_screen_y']) / heightScale + row.draw_offset_height + 0.5 * point.z;
@@ -160,6 +167,7 @@ for (const [type, name] of [[1, 'impact'], [2, 'landing timing'], [3, 'posture m
         const error = Math.abs(position.y - track.topAt(position.x) - target);
         totals[index] += error;
         if (nearEvent) eventTotals[index] += error;
+        if (duringRebound) reboundTotals[index] += error;
       }
       checked++;
       previous = frame;
@@ -167,12 +175,17 @@ for (const [type, name] of [[1, 'impact'], [2, 'landing timing'], [3, 'posture m
 
     assert.equal(previous.tick, stopTick);
     assert.equal(checked, rows.length);
+    assert.equal(checkedRebounds, reboundSamples);
     assert.deepEqual(actualEvents, eventTicks);
     for (const [index, total] of totals.entries()) {
       assert.ok(total / checked < baselineError[index], dosHeights.points[index] + ' mean error');
     }
     for (const [index, baseline] of baselineEventBindingError.entries()) {
       assert.ok(eventTotals[index + 2] / eventSamples < baseline * 0.7, `binding ${index + 1} near contact or rebound`);
+    }
+    for (const [name, baseline] of Object.entries(baselineReboundError)) {
+      const error = reboundTotals[dosHeights.points.indexOf(name)] / checkedRebounds;
+      assert.ok(error < 0.98 * baseline, `${name} rebound error ${error} vs ${baseline}`);
     }
   });
 }

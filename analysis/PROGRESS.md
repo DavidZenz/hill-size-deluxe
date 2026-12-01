@@ -1010,7 +1010,7 @@ The capture driver includes the projection fields with `--skier-pose`. Use compl
 
 ### Touchdown and rebound heights across fall types
 
-Four more Finland K105 probes provide **2,777 consecutive rendered draws** from first contact through full stop. A temporary DOSBox hook recorded the output of the unchanged skier projection routine at EXE `0x234d1`. Independent runs with the unmodified executable reproduced the draw coordinates, motion, and local pose on all **1,121** overlapping samples. The comparison uses the projected hip, head, both ski bindings, and both ski tips, with a height resolution of about **0.086 game units per pixel**. [Numeric DOS observations](fixtures/finland-k105-other-fall-screen-y-dos.json.gz) · [Height regression](skier-pose.test.mjs)
+Four more Finland K105 probes provide **2,777 consecutive rendered draws** from first contact through full stop. A temporary DOSBox hook recorded the output of the unchanged skier projection routine at EXE `0x234d1`. Independent runs with the unmodified executable reproduced the draw coordinates, motion, and local pose on all **1,121** overlapping samples. The comparison uses the projected hip, head, both ski bindings, and both ski tips, with a height resolution of about **0.086 game units per pixel**. [Numeric DOS observations](fixtures/finland-k105-fall-heights-dos.json.gz) · [Height regression](skier-pose.test.mjs)
 
 | DOS fall | First contact | Full stop | Binding height error near touchdown and rebounds |
 | --- | ---: | ---: | ---: |
@@ -1024,3 +1024,17 @@ The table averages absolute error for both bindings within two ticks of touchdow
 The rendered ski now pivots toward the terrain only when its saved pitch would raise the binding above the clearance required by the blade and shin. The ski retains its yaw and stays rigid and attached to the leg. The fall renderer also uses the snow mesh's height offset and allows for the painted lines with a smaller margin. At the type-3 recontact on tick **665**, the right binding dropped from **1.50** to **0.16** above the slope. DOS projects the point about **0.02** below the slope. The final clearance pass protects the solid body and skis where DOS draws their landmarks below snow.
 
 The all-hill sweep checked **236,541** rendered poses over **96 falls**, including tick endpoints, midpoints, and triangle edges at track segment boundaries and the takeoff lip. The minimum clearance was **0.028 game units**. Chromium replayed a clean landing and a fall through full stop on Raven Ridge K105. All **569 tests** and the production build passed.
+
+### Ski-tip and body clearance during rebounds
+
+A dense capture of the one-button unprepared landing adds **677 consecutive draws** from tick **529** through **1205**. The unmodified executable matched all **295** overlapping draws. The consolidated archive covers **3,454 draws** across all five fall types. The rebound comparison uses **1,410 frames** that are airborne or within two ticks of a rebound takeoff or recontact. [Numeric DOS observations](fixtures/finland-k105-fall-heights-dos.json.gz) · [Height regression](skier-pose.test.mjs)
+
+| Landmark | Mean absolute rebound height error before and after |
+| --- | ---: |
+| Hip | 0.258 → 0.182 |
+| Head | 0.248 → 0.236 |
+| Both ski tips | 0.239 → 0.222 |
+
+During head-first contact, the rendered torso pivots about the hips until it begins to share the load with the helmet. The arm and leg attachments follow the corrected body. When the shin has to raise the binding, the ski can pitch down toward its original tip height within the available clearance. On type-3 tick **660**, the hip drops from **0.745** to **0.240** above the slope, compared with **0.040** in DOS. On type-1 tick **698**, the left tip drops from **0.189** to **0.039**, compared with **0.021** in DOS. DOS places **1,289 of 2,820** sampled rebound tips below the slope, so the browser still shows a height difference in those poses.
+
+The renderer keeps a **0.003**-unit margin above the snow and retains the larger margin for parts that can reach raised paint. The maximum measured rise of the paint across all 32 hills is **0.0277**. The **236,541-pose** sweep across **96 falls** found no clipping at mesh vertices or along triangle edges. Chromium played both a clean landing and a fall through full stop on Raven Ridge K105. All **570 tests** and the production build passed.
