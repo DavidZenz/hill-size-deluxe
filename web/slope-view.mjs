@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { setCameraProjection, setCameraTargets } from './jump-camera.mjs';
 import { createSkierJoints, positionSkierJoints, setSkiDirection } from './skier-pose.mjs';
-import { createSkiContact, createSnowClearance } from './snow-clearance.mjs';
+import { createBodyContact, createSkiContact, createSnowClearance } from './snow-clearance.mjs';
 
 const { MathUtils } = THREE;
 const clamp = MathUtils.clamp;
+const inrunPaint = [-0.54, 0.54].map(z => [z - 0.055, z + 0.055]);
+const landingPaintHalfWidth = 0.19;
 const skierBodyLayer = 1;
 const colors = {
   sky: 0xa6c0ce, snow: 0xd3e4e9, track: 0xebf6f8, rail: 0x244255, blue: 0x2f788a,
@@ -143,6 +145,7 @@ function trackSection(min, max, segments, height) {
 
 export function createSnowTrack(hill) {
   const { takeoffX, inrunHeight, landingHeight } = hill.geometry;
+  const { kPointX } = hill;
   const inrunOffset = 0.13, landingOffset = 0.125;
   const inrun = trackSection(-2, takeoffX, 153, x => inrunHeight(x) + inrunOffset);
   const landing = trackSection(takeoffX, hill.finishX, 270, x => landingHeight(x) + landingOffset);
@@ -150,6 +153,10 @@ export function createSnowTrack(hill) {
   return {
     inrun, landing, topAt: x => sectionAt(x).topAt(x), slopeAt: x => sectionAt(x).slopeAt(x),
     renderOffsetAt: x => x <= takeoffX ? inrunOffset : landingOffset,
+    reachesPaint(minX, maxX, minZ, maxZ) {
+      return minX <= takeoffX && maxX >= inrun.min && inrunPaint.some(([left, right]) => minZ <= right && maxZ >= left)
+        || kPointX !== undefined && minX <= kPointX + landingPaintHalfWidth && maxX >= kPointX - landingPaintHalfWidth;
+    },
   };
 }
 
@@ -175,8 +182,8 @@ function createCourse(group, hill, track) {
 
   surface(group, trackMaterial, [track.inrun.min, track.inrun.max, -2.6, 2.6], [track.inrun.segments, 2], track.inrun.height);
   surface(group, trackMaterial, [track.landing.min, track.landing.max, -halfWidth, halfWidth], [track.landing.segments, 6], track.landing.height);
-  for (const offset of [-0.54, 0.54]) {
-    surface(group, blueMaterial, [-2, takeoffX, offset - 0.055, offset + 0.055], [150, 1], x => inrunHeight(x) + 0.155);
+  for (const [left, right] of inrunPaint) {
+    surface(group, blueMaterial, [-2, takeoffX, left, right], [150, 1], x => inrunHeight(x) + 0.155);
   }
   for (const edge of [-2.7, 2.7]) {
     surface(group, railMaterial, [-2, takeoffX, edge - 0.12, edge + 0.12], [130, 1], x => inrunHeight(x) + 0.29);
@@ -198,7 +205,8 @@ function createCourse(group, hill, track) {
       box(group, blueMaterial, x, landingHeight(x) + 0.51, z, 0.087, 0.9, 0.092);
     }
   }
-  surface(group, redMaterial, [kPointX - 0.19, kPointX + 0.19, -halfWidth, halfWidth], [2, 4], x => landingHeight(x) + 0.15);
+  surface(group, redMaterial, [kPointX - landingPaintHalfWidth, kPointX + landingPaintHalfWidth, -halfWidth, halfWidth],
+    [2, 4], x => landingHeight(x) + 0.15);
 }
 
 export function createSkier(scene) {
@@ -253,10 +261,12 @@ export function createSkier(scene) {
     ];
   });
   const clearSnow = createSnowClearance(root, supports, links);
+  const bodyContact = createBodyContact(upper, head);
   const skiContact = skis.map((ski, index) => createSkiContact(ski, legs[index][1]));
   const currentJoints = createSkierJoints();
   const previousJoints = createSkierJoints();
   const up = new THREE.Vector3(0, 1, 0);
+  const lateral = new THREE.Vector3(0, 0, 1);
   const direction = new THREE.Vector3();
   function segment(object, from, to) {
     direction.subVectors(to, from);
@@ -266,8 +276,9 @@ export function createSkier(scene) {
     object.updateMatrix();
   }
 
-  function interpolateLimb({ top, middle, end }, prior, pieces, alpha) {
+  function interpolateLimb({ top, middle, end }, prior, pieces, alpha, shoulder) {
     top.lerpVectors(prior.top, top, alpha);
+    if (shoulder) top.set(shoulder.x, shoulder.y, top.z);
     middle.lerpVectors(prior.middle, middle, alpha);
     end.lerpVectors(prior.end, end, alpha);
     segment(pieces[0], top, middle);
@@ -296,6 +307,12 @@ export function createSkier(scene) {
     upper.scale.y = direction.length() / 0.49;
     head.position.lerpVectors(previousJoints.head, currentJoints.head, alpha);
     head.rotation.z = Math.atan2(head.position.y - shoulders.y, head.position.x - shoulders.x) - Math.PI / 2;
+    const bodyTurn = track && jointBlend ? bodyContact(root.position, track, jointBlend) : 0;
+    if (bodyTurn) {
+      shoulders.sub(upper.position).applyAxisAngle(lateral, bodyTurn).add(upper.position);
+      head.position.sub(upper.position).applyAxisAngle(lateral, bodyTurn).add(upper.position);
+      upper.rotation.z += bodyTurn;
+    }
     for (const [index, ski] of skis.entries()) {
       const pitchField = index ? 'secondSurfaceAngle' : 'firstSurfaceAngle';
       const yawField = index ? 'secondYaw' : 'yaw';
@@ -303,7 +320,7 @@ export function createSkier(scene) {
       const yaw = lerp(previousAnimation[yawField], animation[yawField]);
       setSkiDirection(ski, pitch, yaw, index === 0 ? -1 : 1);
       interpolateLimb(currentJoints.legs[index], previousJoints.legs[index], legs[index], alpha);
-      interpolateLimb(currentJoints.arms[index], previousJoints.arms[index], arms[index], alpha);
+      interpolateLimb(currentJoints.arms[index], previousJoints.arms[index], arms[index], alpha, shoulders);
       ski.position.copy(currentJoints.legs[index].end);
       if (track && jointBlend) skiContact[index](root.position, track, jointBlend);
     }

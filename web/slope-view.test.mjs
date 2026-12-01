@@ -41,7 +41,9 @@ for (const [hill, missedTakeoff] of [[hills[0], true], [defaultHill, false], [hi
             assert.ok(vertex.y >= track.topAt(vertex.x), `tick ${run.state.tick}, interpolation ${alpha}`);
           }
         });
-        for (const side of ['left', 'right']) {
+        for (const [side, width] of [['left', -0.22], ['right', 0.22]]) {
+          const shoulder = scene.getObjectByName('upper-body').localToWorld(new Vector3(0, 0.49, width));
+          assert.ok(point(side + '-upper-arm', -0.5).distanceTo(shoulder) < 1e-10);
           assert.ok(point(side + '-thigh', 0.5).distanceTo(point(side + '-shin', -0.5)) < 1e-10);
           assert.ok(point(side + '-upper-arm', 0.5).distanceTo(point(side + '-forearm', -0.5)) < 1e-10);
           assert.ok(point(side + '-shin', 0.5).distanceTo(point(side + '-ski')) < 1e-10);

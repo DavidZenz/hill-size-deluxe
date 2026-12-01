@@ -1,14 +1,12 @@
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 
-// The fall pose can use the actual paint clearance with a small allowance
-// for the separate track and inrun marking tessellations.
-const clearanceAt = blend => 0.04 - 0.012 * blend;
+// Painted lines sit above the snow. Only meshes that can reach them need
+// the extra clearance, including the difference in their tessellation.
+const clearanceAt = (blend, painted = false) => MathUtils.lerp(0.04, painted ? 0.028 : 0.003, blend);
 
-// Pivot a rigid ski only when its saved pitch lifts the binding beyond the
-// clearance needed by the connected shin and the ski resting on the slope.
-export function createSkiContact(ski, shin) {
+function localVertices(group) {
   const points = new Map();
-  for (const mesh of ski.children) {
+  for (const mesh of group.children) {
     mesh.updateMatrix();
     const positions = mesh.geometry.getAttribute('position');
     for (let index = 0; index < positions.count; index++) {
@@ -16,7 +14,14 @@ export function createSkiContact(ski, shin) {
       points.set(point.toArray().join(','), point);
     }
   }
-  const corners = [...points.values()];
+  return [...points.values()];
+}
+
+// Fit the rigid ski to the clearance shared by the blade and shin, and
+// keep the tip near its saved height where that clearance allows it.
+export function createSkiContact(ski, shin) {
+  const corners = localVertices(ski);
+  const tipReach = Math.max(...corners.map(point => point.x));
   const shinPositions = shin.geometry.getAttribute('position');
   const bindingRing = [];
   for (let index = 0; index < shinPositions.count; index++) {
@@ -42,14 +47,34 @@ export function createSkiContact(ski, shin) {
       return rise;
     };
     const desiredLift = liftAt(desiredPitch);
-    if (desiredLift <= 0.002) return;
-    const surfacePitch = Math.atan(track.slopeAt(bindingX) * facingX);
-    let targetLift = liftAt(surfacePitch);
-    if (desiredLift <= targetLift + 0.002) return;
+    let shinLift = 0;
     for (const point of bindingRing) {
       vertex.copy(point).applyMatrix4(shin.matrix).add(origin);
-      targetLift = Math.max(targetLift, track.topAt(vertex.x) + clearance - vertex.y);
+      shinLift = Math.max(shinLift, track.topAt(vertex.x) + clearance - vertex.y);
     }
+
+    if (shinLift > desiredLift + 0.002) {
+      // The leg must lift the binding, but the rigid ski can keep its tip
+      // closer to the original height while there is room beneath the blade.
+      const tipHeight = pitch => bindingY + tipReach * Math.sin(pitch)
+        - track.topAt(bindingX + tipReach * facingX * Math.cos(pitch));
+      const target = Math.max(clearance, tipHeight(desiredPitch));
+      const limit = Math.max(-Math.PI / 2, desiredPitch - 0.35);
+      let low = 0, high = 1;
+      for (let iteration = 0; iteration < 10; iteration++) {
+        const middle = (low + high) / 2;
+        const pitch = MathUtils.lerp(desiredPitch, limit, middle);
+        if (liftAt(pitch) <= shinLift && tipHeight(pitch) + shinLift >= target) low = middle;
+        else high = middle;
+      }
+      const shinBlend = MathUtils.smoothstep(shinLift - desiredLift, 0.002, 0.02);
+      ski.rotation.z = MathUtils.lerp(desiredPitch, limit, low * blend * shinBlend);
+      return;
+    }
+
+    if (desiredLift <= 0.002) return;
+    const surfacePitch = Math.atan(track.slopeAt(bindingX) * facingX);
+    const targetLift = Math.max(liftAt(surfacePitch), shinLift);
     if (desiredLift <= targetLift + 0.002) return;
 
     // Keep the closest tilt along the path toward the snow. The final clearance
@@ -62,6 +87,73 @@ export function createSkiContact(ski, shin) {
       else high = middle;
     }
     ski.rotation.z = desiredPitch + (surfacePitch - desiredPitch) * high * blend;
+  };
+}
+
+// Let the torso turn about the hip when the helmet would otherwise pull the
+// whole torso up during a head-first rebound.
+export function createBodyContact(torso, head) {
+  const headVertices = localVertices(head);
+  const torsoVertices = localVertices(torso);
+  const headPoints = headVertices.map(() => new Vector3());
+  const torsoPoints = torsoVertices.map(() => new Vector3());
+
+  return (origin, track, blend) => {
+    const margin = clearanceAt(blend);
+    const hipX = origin.x + torso.position.x;
+    const hipY = origin.y + torso.position.y;
+    const x = head.position.x - torso.position.x;
+    const y = head.position.y - torso.position.y;
+    const reach = Math.hypot(x, y);
+    if (!reach) return 0;
+    head.updateMatrix();
+    for (const [index, point] of headVertices.entries()) {
+      headPoints[index].copy(point).applyMatrix4(head.matrix).sub(torso.position);
+    }
+    const helmetLift = (dx, dy) => {
+      let rise = 0;
+      for (const point of headPoints) {
+        rise = Math.max(rise, track.topAt(hipX + point.x + dx) + margin - (hipY + point.y + dy));
+      }
+      return rise;
+    };
+    const headLift = helmetLift(0, 0);
+    if (headLift <= 0) return 0;
+    torso.updateMatrix();
+    for (const [index, point] of torsoVertices.entries()) {
+      torsoPoints[index].copy(point).applyMatrix4(torso.matrix).sub(torso.position);
+    }
+    const torsoLift = (c, s) => {
+      let rise = 0;
+      for (const point of torsoPoints) {
+        rise = Math.max(rise, track.topAt(hipX + c * point.x - s * point.y) + margin
+          - (hipY + s * point.x + c * point.y));
+      }
+      return rise;
+    };
+    const extra = headLift - torsoLift(1, 0);
+    if (extra <= 0) return 0;
+    const slope = track.slopeAt(hipX);
+    const lever = (x + slope * y) / (reach * Math.hypot(1, slope));
+    // The lever tends to zero when the body points into the slope's normal.
+    // That keeps the response continuous as the head crosses under the hip.
+    const limit = Math.PI / 5 * lever * MathUtils.smoothstep(extra, 0, 0.12) * blend;
+    if (Math.abs(limit) < 0.001) return 0;
+    const stillSupportedByHead = angle => {
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const rise = helmetLift(c * x - s * y - x, s * x + c * y - y);
+      return rise > 0 && rise >= torsoLift(c, s);
+    };
+    if (stillSupportedByHead(limit)) return limit;
+    // Stop when the torso takes the load, before any further bend would
+    // pull the helmet back up off the snow.
+    let low = 0, high = 1;
+    for (let iteration = 0; iteration < 6; iteration++) {
+      const middle = (low + high) / 2;
+      if (stillSupportedByHead(middle * limit)) low = middle;
+      else high = middle;
+    }
+    return low * limit;
   };
 }
 
@@ -139,7 +231,6 @@ export function createSnowClearance(root, supports, segments) {
 
   return (track, jointBlend) => {
     if (!track) return;
-    const clearance = clearanceAt(jointBlend);
     lift.fill(0);
     crossings.length = 0;
     root.updateMatrixWorld(true);
@@ -147,12 +238,19 @@ export function createSnowClearance(root, supports, segments) {
     for (const part of parts) {
       const { mesh, from, to, positions, points } = part;
       let minX = Infinity, maxX = -Infinity;
+      let minZ = Infinity, maxZ = -Infinity;
       for (let index = 0; index < points.length; index++) {
         const point = points[index].fromBufferAttribute(positions, index).applyMatrix4(mesh.matrixWorld);
-        const support = jointBlend && positions.getY(index) > 0 ? to : from;
-        lift[support] = Math.max(lift[support], track.topAt(point.x) + clearance - point.y);
         minX = Math.min(minX, point.x);
         maxX = Math.max(maxX, point.x);
+        minZ = Math.min(minZ, point.z);
+        maxZ = Math.max(maxZ, point.z);
+      }
+      const clearance = clearanceAt(jointBlend, track.reachesPaint(minX, maxX, minZ, maxZ));
+      for (let index = 0; index < points.length; index++) {
+        const point = points[index];
+        const support = jointBlend && positions.getY(index) > 0 ? to : from;
+        lift[support] = Math.max(lift[support], track.topAt(point.x) + clearance - point.y);
       }
       // Skip interior edges when the entire mesh fits within one planar strip.
       const lip = track.inrun.max;
