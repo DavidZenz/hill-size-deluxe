@@ -194,6 +194,31 @@ for (const [type, name, makeProbe] of fallProbes) {
   });
 }
 
+test('Russia K200 DOS ski pitch advances through the inrun lip in small increments', () => {
+  const { rows, columns, lipTick } = JSON.parse(readFileSync(new URL('./fixtures/russia-k200-lip-dos.json', import.meta.url)));
+  const samples = rows.map(row => Object.fromEntries(columns.map((field, index) => [field, row[index]])));
+  for (const [index, frame] of samples.entries()) {
+    assert.equal(frame.tick, samples[0].tick + index);
+    for (const point of [frame.tail1, frame.tip1, frame.tail2, frame.tip2]) {
+      const [, height, lateral, pixel] = point;
+      const projected = (heightAnchor - pixel) / heightScale + frame.drawOffsetHeight + 0.5 * lateral;
+      assert.ok(Math.abs(height - projected) <= 0.5 / heightScale + 1e-8);
+    }
+  }
+  const release = samples.findIndex(frame => frame.tick === lipTick);
+  const [before, crossing, after] = samples.slice(release - 1, release + 2);
+  assert.ok(before.offsetFromLip < 0 && crossing.offsetFromLip > 0);
+  assert.deepEqual([before.airborne, crossing.airborne, after.airborne], [0, 1, 1]);
+  function pitch(tail, tip) {
+    return Math.atan2(tip[1] - tail[1], Math.hypot(tip[0] - tail[0], tip[2] - tail[2]));
+  }
+  for (const side of [1, 2]) {
+    const [ground, air, next] = [before, crossing, after].map(frame => pitch(frame['tail' + side], frame['tip' + side]));
+    assert.ok(ground - air > 0.005 && ground - air < 0.006);
+    assert.ok(air - next > 0.005 && air - next < 0.006);
+  }
+});
+
 test('Finland rebounds preserve smooth body and ski heights between the DOS frames', () => {
   const columns = Object.fromEntries(dosHeights.columns.map((key, index) => [key, index]));
   const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
