@@ -194,8 +194,7 @@ for (const [type, name, makeProbe] of fallProbes) {
   });
 }
 
-test('Russia K200 DOS ski pitch advances through the inrun lip in small increments', () => {
-  const { rows, columns, lipTick } = JSON.parse(readFileSync(new URL('./fixtures/russia-k200-lip-dos.json', import.meta.url)));
+function readLipSamples(rows, columns, lipTick) {
   const samples = rows.map(row => Object.fromEntries(columns.map((field, index) => [field, row[index]])));
   for (const [index, frame] of samples.entries()) {
     assert.equal(frame.tick, samples[0].tick + index);
@@ -208,14 +207,42 @@ test('Russia K200 DOS ski pitch advances through the inrun lip in small incremen
   const release = samples.findIndex(frame => frame.tick === lipTick);
   const [before, crossing, after] = samples.slice(release - 1, release + 2);
   assert.ok(before.offsetFromLip < 0 && crossing.offsetFromLip > 0);
+  return [before, crossing, after];
+}
+
+function skiPitch(tail, tip) {
+  return Math.atan2(tip[1] - tail[1], Math.hypot(tip[0] - tail[0], tip[2] - tail[2]));
+}
+
+test('Russia K200 DOS ski pitch advances through the inrun lip in small increments', () => {
+  const { rows, columns, lipTick } = JSON.parse(readFileSync(new URL('./fixtures/russia-k200-lip-dos.json', import.meta.url)));
+  const [before, crossing, after] = readLipSamples(rows, columns, lipTick);
   assert.deepEqual([before.airborne, crossing.airborne, after.airborne], [0, 1, 1]);
-  function pitch(tail, tip) {
-    return Math.atan2(tip[1] - tail[1], Math.hypot(tip[0] - tail[0], tip[2] - tail[2]));
-  }
   for (const side of [1, 2]) {
-    const [ground, air, next] = [before, crossing, after].map(frame => pitch(frame['tail' + side], frame['tip' + side]));
+    const [ground, air, next] = [before, crossing, after].map(frame => skiPitch(frame['tail' + side], frame['tip' + side]));
     assert.ok(ground - air > 0.005 && ground - air < 0.006);
     assert.ok(air - next > 0.005 && air - next < 0.006);
+  }
+});
+
+test('the other 31 DOS hills show small ski pitch changes on the lip-crossing tick', () => {
+  const archive = new URL('./fixtures/dos-early-fall-lips.json.gz', import.meta.url);
+  const { cases, columns } = JSON.parse(gunzipSync(readFileSync(archive)));
+  assert.equal(new Set(cases.map(item => item.hillId)).size, 31);
+  assert.ok(cases.every(item => item.hillId !== 30));
+  for (const { k, rows, lipTick, contactTick } of cases) {
+    assert.equal(rows.length, 13);
+    assert.ok(contactTick < lipTick);
+    const [before, crossing] = readLipSamples(rows, columns, lipTick);
+    for (const side of [1, 2]) {
+      const pitch = frame => skiPitch(frame['tail' + side], frame['tip' + side]);
+      const change = (pitch(crossing) - pitch(before)) * 180 / Math.PI;
+      assert.ok(Math.abs(change) < 1.25, `DOS K${k}, ski ${side}, pitch step ${change}`);
+      if (k === 60) {
+        assert.deepEqual([before.airborne, crossing.airborne], [0, 1]);
+        assert.ok(change < -0.8 && change > -0.82);
+      }
+    }
   }
 });
 
