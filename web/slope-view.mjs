@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { setCameraProjection, setCameraTargets } from './jump-camera.mjs';
 import { createSkierJoints, positionSkierJoints, setSkiDirection } from './skier-pose.mjs';
+import { createSnowClearance } from './snow-clearance.mjs';
 
 const { MathUtils } = THREE;
 const clamp = MathUtils.clamp;
@@ -221,27 +222,37 @@ export function createSkier(scene) {
   const segments = (geometry, first, second) => ['left', 'right'].map(side => [first, second].map(name => {
     const piece = mesh(geometry, outfit, root);
     piece.name = side + '-' + name;
+    piece.matrixAutoUpdate = false;
     return piece;
   }));
   const legs = segments(legGeometry, 'thigh', 'shin');
   const arms = segments(armGeometry, 'upper-arm', 'forearm');
   for (const part of [torso, helmetMesh, mask, ...arms.flat(), ...legs.flat()]) part.layers.set(skierBodyLayer);
+  const core = 0;
+  const supports = [[upper, head], ...skis.map(ski => [ski])];
+  const links = skis.flatMap((_, side) => {
+    const boot = side + 1;
+    const knee = supports.push([]) - 1;
+    const elbow = supports.push([]) - 1;
+    const hand = supports.push([]) - 1;
+    const [thigh, shin] = legs[side];
+    const [upperArm, forearm] = arms[side];
+    return [
+      { mesh: thigh, from: core, to: knee }, { mesh: shin, from: knee, to: boot },
+      { mesh: upperArm, from: core, to: elbow }, { mesh: forearm, from: elbow, to: hand },
+    ];
+  });
+  const clearSnow = createSnowClearance(root, supports, links);
   const currentJoints = createSkierJoints();
   const previousJoints = createSkierJoints();
   const up = new THREE.Vector3(0, 1, 0);
   const direction = new THREE.Vector3();
-  const vertex = new THREE.Vector3();
-  const triangle = Array.from({ length: 3 }, () => new THREE.Vector3());
-  const renderedParts = [];
-  root.traverse(part => {
-    if (part.isMesh) renderedParts.push(part);
-  });
-
   function segment(object, from, to) {
     direction.subVectors(to, from);
     object.position.copy(from).addScaledVector(direction, 0.5);
     object.scale.y = direction.length();
     object.quaternion.setFromUnitVectors(up, direction.normalize());
+    object.updateMatrix();
   }
 
   function interpolateLimb({ top, middle, end }, prior, pieces, alpha) {
@@ -250,50 +261,6 @@ export function createSkier(scene) {
     end.lerpVectors(prior.end, end, alpha);
     segment(pieces[0], top, middle);
     segment(pieces[1], middle, end);
-  }
-
-  function lowestLipCrossing(part, vertices, lipX) {
-    const indices = part.geometry.index;
-    let lowest = Infinity;
-    for (let start = 0; start < (indices?.count ?? vertices.count); start += 3) {
-      for (let corner = 0; corner < 3; corner++) {
-        const index = indices ? indices.getX(start + corner) : start + corner;
-        triangle[corner].fromBufferAttribute(vertices, index).applyMatrix4(part.matrixWorld);
-      }
-      for (let corner = 0; corner < 3; corner++) {
-        const a = triangle[corner];
-        const b = triangle[(corner + 1) % 3];
-        if ((a.x <= lipX) === (b.x <= lipX)) continue;
-        const fraction = (lipX - a.x) / (b.x - a.x);
-        lowest = Math.min(lowest, MathUtils.lerp(a.y, b.y, fraction));
-      }
-    }
-    return lowest;
-  }
-
-  function clearSnow(track) {
-    root.updateMatrixWorld(true);
-    const clearance = 0.04;
-    const lipX = track.inrun.max;
-    const lipHeight = track.topAt(lipX);
-    let lift = 0;
-    for (const part of renderedParts) {
-      const vertices = part.geometry.getAttribute('position');
-      let minX = Infinity;
-      let maxX = -Infinity;
-      for (let index = 0; index < vertices.count; index++) {
-        vertex.fromBufferAttribute(vertices, index).applyMatrix4(part.matrixWorld);
-        // Allow for the painted stripe and the snow between the ski vertices.
-        lift = Math.max(lift, track.topAt(vertex.x) + clearance - vertex.y);
-        minX = Math.min(minX, vertex.x);
-        maxX = Math.max(maxX, vertex.x);
-      }
-      // A face can cross the drop at the lip even when all its vertices clear the track.
-      if (minX <= lipX && maxX > lipX) {
-        lift = Math.max(lift, lipHeight + clearance - lowestLipCrossing(part, vertices, lipX));
-      }
-    }
-    root.position.y += lift;
   }
 
   return (state, previous, alpha, track, eyes) => {
@@ -323,7 +290,10 @@ export function createSkier(scene) {
       interpolateLimb(currentJoints.arms[index], previousJoints.arms[index], arms[index], alpha);
       ski.position.copy(currentJoints.legs[index].end);
     }
-    clearSnow(track);
+    // Both clearance solutions are safe. Interpolate them over the contact
+    // tick so switching from a common lift to individual joints stays continuous.
+    const jointBlend = previousAnimation.impact?.fallType ? 1 : animation.impact?.fallType ? alpha : 0;
+    clearSnow(track, jointBlend);
     if (eyes) head.localToWorld(eyes.set(0.13, 0.02, 0));
   };
 }

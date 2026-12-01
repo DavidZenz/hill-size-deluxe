@@ -997,3 +997,13 @@ The browser uses signed ski yaw and carries the measured joint targets and rates
 The Finland distances remain **109.25 m** on tick **693** and **54.59 m** on tick **529**. Chromium played a clean landing and a fall on Raven Ridge K105 through full stop and switched between Classic and First person during playback. All **564 tests** passed and the production build succeeded.
 
 For a fresh capture, add `--skier-pose --through-rollout --frame-samples` to the [DOS capture driver](reference-capture.cjs). Add `--one-button` to capture the fall.
+
+### Rendered height during a fall
+
+The Finland K105 one-button fall supplied **255** sampled draws after contact. The capture reads the final skier projection at EXE `0x234d1` after the playfield draw, including the camera tracking offset. The comparison converts the DOS screen rows to heights relative to the reference slope at each landmark. A native screen row resolves about **0.086 game units per pixel**. [Screen observations](fixtures/finland-k105-fall-screen-y-dos.json.gz) · [Height regression](skier-pose.test.mjs)
+
+The previous renderer raised the whole model to clear its deepest point. Clearance now moves the torso and head, each ski, and the limb joints according to their own contact. The knee, elbow, and boot connections stay attached. The clearance check includes triangle edges at every track segment boundary and at the takeoff lip. The model still receives the clearance needed for its solid parts when the corresponding DOS landmarks fall below the snow.
+
+Across the captured draws, average absolute height error fell from **0.52 to 0.35** at the hip and from **0.49–0.50 to 0.25–0.27** at the ski tips. On tick **681**, DOS draws the hip approximately **0.96** units above the slope. The browser now draws it at **0.99**, down from **1.94**. The all-hill sweep checked **236,541** poses across **96 falls**, including tick endpoints and midpoints. Every body and ski mesh cleared the rendered slope. All **565 tests** and the production build passed.
+
+The capture driver includes the projection fields with `--skier-pose`. Use completed playfield draws after EXE `0x15447` for the skier's final screen coordinates.

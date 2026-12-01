@@ -81,6 +81,7 @@ const posePoints = {
   tail1: 0x4406, tail2: 0x441e, tip1: 0x4412, tip2: 0x442a,
 };
 const poseFields = [
+  ['draw_offset_height', 0x4cea],
   ...Object.entries({
     lean: 0x52e0, leg1Side: 0x52cc, leg2Side: 0x52f8, headPitch: 0x52d4,
     arm1Pitch: 0x52d8, arm2Pitch: 0x5304, arm1Side: 0x52dc, arm2Side: 0x5308,
@@ -88,6 +89,8 @@ const poseFields = [
   }),
   ...Object.entries(posePoints).flatMap(([point, address]) =>
     ['lateral', 'forward', 'height'].map((axis, index) => [point + '_' + axis, address + 4 * index])),
+  ...Object.entries(posePoints).map(([point, address]) =>
+    [point + '_screen_y', 0x4500 + 4 * ((address - 0x43fa) / 12), 'i16']),
 ];
 
 // The headings' yellow glyphs identify each menu independently of CPU speed.

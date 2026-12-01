@@ -13,6 +13,7 @@ import { makeSingleButtonTakeoffProbe } from './replay.mjs';
 
 const archive = new URL('./fixtures/finland-k105-skier-pose-dos.json.gz', import.meta.url);
 const { columns, cases, replaySha256 } = JSON.parse(gunzipSync(readFileSync(archive)));
+const heightArchive = new URL('./fixtures/finland-k105-fall-screen-y-dos.json.gz', import.meta.url);
 const replay = readFileSync(new URL('../EXAMPLE.RPL', import.meta.url));
 assert.equal(createHash('sha256').update(replay).digest('hex'), replaySha256);
 
@@ -33,6 +34,64 @@ function* completeReplay(bytes) {
   }
 }
 
+test('fall clearance brings the rendered body and skis closer to the native screen heights', () => {
+  const { samples, points } = JSON.parse(gunzipSync(readFileSync(heightArchive)));
+  const screen = new Map(samples.map(([tick, offset, ...pixels]) => [tick, { offset, pixels }]));
+  const scale = 14 * 200 / 240;
+  const anchor = 87;
+  const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
+  const scene = new Group();
+  const place = createSkier(scene);
+  const objectNames = ['upper-body', 'head', 'left-ski', 'right-ski', 'left-ski', 'right-ski'];
+  const totals = points.map(() => ({ split: 0, uniform: 0, measured: 0 }));
+  const withoutFall = frame => ({ ...frame, animation: { ...frame.animation, impact: null } });
+  let previous;
+  let checked = 0;
+  for (const frame of completeReplay(makeSingleButtonTakeoffProbe(replay))) {
+    const observed = screen.get(frame.tick);
+    if (observed) {
+      const row = cases.fall.rows[frame.tick - 2];
+      const point = name => new Vector3(...['forward', 'height', 'lateral'].map(axis =>
+        row[columns.indexOf(name + '_' + axis)]));
+      const expected = observed.pixels.map((pixel, index) => {
+        if (pixel === null) return null;
+        const { x, y, z } = point(points[index]);
+        // Reverse the native screen conversion at EXE 0x23523. Its rounded
+        // Y is quantized to one pixel, and its camera and lateral shift are known.
+        const localHeight = (anchor - pixel) / scale + observed.offset + 0.5 * z;
+        assert.ok(Math.abs(localHeight - y) <= 0.5 / scale + 1e-8);
+        return frame.motion.height + localHeight - finlandK105.landingHeight(frame.motion.x + x);
+      });
+      const rendered = () => objectNames.map((name, index) => {
+        const reach = index >= 4 ? point(points[index]).distanceTo(point(points[index - 2])) : 0;
+        const position = scene.getObjectByName(name).localToWorld(new Vector3(reach, 0, 0));
+        return position.y - track.topAt(position.x);
+      });
+      place(withoutFall(frame), withoutFall(previous), 1, track);
+      const uniform = rendered();
+      place(frame, previous, 1, track);
+      const split = rendered();
+      for (const [index, target] of expected.entries()) {
+        if (target === null) continue;
+        assert.ok(split[index] <= uniform[index] + 1e-8, `tick ${frame.tick}, ${points[index]} rose`);
+        totals[index].split += Math.abs(split[index] - target);
+        totals[index].uniform += Math.abs(uniform[index] - target);
+        totals[index].measured++;
+      }
+      if (frame.tick === 681) {
+        assert.ok(Math.abs(split[0] - expected[0]) < 0.06);
+        assert.ok(uniform[0] - split[0] > 0.9);
+      }
+      checked++;
+    }
+    previous = frame;
+  }
+  assert.equal(checked, samples.length);
+  for (const [index, { split, uniform, measured }] of totals.entries()) {
+    assert.ok(measured > 100 && split < uniform * 0.85, `${points[index]} error ${split / measured} vs ${uniform / measured}`);
+  }
+});
+
 for (const [name, bytes] of [['clean', replay], ['fall', makeSingleButtonTakeoffProbe(replay)]]) {
   test(`Finland ${name} renders the DOS ski directions and body joints through full stop`, () => {
     const { rows, contactTick, stopTick } = cases[name];
@@ -45,10 +104,8 @@ for (const [name, bytes] of [['clean', replay], ['fall', makeSingleButtonTakeoff
 
     const scene = new Group();
     const place = createSkier(scene);
-    const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
     const root = scene.children[0];
-    // Compare relative landmarks. The independent model has its own mesh
-    // thickness and receives a whole-model correction for snow clearance.
+    // Compare the source pose before applying the rendered snow contact.
     const point = (object, x = 0, y = 0) =>
       scene.getObjectByName(object).localToWorld(new Vector3(x, y, 0)).sub(root.position);
     let previous;
@@ -72,7 +129,7 @@ for (const [name, bytes] of [['clean', replay], ['fall', makeSingleButtonTakeoff
         }
         assert.deepEqual([motion.x, motion.height, Number(motion.airborne), frame.phase],
           [row.x, row.height, row.airborne, row.phase], `tick ${frame.tick}, motion`);
-        place(frame, previous ?? frame, 1, track);
+        place(frame, previous ?? frame, 1);
         check('hip', point('upper-body'));
         check('shoulder', point('upper-body', 0, 0.49));
         check('head', point('head'));

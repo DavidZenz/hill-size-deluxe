@@ -26,6 +26,7 @@ for (const [hill, missedTakeoff] of [[hills[0], true], [defaultHill, false], [hi
     const place = createSkier(scene);
     const track = createSnowTrack(hill);
     const vertex = new Vector3();
+    const point = (name, y = 0) => scene.getObjectByName(name).localToWorld(new Vector3(0, y, 0));
     let sawRebound = false;
     simulateFall(hill, missedTakeoff, run => {
       sawRebound ||= run.state.motion.airborne;
@@ -40,6 +41,11 @@ for (const [hill, missedTakeoff] of [[hills[0], true], [defaultHill, false], [hi
             assert.ok(vertex.y >= track.topAt(vertex.x), `tick ${run.state.tick}, interpolation ${alpha}`);
           }
         });
+        for (const side of ['left', 'right']) {
+          assert.ok(point(side + '-thigh', 0.5).distanceTo(point(side + '-shin', -0.5)) < 1e-10);
+          assert.ok(point(side + '-upper-arm', 0.5).distanceTo(point(side + '-forearm', -0.5)) < 1e-10);
+          assert.ok(point(side + '-shin', 0.5).distanceTo(point(side + '-ski')) < 1e-10);
+        }
       }
     });
     assert.ok(sawRebound);
@@ -49,7 +55,6 @@ for (const [hill, missedTakeoff] of [[hills[0], true], [defaultHill, false], [hi
 test('a tumble drives the torso and both skis from independent interpolated joint values', () => {
   const scene = new Group();
   const place = createSkier(scene);
-  const track = createSnowTrack(defaultHill);
   const root = scene.children[0];
   const torso = scene.getObjectByName('upper-body');
   const skis = ['left-ski', 'right-ski'].map(name => scene.getObjectByName(name));
@@ -62,11 +67,11 @@ test('a tumble drives the torso and both skis from independent interpolated join
     const { animation } = state;
     const before = previous.animation;
     if (Math.abs(animation.yaw - animation.secondYaw) < 0.05) return;
-    place(state, previous, 0, track);
+    place(state, previous, 0);
     const first = bodyPoints();
-    place(state, previous, 1, track);
+    place(state, previous, 1);
     const last = bodyPoints();
-    place(state, previous, 0.5, track);
+    place(state, previous, 0.5);
     for (const [index, actual] of bodyPoints().entries()) {
       assert.ok(actual.distanceTo(first[index].lerp(last[index], 0.5)) < 0.0001);
     }
