@@ -1,6 +1,69 @@
 import { Vector3 } from 'three';
 
-const clearance = 0.04;
+// The fall pose can use the actual paint clearance with a small allowance
+// for the separate track and inrun marking tessellations.
+const clearanceAt = blend => 0.04 - 0.012 * blend;
+
+// Pivot a rigid ski only when its saved pitch lifts the binding beyond the
+// clearance needed by the connected shin and the ski resting on the slope.
+export function createSkiContact(ski, shin) {
+  const points = new Map();
+  for (const mesh of ski.children) {
+    mesh.updateMatrix();
+    const positions = mesh.geometry.getAttribute('position');
+    for (let index = 0; index < positions.count; index++) {
+      const point = new Vector3().fromBufferAttribute(positions, index).applyMatrix4(mesh.matrix);
+      points.set(point.toArray().join(','), point);
+    }
+  }
+  const corners = [...points.values()];
+  const shinPositions = shin.geometry.getAttribute('position');
+  const bindingRing = [];
+  for (let index = 0; index < shinPositions.count; index++) {
+    if (shinPositions.getY(index) > 0) bindingRing.push(new Vector3().fromBufferAttribute(shinPositions, index));
+  }
+  const vertex = new Vector3();
+
+  return (origin, track, blend) => {
+    const clearance = clearanceAt(blend);
+    const bindingX = origin.x + ski.position.x;
+    const bindingY = origin.y + ski.position.y;
+    const facingX = Math.cos(ski.rotation.y);
+    const facingZ = Math.sin(ski.rotation.y);
+    const desiredPitch = ski.rotation.z;
+    const liftAt = pitch => {
+      const c = Math.cos(pitch), s = Math.sin(pitch);
+      let rise = 0;
+      for (const { x, y, z } of corners) {
+        const px = bindingX + facingX * (c * x - s * y) + facingZ * z;
+        const py = bindingY + s * x + c * y;
+        rise = Math.max(rise, track.topAt(px) + clearance - py);
+      }
+      return rise;
+    };
+    const desiredLift = liftAt(desiredPitch);
+    if (desiredLift <= 0.002) return;
+    const surfacePitch = Math.atan(track.slopeAt(bindingX) * facingX);
+    let targetLift = liftAt(surfacePitch);
+    if (desiredLift <= targetLift + 0.002) return;
+    for (const point of bindingRing) {
+      vertex.copy(point).applyMatrix4(shin.matrix).add(origin);
+      targetLift = Math.max(targetLift, track.topAt(vertex.x) + clearance - vertex.y);
+    }
+    if (desiredLift <= targetLift + 0.002) return;
+
+    // Keep the closest tilt along the path toward the snow. The final clearance
+    // pass still checks exact mesh edges where the slope changes or drops away.
+    let low = 0, high = 1;
+    for (let iteration = 0; iteration < 10; iteration++) {
+      const middle = (low + high) / 2;
+      const pitch = desiredPitch + (surfacePitch - desiredPitch) * middle;
+      if (liftAt(pitch) > targetLift + 0.002) low = middle;
+      else high = middle;
+    }
+    ski.rotation.z = desiredPitch + (surfacePitch - desiredPitch) * high * blend;
+  };
+}
 
 function meshEdges(geometry) {
   const { index } = geometry;
@@ -47,7 +110,7 @@ export function createSnowClearance(root, supports, segments) {
   const lift = new Float64Array(supports.length);
   const crossings = [];
 
-  function addCrossings(part, track, sections, jointBlend) {
+  function addCrossings(part, track, sections, jointBlend, clearance) {
     const { points, edges, from, to, positions } = part;
     for (const [first, second] of edges) {
       const a = points[first], b = points[second];
@@ -76,6 +139,7 @@ export function createSnowClearance(root, supports, segments) {
 
   return (track, jointBlend) => {
     if (!track) return;
+    const clearance = clearanceAt(jointBlend);
     lift.fill(0);
     crossings.length = 0;
     root.updateMatrixWorld(true);
@@ -96,7 +160,7 @@ export function createSnowClearance(root, supports, segments) {
       const strips = section.segments / (section.max - section.min);
       if (minX <= lip && maxX > lip
           || Math.floor((minX - section.min) * strips) !== Math.floor((maxX - section.min) * strips)) {
-        addCrossings(part, track, sections, jointBlend);
+        addCrossings(part, track, sections, jointBlend, clearance);
       }
     }
     const uniform = crossings.reduce((highest, [, , , deficit]) => Math.max(highest, deficit), Math.max(...lift));

@@ -9,13 +9,17 @@ import { playFinlandReplay } from './finland-jump.mjs';
 import { finlandK105 } from './finland-k105.mjs';
 import { advanceFinlandFlightStyle, evaluateFinlandJudging } from './finland-judging.mjs';
 import { startFinlandRollout, stepFinlandRollout } from './finland-rollout.mjs';
-import { makeSingleButtonTakeoffProbe } from './replay.mjs';
+import { makeFinlandImpactProbe, makeFinlandStressProbe, makeSingleButtonTakeoffProbe } from './replay.mjs';
 
 const archive = new URL('./fixtures/finland-k105-skier-pose-dos.json.gz', import.meta.url);
 const { columns, cases, replaySha256 } = JSON.parse(gunzipSync(readFileSync(archive)));
 const heightArchive = new URL('./fixtures/finland-k105-fall-screen-y-dos.json.gz', import.meta.url);
+const otherFallsArchive = new URL('./fixtures/finland-k105-other-fall-screen-y-dos.json.gz', import.meta.url);
 const replay = readFileSync(new URL('../EXAMPLE.RPL', import.meta.url));
 assert.equal(createHash('sha256').update(replay).digest('hex'), replaySha256);
+const heightObjects = ['upper-body', 'head', 'left-ski', 'right-ski', 'left-ski', 'right-ski'];
+const heightScale = 14 * 200 / 240;
+const heightAnchor = 87;
 
 function* completeReplay(bytes) {
   let style = { cost: 0, airSeconds: 0, prepSeconds: 0 };
@@ -37,12 +41,9 @@ function* completeReplay(bytes) {
 test('fall clearance brings the rendered body and skis closer to the native screen heights', () => {
   const { samples, points } = JSON.parse(gunzipSync(readFileSync(heightArchive)));
   const screen = new Map(samples.map(([tick, offset, ...pixels]) => [tick, { offset, pixels }]));
-  const scale = 14 * 200 / 240;
-  const anchor = 87;
   const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
   const scene = new Group();
   const place = createSkier(scene);
-  const objectNames = ['upper-body', 'head', 'left-ski', 'right-ski', 'left-ski', 'right-ski'];
   const totals = points.map(() => ({ split: 0, uniform: 0, measured: 0 }));
   const withoutFall = frame => ({ ...frame, animation: { ...frame.animation, impact: null } });
   let previous;
@@ -58,11 +59,11 @@ test('fall clearance brings the rendered body and skis closer to the native scre
         const { x, y, z } = point(points[index]);
         // Reverse the native screen conversion at EXE 0x23523. Its rounded
         // Y is quantized to one pixel, and its camera and lateral shift are known.
-        const localHeight = (anchor - pixel) / scale + observed.offset + 0.5 * z;
-        assert.ok(Math.abs(localHeight - y) <= 0.5 / scale + 1e-8);
+        const localHeight = (heightAnchor - pixel) / heightScale + observed.offset + 0.5 * z;
+        assert.ok(Math.abs(localHeight - y) <= 0.5 / heightScale + 1e-8);
         return frame.motion.height + localHeight - finlandK105.landingHeight(frame.motion.x + x);
       });
-      const rendered = () => objectNames.map((name, index) => {
+      const rendered = () => heightObjects.map((name, index) => {
         const reach = index >= 4 ? point(points[index]).distanceTo(point(points[index - 2])) : 0;
         const position = scene.getObjectByName(name).localToWorld(new Vector3(reach, 0, 0));
         return position.y - track.topAt(position.x);
@@ -73,7 +74,8 @@ test('fall clearance brings the rendered body and skis closer to the native scre
       const split = rendered();
       for (const [index, target] of expected.entries()) {
         if (target === null) continue;
-        assert.ok(split[index] <= uniform[index] + 1e-8, `tick ${frame.tick}, ${points[index]} rose`);
+        // A rigid ski can pivot about its binding once a tip touches the snow.
+        if (index < 4) assert.ok(split[index] <= uniform[index] + 1e-8, `tick ${frame.tick}, ${points[index]} rose`);
         totals[index].split += Math.abs(split[index] - target);
         totals[index].uniform += Math.abs(uniform[index] - target);
         totals[index].measured++;
@@ -91,6 +93,89 @@ test('fall clearance brings the rendered body and skis closer to the native scre
     assert.ok(measured > 100 && split < uniform * 0.85, `${points[index]} error ${split / measured} vs ${uniform / measured}`);
   }
 });
+
+const dosHeights = JSON.parse(gunzipSync(readFileSync(otherFallsArchive)));
+assert.equal(dosHeights.replaySha256, replaySha256);
+for (const [type, name] of [[1, 'impact'], [2, 'landing timing'], [3, 'posture mismatch'], [5, 'missed takeoff']]) {
+  test(`Finland ${name} fall stays closer to DOS heights at touchdown and through rebound`, () => {
+    const bytes = type === 5 ? makeFinlandStressProbe(replay, 'missed-takeoff') : makeFinlandImpactProbe(replay, type);
+    const { rows, contactTick, stopTick, replaySha256: probeSha, eventTicks, baselineError,
+      baselineEventBindingError } = dosHeights.cases[type];
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), probeSha);
+    const events = new Set(eventTicks.flatMap(tick => [tick - 2, tick - 1, tick, tick + 1, tick + 2]));
+    const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
+    const scene = new Group();
+    const place = createSkier(scene);
+    const objects = heightObjects.map(object => scene.getObjectByName(object));
+    const skis = objects.slice(2, 4);
+    const meshes = [];
+    scene.traverse(part => { if (part.isMesh) meshes.push(part); });
+    const vertex = new Vector3();
+    const totals = objects.map(() => 0);
+    const eventTotals = objects.map(() => 0);
+    const actualEvents = [];
+    let eventSamples = 0;
+    let checked = 0;
+    let previous;
+
+    for (const frame of completeReplay(bytes)) {
+      if (frame.tick < contactTick) {
+        previous = frame;
+        continue;
+      }
+      const { motion } = frame;
+      const row = Object.fromEntries(dosHeights.columns.map((key, index) => [key, rows[checked][index]]));
+      const message = `tick ${frame.tick}`;
+      assert.deepEqual([frame.tick, frame.phase, motion.x, motion.height, Number(motion.airborne), Number(motion.releasePending ?? 0)],
+        [row.tick, row.phase, row.x, row.height, row.airborne, row.release_pending], message);
+      if (checked === 0) assert.equal(frame.animation.impact.fallType, type);
+      if (checked === 0 || motion.touchedGround || motion.airborne !== previous.motion.airborne
+          || (motion.releasePending && !previous.motion.releasePending)) actualEvents.push(frame.tick);
+
+      place(frame, previous, 1);
+      const bearings = skis.map(ski => ski.rotation.y);
+      for (const alpha of [0.5, 1]) {
+        place(frame, previous, alpha, track);
+        scene.updateMatrixWorld(true);
+        for (const part of meshes) {
+          const positions = part.geometry.getAttribute('position');
+          for (let index = 0; index < positions.count; index++) {
+            vertex.fromBufferAttribute(positions, index).applyMatrix4(part.matrixWorld);
+            assert.ok(vertex.y >= track.topAt(vertex.x), `${message}, interpolation ${alpha}, ${part.name}`);
+          }
+        }
+      }
+      assert.deepEqual(skis.map(ski => ski.rotation.y), bearings, message);
+
+      const nativePoint = name => new Vector3(row[name + '_forward'], row[name + '_height'], row[name + '_lateral']);
+      const nearEvent = events.has(frame.tick);
+      if (nearEvent) eventSamples++;
+      for (const [index, name] of dosHeights.points.entries()) {
+        const point = nativePoint(name);
+        const height = (heightAnchor - row[name + '_screen_y']) / heightScale + row.draw_offset_height + 0.5 * point.z;
+        assert.ok(Math.abs(height - point.y) <= 0.5 / heightScale + 1e-8, `${message}, ${name}`);
+        const target = row.height + height - finlandK105.landingHeight(row.x + point.x);
+        const reach = index >= 4 ? point.distanceTo(nativePoint(dosHeights.points[index - 2])) : 0;
+        const position = objects[index].localToWorld(vertex.set(reach, 0, 0));
+        const error = Math.abs(position.y - track.topAt(position.x) - target);
+        totals[index] += error;
+        if (nearEvent) eventTotals[index] += error;
+      }
+      checked++;
+      previous = frame;
+    }
+
+    assert.equal(previous.tick, stopTick);
+    assert.equal(checked, rows.length);
+    assert.deepEqual(actualEvents, eventTicks);
+    for (const [index, total] of totals.entries()) {
+      assert.ok(total / checked < baselineError[index], dosHeights.points[index] + ' mean error');
+    }
+    for (const [index, baseline] of baselineEventBindingError.entries()) {
+      assert.ok(eventTotals[index + 2] / eventSamples < baseline * 0.7, `binding ${index + 1} near contact or rebound`);
+    }
+  });
+}
 
 for (const [name, bytes] of [['clean', replay], ['fall', makeSingleButtonTakeoffProbe(replay)]]) {
   test(`Finland ${name} renders the DOS ski directions and body joints through full stop`, () => {

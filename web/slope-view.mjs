@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { setCameraProjection, setCameraTargets } from './jump-camera.mjs';
 import { createSkierJoints, positionSkierJoints, setSkiDirection } from './skier-pose.mjs';
-import { createSnowClearance } from './snow-clearance.mjs';
+import { createSkiContact, createSnowClearance } from './snow-clearance.mjs';
 
 const { MathUtils } = THREE;
 const clamp = MathUtils.clamp;
@@ -124,6 +124,7 @@ function createTrees(group, random, hill, groundHeight) {
 }
 
 function trackSection(min, max, segments, height) {
+  const step = (max - min) / segments;
   const heights = Float32Array.from({ length: segments + 1 }, (_, index) =>
     height(MathUtils.lerp(min, max, index / segments)));
   return {
@@ -133,14 +134,23 @@ function trackSection(min, max, segments, height) {
       const index = Math.min(segments - 1, Math.floor(position));
       return MathUtils.lerp(heights[index], heights[index + 1], position - index);
     },
+    slopeAt(x) {
+      const index = clamp(Math.floor((x - min) / step), 0, segments - 1);
+      return (heights[index + 1] - heights[index]) / step;
+    },
   };
 }
 
 export function createSnowTrack(hill) {
   const { takeoffX, inrunHeight, landingHeight } = hill.geometry;
-  const inrun = trackSection(-2, takeoffX, 153, x => inrunHeight(x) + 0.13);
-  const landing = trackSection(takeoffX, hill.finishX, 270, x => landingHeight(x) + 0.125);
-  return { inrun, landing, topAt: x => (x <= takeoffX ? inrun : landing).topAt(x) };
+  const inrunOffset = 0.13, landingOffset = 0.125;
+  const inrun = trackSection(-2, takeoffX, 153, x => inrunHeight(x) + inrunOffset);
+  const landing = trackSection(takeoffX, hill.finishX, 270, x => landingHeight(x) + landingOffset);
+  const sectionAt = x => x <= takeoffX ? inrun : landing;
+  return {
+    inrun, landing, topAt: x => sectionAt(x).topAt(x), slopeAt: x => sectionAt(x).slopeAt(x),
+    renderOffsetAt: x => x <= takeoffX ? inrunOffset : landingOffset,
+  };
 }
 
 function createCourse(group, hill, track) {
@@ -243,6 +253,7 @@ export function createSkier(scene) {
     ];
   });
   const clearSnow = createSnowClearance(root, supports, links);
+  const skiContact = skis.map((ski, index) => createSkiContact(ski, legs[index][1]));
   const currentJoints = createSkierJoints();
   const previousJoints = createSkierJoints();
   const up = new THREE.Vector3(0, 1, 0);
@@ -269,7 +280,12 @@ export function createSkier(scene) {
     const { animation } = state;
     const previousAnimation = previous.animation;
     const lerp = (from, to) => MathUtils.lerp(from, to, alpha);
-    root.position.set(lerp(prior.x, motion.x), lerp(prior.height, motion.height) + 0.15, 0);
+    // Both clearance solutions are safe. Interpolate them over the contact
+    // tick so switching from a common lift to individual joints stays continuous.
+    const jointBlend = previousAnimation.impact?.fallType ? 1 : animation.impact?.fallType ? alpha : 0;
+    const x = lerp(prior.x, motion.x);
+    const offset = track && jointBlend ? 0.15 + (track.renderOffsetAt(x) - 0.15) * jointBlend : 0.15;
+    root.position.set(x, lerp(prior.height, motion.height) + offset, 0);
     positionSkierJoints(previous, previousJoints);
     positionSkierJoints(state, currentJoints);
     const { hip, shoulders } = currentJoints;
@@ -289,10 +305,8 @@ export function createSkier(scene) {
       interpolateLimb(currentJoints.legs[index], previousJoints.legs[index], legs[index], alpha);
       interpolateLimb(currentJoints.arms[index], previousJoints.arms[index], arms[index], alpha);
       ski.position.copy(currentJoints.legs[index].end);
+      if (track && jointBlend) skiContact[index](root.position, track, jointBlend);
     }
-    // Both clearance solutions are safe. Interpolate them over the contact
-    // tick so switching from a common lift to individual joints stays continuous.
-    const jointBlend = previousAnimation.impact?.fallType ? 1 : animation.impact?.fallType ? alpha : 0;
     clearSnow(track, jointBlend);
     if (eyes) head.localToWorld(eyes.set(0.13, 0.02, 0));
   };

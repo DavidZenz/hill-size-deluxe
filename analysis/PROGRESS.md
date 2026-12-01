@@ -1007,3 +1007,20 @@ The previous renderer raised the whole model to clear its deepest point. Clearan
 Across the captured draws, average absolute height error fell from **0.52 to 0.35** at the hip and from **0.49–0.50 to 0.25–0.27** at the ski tips. On tick **681**, DOS draws the hip approximately **0.96** units above the slope. The browser now draws it at **0.99**, down from **1.94**. The all-hill sweep checked **236,541** poses across **96 falls**, including tick endpoints and midpoints. Every body and ski mesh cleared the rendered slope. All **565 tests** and the production build passed.
 
 The capture driver includes the projection fields with `--skier-pose`. Use completed playfield draws after EXE `0x15447` for the skier's final screen coordinates.
+
+### Touchdown and rebound heights across fall types
+
+Four more Finland K105 probes provide **2,777 consecutive rendered draws** from first contact through full stop. A temporary DOSBox hook recorded the output of the unchanged skier projection routine at EXE `0x234d1`. Independent runs with the unmodified executable reproduced the draw coordinates, motion, and local pose on all **1,121** overlapping samples. The comparison uses the projected hip, head, both ski bindings, and both ski tips, with a height resolution of about **0.086 game units per pixel**. [Numeric DOS observations](fixtures/finland-k105-other-fall-screen-y-dos.json.gz) · [Height regression](skier-pose.test.mjs)
+
+| DOS fall | First contact | Full stop | Binding height error near touchdown and rebounds |
+| --- | ---: | ---: | ---: |
+| 1 — Impact | 557 | 1260 | 0.315 → 0.150 |
+| 2 — Landing timing | 667 | 1165 | 0.286 → 0.103 |
+| 3 — Posture mismatch | 444 | 1239 | 0.480 → 0.136 |
+| 5 — Missed takeoff | 431 | 1208 | 0.314 → 0.127 |
+
+The table averages absolute error for both bindings within two ticks of touchdown, rebound takeoff, and recontact. Those windows cover **57 event ticks**. All six landmarks also have lower mean error across the full rollout of each replay.
+
+The rendered ski now pivots toward the terrain only when its saved pitch would raise the binding above the clearance required by the blade and shin. The ski retains its yaw and stays rigid and attached to the leg. The fall renderer also uses the snow mesh's height offset and allows for the painted lines with a smaller margin. At the type-3 recontact on tick **665**, the right binding dropped from **1.50** to **0.16** above the slope. DOS projects the point about **0.02** below the slope. The final clearance pass protects the solid body and skis where DOS draws their landmarks below snow.
+
+The all-hill sweep checked **236,541** rendered poses over **96 falls**, including tick endpoints, midpoints, and triangle edges at track segment boundaries and the takeoff lip. The minimum clearance was **0.028 game units**. Chromium replayed a clean landing and a fall through full stop on Raven Ridge K105. All **569 tests** and the production build passed.
