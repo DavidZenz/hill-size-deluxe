@@ -93,13 +93,32 @@ test('a tumble drives the torso and both skis from independent interpolated join
   assert.deepEqual([run.result.distance, run.result.contactTick, run.state.tick], [Math.fround(80.69), 761, 1202]);
 });
 
-test('mesh edges clear the takeoff lip after an early takeoff falls back onto the inrun', () => {
-  const hill = hills.find(hill => hill.kPoint === 200);
+test('a rebounding skier clears the landing line without a step in torso height', () => {
+  const hill = hills.find(hill => hill.kPoint === 95);
+  const scene = new Group();
+  const place = createSkier(scene);
+  const track = createSnowTrack(hill);
+  const torso = scene.getObjectByName('upper-body');
+  const point = new Vector3();
+  let checked = false;
+  simulateFall(hill, false, run => {
+    if (run.state.tick !== 815) return;
+    place(run.state, run.previous, 0.5625, track);
+    const before = torso.getWorldPosition(point).y;
+    place(run.state, run.previous, 0.59375, track);
+    const after = torso.getWorldPosition(point).y;
+    assert.ok(Math.abs(after - before) < 0.006);
+    checked = true;
+  });
+  assert.ok(checked);
+});
+
+function earlyFallAt(hill, tick) {
   const lip = hill.geometry.takeoffX;
   const run = createRun(hill, 502);
   let held = 0;
   let jumped = false;
-  while (run.state.tick < 617 && run.phase !== 'finished') {
+  while (run.state.tick < tick && run.phase !== 'finished') {
     const buttons = Number(!jumped && run.state.phase === 3 && run.state.motion.x >= lip - 40);
     jumped ||= buttons === 1;
     run.step({ buttons, dx: 0, dy: 0, buttonChanges: held === buttons ? [] : [buttons] });
@@ -107,7 +126,29 @@ test('mesh edges clear the takeoff lip after an early takeoff falls back onto th
   }
   assert.equal(run.result.fell, true);
   assert.equal(run.result.distance, 0);
-  assert.equal(run.state.tick, 617);
+  assert.equal(run.state.tick, tick);
+  return run;
+}
+
+test('a contact edge at the knee does not jerk the ski binding up', () => {
+  const hill = hills.find(hill => hill.kPoint === 60);
+  const run = earlyFallAt(hill, 476);
+  const scene = new Group();
+  const place = createSkier(scene);
+  const track = createSnowTrack(hill);
+  const ski = scene.getObjectByName('left-ski');
+  const point = new Vector3();
+  place(run.state, run.previous, 0.116, track);
+  const before = ski.getWorldPosition(point).y;
+  place(run.state, run.previous, 0.11605, track);
+  const after = ski.getWorldPosition(point).y;
+  assert.ok(Math.abs(after - before) < 0.001);
+});
+
+test('mesh edges clear the takeoff lip after an early takeoff falls back onto the inrun', () => {
+  const hill = hills.find(hill => hill.kPoint === 200);
+  const lip = hill.geometry.takeoffX;
+  const run = earlyFallAt(hill, 617);
 
   const scene = new Group();
   const track = createSnowTrack(hill);

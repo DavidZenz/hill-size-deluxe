@@ -6,7 +6,7 @@ import { createBodyContact, createSkiContact, createSnowClearance } from './snow
 const { MathUtils } = THREE;
 const clamp = MathUtils.clamp;
 const inrunPaint = [-0.54, 0.54].map(z => [z - 0.055, z + 0.055]);
-const landingPaintHalfWidth = 0.19;
+const paintOffset = 0.0015;
 const skierBodyLayer = 1;
 const colors = {
   sky: 0xa6c0ce, snow: 0xd3e4e9, track: 0xebf6f8, rail: 0x244255, blue: 0x2f788a,
@@ -31,12 +31,12 @@ function box(group, material, x, y, z, length, height, width) {
   return mesh(new THREE.BoxGeometry(length, height, width), material, group, x, y, z);
 }
 
-function surface(group, material, [xmin, xmax, zmin, zmax], [nx, nz], heightAt, colorAt) {
+function surface(group, material, [xmin, xmax, zmin, zmax], [nx, nz], heightAt, colorAt, columns) {
   const positions = [];
   const indices = [];
   const tint = [];
   for (let i = 0; i <= nx; i++) {
-    const x = MathUtils.lerp(xmin, xmax, i / nx);
+    const x = columns ? columns[i] : MathUtils.lerp(xmin, xmax, i / nx);
     for (let j = 0; j <= nz; j++) {
       const z = MathUtils.lerp(zmin, zmax, j / nz);
       const y = heightAt(x, z);
@@ -62,6 +62,13 @@ const trackMaterial = new THREE.MeshStandardMaterial({ color: colors.track, roug
 const railMaterial = new THREE.MeshStandardMaterial({ color: colors.rail, roughness: 0.72 });
 const blueMaterial = new THREE.MeshStandardMaterial({ color: colors.blue, roughness: 0.67 });
 const redMaterial = new THREE.MeshStandardMaterial({ color: colors.red, roughness: 0.8 });
+const inrunPaintMaterial = blueMaterial.clone();
+const landingPaintMaterial = redMaterial.clone();
+for (const paint of [inrunPaintMaterial, landingPaintMaterial]) {
+  paint.polygonOffset = true;
+  paint.polygonOffsetFactor = -1;
+  paint.polygonOffsetUnits = -1;
+}
 const amberMaterial = new THREE.MeshStandardMaterial({ color: colors.accent, roughness: 0.7 });
 const outfit = new THREE.MeshStandardMaterial({ color: 0x0c293d, roughness: 0.58 });
 const bib = new THREE.MeshStandardMaterial({ color: 0x28bdbe, roughness: 0.66 });
@@ -130,22 +137,26 @@ function trackSection(min, max, segments, height) {
   const heights = Float32Array.from({ length: segments + 1 }, (_, index) =>
     height(MathUtils.lerp(min, max, index / segments)));
   return {
-    min, max, segments, height,
+    min, max, segments, step, height,
     topAt(x) {
       const position = clamp((x - min) * segments / (max - min), 0, segments);
       const index = Math.min(segments - 1, Math.floor(position));
       return MathUtils.lerp(heights[index], heights[index + 1], position - index);
     },
     slopeAt(x) {
-      const index = clamp(Math.floor((x - min) / step), 0, segments - 1);
-      return (heights[index + 1] - heights[index]) / step;
+      // Blend neighboring strip slopes for pose fitting. The exact snow
+      // shape is still used by topAt and the final mesh clearance checks.
+      const position = clamp((x - min) / step - 0.5, 0, segments - 1);
+      const index = Math.min(segments - 2, Math.floor(position));
+      const slope = heights[index + 1] - heights[index];
+      const next = heights[index + 2] - heights[index + 1];
+      return MathUtils.lerp(slope, next, position - index) / step;
     },
   };
 }
 
 export function createSnowTrack(hill) {
   const { takeoffX, inrunHeight, landingHeight } = hill.geometry;
-  const { kPointX } = hill;
   const inrunOffset = 0.13, landingOffset = 0.125;
   const inrun = trackSection(-2, takeoffX, 153, x => inrunHeight(x) + inrunOffset);
   const landing = trackSection(takeoffX, hill.finishX, 270, x => landingHeight(x) + landingOffset);
@@ -153,10 +164,6 @@ export function createSnowTrack(hill) {
   return {
     inrun, landing, topAt: x => sectionAt(x).topAt(x), slopeAt: x => sectionAt(x).slopeAt(x),
     renderOffsetAt: x => x <= takeoffX ? inrunOffset : landingOffset,
-    reachesPaint(minX, maxX, minZ, maxZ) {
-      return minX <= takeoffX && maxX >= inrun.min && inrunPaint.some(([left, right]) => minZ <= right && maxZ >= left)
-        || kPointX !== undefined && minX <= kPointX + landingPaintHalfWidth && maxX >= kPointX - landingPaintHalfWidth;
-    },
   };
 }
 
@@ -183,7 +190,8 @@ function createCourse(group, hill, track) {
   surface(group, trackMaterial, [track.inrun.min, track.inrun.max, -2.6, 2.6], [track.inrun.segments, 2], track.inrun.height);
   surface(group, trackMaterial, [track.landing.min, track.landing.max, -halfWidth, halfWidth], [track.landing.segments, 6], track.landing.height);
   for (const [left, right] of inrunPaint) {
-    surface(group, blueMaterial, [-2, takeoffX, left, right], [150, 1], x => inrunHeight(x) + 0.155);
+    surface(group, inrunPaintMaterial, [track.inrun.min, takeoffX, left, right],
+      [track.inrun.segments, 1], x => track.inrun.topAt(x) + paintOffset);
   }
   for (const edge of [-2.7, 2.7]) {
     surface(group, railMaterial, [-2, takeoffX, edge - 0.12, edge + 0.12], [130, 1], x => inrunHeight(x) + 0.29);
@@ -205,8 +213,15 @@ function createCourse(group, hill, track) {
       box(group, blueMaterial, x, landingHeight(x) + 0.51, z, 0.087, 0.9, 0.092);
     }
   }
-  surface(group, redMaterial, [kPointX - landingPaintHalfWidth, kPointX + landingPaintHalfWidth, -halfWidth, halfWidth],
-    [2, 4], x => landingHeight(x) + 0.15);
+  // Follow the snow's strip boundaries so the paint always stays below the
+  // clearance margin. A raised line gave every passing mesh an extra lift.
+  const left = kPointX - 0.19, right = kPointX + 0.19;
+  const { min, step } = track.landing;
+  const columns = [left];
+  for (let x = min + (Math.floor((left - min) / step) + 1) * step; x < right; x += step) columns.push(x);
+  columns.push(right);
+  surface(group, landingPaintMaterial, [left, right, -halfWidth, halfWidth], [columns.length - 1, 1],
+    x => track.landing.topAt(x) + paintOffset, undefined, columns);
 }
 
 export function createSkier(scene) {

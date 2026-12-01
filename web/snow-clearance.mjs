@@ -1,8 +1,6 @@
 import { MathUtils, Vector3 } from 'three';
 
-// Painted lines sit above the snow. Only meshes that can reach them need
-// the extra clearance, including the difference in their tessellation.
-const clearanceAt = (blend, painted = false) => MathUtils.lerp(0.04, painted ? 0.028 : 0.003, blend);
+const clearanceAt = blend => MathUtils.lerp(0.04, 0.003, blend);
 
 function localVertices(group) {
   const points = new Map();
@@ -15,6 +13,19 @@ function localVertices(group) {
     }
   }
   return [...points.values()];
+}
+
+// Zero is the safe end of the range. Subdivide finely so the fitted angle
+// does not advance in visible steps as the clearance boundary moves.
+function lastClearFraction(marginAt) {
+  if (marginAt(1) >= 0) return 1;
+  let low = 0, high = 1;
+  for (let iteration = 0; iteration < 14; iteration++) {
+    const middle = (low + high) / 2;
+    if (marginAt(middle) >= 0) low = middle;
+    else high = middle;
+  }
+  return low;
 }
 
 // Fit the rigid ski to the clearance shared by the blade and shin, and
@@ -60,15 +71,12 @@ export function createSkiContact(ski, shin) {
         - track.topAt(bindingX + tipReach * facingX * Math.cos(pitch));
       const target = Math.max(clearance, tipHeight(desiredPitch));
       const limit = Math.max(-Math.PI / 2, desiredPitch - 0.35);
-      let low = 0, high = 1;
-      for (let iteration = 0; iteration < 10; iteration++) {
-        const middle = (low + high) / 2;
-        const pitch = MathUtils.lerp(desiredPitch, limit, middle);
-        if (liftAt(pitch) <= shinLift && tipHeight(pitch) + shinLift >= target) low = middle;
-        else high = middle;
-      }
+      const fraction = lastClearFraction(amount => {
+        const pitch = MathUtils.lerp(desiredPitch, limit, amount);
+        return Math.min(shinLift - liftAt(pitch), tipHeight(pitch) + shinLift - target);
+      });
       const shinBlend = MathUtils.smoothstep(shinLift - desiredLift, 0.002, 0.02);
-      ski.rotation.z = MathUtils.lerp(desiredPitch, limit, low * blend * shinBlend);
+      ski.rotation.z = MathUtils.lerp(desiredPitch, limit, fraction * blend * shinBlend);
       return;
     }
 
@@ -79,14 +87,9 @@ export function createSkiContact(ski, shin) {
 
     // Keep the closest tilt along the path toward the snow. The final clearance
     // pass still checks exact mesh edges where the slope changes or drops away.
-    let low = 0, high = 1;
-    for (let iteration = 0; iteration < 10; iteration++) {
-      const middle = (low + high) / 2;
-      const pitch = desiredPitch + (surfacePitch - desiredPitch) * middle;
-      if (liftAt(pitch) > targetLift + 0.002) low = middle;
-      else high = middle;
-    }
-    ski.rotation.z = desiredPitch + (surfacePitch - desiredPitch) * high * blend;
+    const fraction = lastClearFraction(amount =>
+      targetLift + 0.002 - liftAt(MathUtils.lerp(surfacePitch, desiredPitch, amount)));
+    ski.rotation.z = MathUtils.lerp(desiredPitch, surfacePitch, (1 - fraction) * blend);
   };
 }
 
@@ -111,7 +114,7 @@ export function createBodyContact(torso, head) {
       headPoints[index].copy(point).applyMatrix4(head.matrix).sub(torso.position);
     }
     const helmetLift = (dx, dy) => {
-      let rise = 0;
+      let rise = -Infinity;
       for (const point of headPoints) {
         rise = Math.max(rise, track.topAt(hipX + point.x + dx) + margin - (hipY + point.y + dy));
       }
@@ -138,22 +141,15 @@ export function createBodyContact(torso, head) {
     // The lever tends to zero when the body points into the slope's normal.
     // That keeps the response continuous as the head crosses under the hip.
     const limit = Math.PI / 5 * lever * MathUtils.smoothstep(extra, 0, 0.12) * blend;
-    if (Math.abs(limit) < 0.001) return 0;
-    const stillSupportedByHead = angle => {
-      const c = Math.cos(angle), s = Math.sin(angle);
-      const rise = helmetLift(c * x - s * y - x, s * x + c * y - y);
-      return rise > 0 && rise >= torsoLift(c, s);
-    };
-    if (stillSupportedByHead(limit)) return limit;
+    if (limit === 0) return 0;
     // Stop when the torso takes the load, before any further bend would
     // pull the helmet back up off the snow.
-    let low = 0, high = 1;
-    for (let iteration = 0; iteration < 6; iteration++) {
-      const middle = (low + high) / 2;
-      if (stillSupportedByHead(middle * limit)) low = middle;
-      else high = middle;
-    }
-    return low * limit;
+    return limit * lastClearFraction(amount => {
+      const angle = amount * limit;
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const rise = helmetLift(c * x - s * y - x, s * x + c * y - y);
+      return rise - torsoLift(c, s);
+    });
   };
 }
 
@@ -231,6 +227,7 @@ export function createSnowClearance(root, supports, segments) {
 
   return (track, jointBlend) => {
     if (!track) return;
+    const clearance = clearanceAt(jointBlend);
     lift.fill(0);
     crossings.length = 0;
     root.updateMatrixWorld(true);
@@ -238,19 +235,12 @@ export function createSnowClearance(root, supports, segments) {
     for (const part of parts) {
       const { mesh, from, to, positions, points } = part;
       let minX = Infinity, maxX = -Infinity;
-      let minZ = Infinity, maxZ = -Infinity;
       for (let index = 0; index < points.length; index++) {
         const point = points[index].fromBufferAttribute(positions, index).applyMatrix4(mesh.matrixWorld);
-        minX = Math.min(minX, point.x);
-        maxX = Math.max(maxX, point.x);
-        minZ = Math.min(minZ, point.z);
-        maxZ = Math.max(maxZ, point.z);
-      }
-      const clearance = clearanceAt(jointBlend, track.reachesPaint(minX, maxX, minZ, maxZ));
-      for (let index = 0; index < points.length; index++) {
-        const point = points[index];
         const support = jointBlend && positions.getY(index) > 0 ? to : from;
         lift[support] = Math.max(lift[support], track.topAt(point.x) + clearance - point.y);
+        minX = Math.min(minX, point.x);
+        maxX = Math.max(maxX, point.x);
       }
       // Skip interior edges when the entire mesh fits within one planar strip.
       const lip = track.inrun.max;
@@ -263,13 +253,14 @@ export function createSnowClearance(root, supports, segments) {
     }
     const uniform = crossings.reduce((highest, [, , , deficit]) => Math.max(highest, deficit), Math.max(...lift));
     for (const [from, to, weight, deficit] of crossings) {
-      const remaining = deficit - (1 - weight) * lift[from] - weight * lift[to];
+      const fromWeight = 1 - weight;
+      const remaining = deficit - fromWeight * lift[from] - weight * lift[to];
       if (remaining <= 0) continue;
-      const [near, far, share] = weight > 0.5 ? [to, from, weight] : [from, to, 1 - weight];
-      // Move the nearer joint first, with the safe common lift as a ceiling.
-      const rise = Math.min(uniform - lift[near], remaining / share);
-      lift[near] += rise;
-      if (share < 1 && remaining > rise * share) lift[far] += (remaining - rise * share) / (1 - share);
+      // Share the deficit smoothly near the midpoint. Forcing a small
+      // remainder onto a distant joint can magnify it into a visible jump.
+      const toShare = MathUtils.smoothstep(weight, 0.45, 0.55);
+      if (toShare > 0) lift[to] += remaining * toShare / weight;
+      if (toShare < 1) lift[from] += remaining * (1 - toShare) / fromWeight;
     }
 
     if (!jointBlend) {
