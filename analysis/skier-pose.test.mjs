@@ -353,8 +353,8 @@ test('Finland rebounds preserve smooth body and ski heights between the DOS fram
   }
   assert.equal(releases, 26);
   assert.equal(endpointCount, 78);
-  // The mean at the same endpoints before smoothing was about 0.32303.
-  assert.ok(excessHeight / (endpointCount * measured.length) < 0.323026);
+  // Measure the excess over the native landmarks on both sides of release.
+  assert.ok(excessHeight / (endpointCount * measured.length) < 0.319);
 });
 
 for (const [name, bytes] of [['clean', replay], ['fall', makeSingleButtonTakeoffProbe(replay)]]) {

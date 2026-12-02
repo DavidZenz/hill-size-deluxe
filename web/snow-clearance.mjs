@@ -259,7 +259,9 @@ export function createBodyContact(torso, head) {
     const lever = (x + slope * y) / (reach * Math.hypot(1, slope));
     // The lever tends to zero when the body points into the slope's normal.
     // That keeps the response continuous as the head crosses under the hip.
-    const limit = Math.PI / 5 * lever * MathUtils.smoothstep(extra, 0, 0.12) * blend;
+    // Give head-first falls enough range to lower the hips while the helmet
+    // is still bearing the contact. The search stops at shared support.
+    const limit = Math.PI / 3 * lever * MathUtils.smoothstep(extra, 0, 0.12) * blend;
     if (limit === 0) return 0;
     // Stop when the torso takes the load, before any further bend would
     // pull the helmet back up off the snow.
