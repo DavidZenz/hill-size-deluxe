@@ -273,3 +273,52 @@ test('K200 releases both skis over the lip with smoother pitch and lower height'
   place(run.state, run.previous, 1);
   assert.deepEqual(previousPitch, skis.map(ski => ski.rotation.z));
 });
+
+test('K85 clears the lip progressively with the left ski almost sideways', () => {
+  const hill = hills.find(hill => hill.kPoint === 85);
+  const run = earlyFallAt(hill, 518);
+  const scene = new Group();
+  const place = createSkier(scene);
+  const track = createSnowTrack(hill);
+  const ski = scene.getObjectByName('left-ski');
+  const point = new Vector3();
+  const subdivisions = 1024;
+  let totalBinding = 0;
+  let totalTip = 0;
+  let peakBinding = -Infinity;
+  let crossings = 0;
+  let lastPitch, lastYaw, lastTickPitch;
+
+  for (let tick = 518; tick <= 522; tick++) {
+    if (run.state.tick < tick) run.step({ buttons: 0, dx: 0, dy: 0, buttonChanges: [] });
+    for (let index = 0; index <= subdivisions; index++) {
+      const alpha = index / subdivisions;
+      place(run.state, run.previous, alpha, track);
+      scene.updateMatrixWorld(true);
+      if (lastPitch !== undefined) {
+        assert.ok(Math.abs(ski.rotation.z - lastPitch) < 0.0015, `pitch at tick ${tick}, alpha ${alpha}`);
+        assert.ok(Math.abs(ski.rotation.y - lastYaw) < 0.0015, `yaw at tick ${tick}, alpha ${alpha}`);
+      }
+      lastPitch = ski.rotation.z;
+      lastYaw = ski.rotation.y;
+      const binding = ski.getWorldPosition(point).y;
+      totalBinding += binding;
+      peakBinding = Math.max(peakBinding, binding);
+      totalTip += ski.localToWorld(point.set(1.67, 0, 0)).y;
+      crossings += checkLipEdges(scene, track);
+    }
+    if (lastTickPitch !== undefined) {
+      assert.ok(Math.abs(ski.rotation.z - lastTickPitch) < MathUtils.degToRad(16.5));
+    }
+    lastTickPitch = ski.rotation.z;
+  }
+
+  assert.ok(crossings > 0);
+  const samples = 5 * (subdivisions + 1);
+  assert.ok(peakBinding <= 8.18263884);
+  assert.ok(totalBinding / samples <= 8.08678078);
+  assert.ok(totalTip / samples < 7.21);
+  place(run.state, run.previous, 1);
+  assert.equal(lastPitch, ski.rotation.z);
+  assert.equal(lastYaw, ski.rotation.y);
+});

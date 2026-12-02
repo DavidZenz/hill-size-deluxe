@@ -51,6 +51,20 @@ function liftAtLip(crossings, x, y, lip, clearanceHeight) {
   return lift;
 }
 
+function forEachTrackKnot(fromX, toX, sections, visit) {
+  if (fromX === toX) return;
+  const minX = Math.min(fromX, toX), maxX = Math.max(fromX, toX);
+  for (const section of sections) {
+    const step = (section.max - section.min) / section.segments;
+    const start = Math.max(0, Math.ceil((minX - section.min) / step));
+    const end = Math.min(section.segments, Math.floor((maxX - section.min) / step));
+    for (let index = start; index <= end; index++) {
+      const x = index === section.segments ? section.max : section.min + step * index;
+      if (x > minX && x < maxX) visit(x, (x - fromX) / (toX - fromX));
+    }
+  }
+}
+
 // Fit the rigid ski to the clearance shared by the blade and shin, and
 // keep the tip near its saved height where that clearance allows it.
 export function createSkiContact(ski, shin) {
@@ -83,14 +97,15 @@ export function createSkiContact(ski, shin) {
     const desiredPitch = ski.rotation.z;
     const lip = track.inrun.max;
     const lipClearance = track.inrun.topAt(lip) + clearance;
+    const sections = [track.inrun, track.landing];
     let lipOverlap;
-    const liftAt = pitch => {
+    const liftAt = (pitch, xDirection = facingX, zDirection = facingZ, exact = false) => {
       const c = Math.cos(pitch), s = Math.sin(pitch);
       let rise = 0;
       let minX = Infinity, maxX = -Infinity;
       for (let index = 0; index < corners.length; index++) {
         const { x, y, z } = corners[index];
-        const px = bindingX + facingX * (c * x - s * y) + facingZ * z;
+        const px = bindingX + xDirection * (c * x - s * y) + zDirection * z;
         const py = bindingY + s * x + c * y;
         cornerX[index] = px;
         cornerY[index] = py;
@@ -102,6 +117,14 @@ export function createSkiContact(ski, shin) {
       // The part of an edge still over the upper slope must clear it too.
       lipOverlap = Math.min(lip - minX, maxX - lip);
       if (lipOverlap > 0) rise = Math.max(rise, liftAtLip(edges, cornerX, cornerY, lip, lipClearance));
+      if (exact) {
+        for (const [first, second] of edges) {
+          forEachTrackKnot(cornerX[first], cornerX[second], sections, (x, alpha) => {
+            const height = MathUtils.lerp(cornerY[first], cornerY[second], alpha);
+            rise = Math.max(rise, track.topAt(x) + clearance - height);
+          });
+        }
+      }
       return rise;
     };
     const desiredLift = liftAt(desiredPitch);
@@ -128,6 +151,7 @@ export function createSkiContact(ski, shin) {
       shinLift = MathUtils.lerp(Math.min(landingLift, shinLift), shinLift, onInrun);
     }
 
+    let fittedPitch = desiredPitch;
     if (shinLift > desiredLift + 0.002) {
       // The leg must lift the binding, but the rigid ski can keep its tip
       // closer to the original height while there is room beneath the blade.
@@ -140,23 +164,51 @@ export function createSkiContact(ski, shin) {
         return Math.min(shinLift - liftAt(pitch), tipHeight(pitch) + shinLift - target);
       });
       const shinBlend = MathUtils.smoothstep(shinLift - desiredLift, 0.002, 0.02);
-      ski.rotation.z = MathUtils.lerp(desiredPitch, limit, fraction * blend * shinBlend);
-      return;
+      fittedPitch = MathUtils.lerp(desiredPitch, limit, fraction * blend * shinBlend);
+    } else if (desiredLift > 0.002) {
+      const surfacePitch = Math.atan(track.slopeAt(bindingX) * facingX);
+      const targetLift = Math.max(liftAt(surfacePitch), shinLift);
+      if (desiredLift > targetLift + 0.002) {
+        // Keep the closest tilt along the path toward the snow.
+        const fraction = lastClearFraction(amount =>
+          targetLift + 0.002 - liftAt(MathUtils.lerp(surfacePitch, desiredPitch, amount)));
+        // Let the ski return to its saved pitch as the ledge clearance runs out.
+        const lipBlend = MathUtils.lerp(1, MathUtils.smoothstep(desiredLift, 0, tipReach * 0.2), lipContact);
+        fittedPitch = MathUtils.lerp(desiredPitch, surfacePitch, (1 - fraction) * blend * lipBlend);
+      }
     }
+    ski.rotation.z = fittedPitch;
 
-    if (desiredLift <= 0.002) return;
-    const surfacePitch = Math.atan(track.slopeAt(bindingX) * facingX);
-    const targetLift = Math.max(liftAt(surfacePitch), shinLift);
-    if (desiredLift <= targetLift + 0.002) return;
+    const edgeDistance = bindingX - lip;
+    const approachStart = -0.44, departureEnd = 0.18;
+    if (edgeDistance <= approachStart || edgeDistance >= departureEnd
+        || desiredPitch >= -0.15 || Math.abs(facingX) >= 0.04) return;
 
-    // Keep the closest tilt along the path toward the snow. The final clearance
-    // pass still checks exact mesh edges where the slope changes or drops away.
-    const fraction = lastClearFraction(amount =>
-      targetLift + 0.002 - liftAt(MathUtils.lerp(surfacePitch, desiredPitch, amount)));
-    // Let the ski return to its saved pitch as the ledge clearance runs out.
-    // The final mesh check only supplies the vertical correction still needed.
-    const lipBlend = MathUtils.lerp(1, MathUtils.smoothstep(desiredLift, 0, tipReach * 0.2), lipContact);
-    ski.rotation.z = MathUtils.lerp(desiredPitch, surfacePitch, (1 - fraction) * blend * lipBlend);
+    // A transverse ski can drop its whole tip over the lip at once. Let the
+    // nose lead slightly so it regains its saved pitch along the ledge.
+    const sideways = 1 - MathUtils.smoothstep(Math.abs(facingX), 0.01, 0.04);
+    const noseDown = MathUtils.smoothstep(-desiredPitch, 0.15, 0.3);
+    const overhang = MathUtils.smoothstep(lipClearance - bindingY - tipReach * Math.sin(desiredPitch), 0.03, 0.25);
+    const approach = MathUtils.smoothstep(edgeDistance, approachStart, -0.2);
+    const departure = 1 - MathUtils.smoothstep(edgeDistance, 0.045, departureEnd);
+    const yaw = ski.rotation.y;
+    const turn = -Math.sign(yaw) * MathUtils.degToRad(10) * approach * departure * sideways * noseDown * overhang * blend;
+    if (!turn) return;
+
+    // Stay within the clearance needed by the original fit, and only pitch
+    // downward. The final pass still checks every mesh against the snow.
+    const ceiling = liftAt(fittedPitch, facingX, facingZ, true);
+    const yawFraction = lastClearFraction(amount => {
+      const angle = yaw + turn * amount;
+      return ceiling - liftAt(fittedPitch, Math.cos(angle), Math.sin(angle), true);
+    });
+    const releaseYaw = yaw + turn * yawFraction;
+    const xDirection = Math.cos(releaseYaw), zDirection = Math.sin(releaseYaw);
+    const releasePitch = Math.min(fittedPitch, desiredPitch);
+    const pitchFraction = lastClearFraction(amount =>
+      ceiling - liftAt(MathUtils.lerp(fittedPitch, releasePitch, amount), xDirection, zDirection, true));
+    ski.rotation.y = releaseYaw;
+    ski.rotation.z = MathUtils.lerp(fittedPitch, releasePitch, pitchFraction);
   };
 }
 
@@ -269,26 +321,16 @@ export function createSnowClearance(root, supports, segments) {
     const { points, edges, from, to, positions } = part;
     for (const [first, second] of edges) {
       const a = points[first], b = points[second];
-      if (a.x === b.x) continue;
-      const minX = Math.min(a.x, b.x), maxX = Math.max(a.x, b.x);
       const firstWeight = positions.getY(first) + 0.5;
       const secondWeight = positions.getY(second) + 0.5;
       // Between track knots, both the edge and the snow height are linear.
       // At the lip use the higher, inrun height for both sides of the edge.
-      for (const section of sections) {
-        const step = (section.max - section.min) / section.segments;
-        const start = Math.max(0, Math.ceil((minX - section.min) / step));
-        const end = Math.min(section.segments, Math.floor((maxX - section.min) / step));
-        for (let index = start; index <= end; index++) {
-          const x = index === section.segments ? section.max : section.min + step * index;
-          if (x <= minX || x >= maxX) continue;
-          const alpha = (x - a.x) / (b.x - a.x);
-          const deficit = track.topAt(x) + clearance - (a.y + (b.y - a.y) * alpha);
-          if (deficit <= 0) continue;
-          if (from === to || !jointBlend) lift[from] = Math.max(lift[from], deficit);
-          else crossings.push([from, to, firstWeight + (secondWeight - firstWeight) * alpha, deficit]);
-        }
-      }
+      forEachTrackKnot(a.x, b.x, sections, (x, alpha) => {
+        const deficit = track.topAt(x) + clearance - (a.y + (b.y - a.y) * alpha);
+        if (deficit <= 0) return;
+        if (from === to || !jointBlend) lift[from] = Math.max(lift[from], deficit);
+        else crossings.push([from, to, firstWeight + (secondWeight - firstWeight) * alpha, deficit]);
+      });
     }
   }
 
