@@ -73,6 +73,7 @@ export function createSkiContact(ski, shin) {
   const cornerX = new Float64Array(corners.length);
   const cornerY = new Float64Array(corners.length);
   const tipReach = Math.max(...corners.map(point => point.x));
+  const sideReach = Math.max(...corners.map(point => Math.abs(point.z)));
   const shinPositions = shin.geometry.getAttribute('position');
   const bindingRing = [];
   const ringIndices = new Map();
@@ -207,8 +208,19 @@ export function createSkiContact(ski, shin) {
     const releasePitch = Math.min(fittedPitch, desiredPitch);
     const pitchFraction = lastClearFraction(amount =>
       ceiling - liftAt(MathUtils.lerp(fittedPitch, releasePitch, amount), xDirection, zDirection, true));
-    ski.rotation.y = releaseYaw;
-    ski.rotation.z = MathUtils.lerp(fittedPitch, releasePitch, pitchFraction);
+    const pitch = MathUtils.lerp(fittedPitch, releasePitch, pitchFraction);
+
+    // Recover the saved yaw as the blade clears the ledge. Keep the newly
+    // fitted pitch and limit the turn to the clearance it already needs.
+    const recoveryBlend = MathUtils.smoothstep(edgeDistance, -sideReach, departureEnd);
+    const targetYaw = MathUtils.lerp(releaseYaw, yaw, recoveryBlend);
+    const releaseCeiling = liftAt(pitch, xDirection, zDirection, true);
+    const recoveryFraction = lastClearFraction(amount => {
+      const angle = MathUtils.lerp(releaseYaw, targetYaw, amount);
+      return releaseCeiling - liftAt(pitch, Math.cos(angle), Math.sin(angle), true);
+    });
+    ski.rotation.y = MathUtils.lerp(releaseYaw, targetYaw, recoveryFraction);
+    ski.rotation.z = pitch;
   };
 }
 

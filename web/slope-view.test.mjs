@@ -287,6 +287,7 @@ test('K85 clears the lip progressively with the left ski almost sideways', () =>
   let totalTip = 0;
   let peakBinding = -Infinity;
   let crossings = 0;
+  let checkedReleaseYaw = false;
   let lastPitch, lastYaw, lastTickPitch;
 
   for (let tick = 518; tick <= 522; tick++) {
@@ -311,9 +312,15 @@ test('K85 clears the lip progressively with the left ski almost sideways', () =>
       assert.ok(Math.abs(ski.rotation.z - lastTickPitch) < MathUtils.degToRad(16.5));
     }
     lastTickPitch = ski.rotation.z;
+    if (run.previous.motion.x <= track.inrun.max && run.state.motion.x > track.inrun.max) {
+      place(run.state, run.previous, 1);
+      assert.ok(Math.abs(lastYaw - ski.rotation.y) < MathUtils.degToRad(3));
+      checkedReleaseYaw = true;
+    }
   }
 
   assert.ok(crossings > 0);
+  assert.ok(checkedReleaseYaw);
   const samples = 5 * (subdivisions + 1);
   assert.ok(peakBinding <= 8.18263884);
   assert.ok(totalBinding / samples <= 8.08678078);
