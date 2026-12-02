@@ -1066,3 +1066,21 @@ In the browser, the ski pitch fit treated the last corner of a shin's binding ri
 The browser sweep sampled **82,080 poses** across five ticks per hill at **512 subdivisions per tick**. The largest Frost Creek K60 pitch step fell from **1.87° to 0.46°**, and Larch Pass K75 fell from **3.91° to 0.31°**. Average and peak binding and torso heights did not increase on any hill. Rotation changes individual ski-tip heights. On K60, both tip peaks stayed unchanged and the mean rose by at most **0.007** game units. At Pine Shelf K85 the nearly sideways ski still turns rapidly as it clears the physical ledge. Increasing the sampling from **512 to 32,768** subdivisions reduced the observed pitch step there from **6.70° to 0.11°**, consistent with continuous motion. [K60 and K75 rendering regression](../web/slope-view.test.mjs)
 
 All sampled lip poses and the **236,541** poses in the full 32-hill fall sweep cleared the slope. Chromium replayed both K60 and K85 through full stop and displayed **No score**. All **578 tests** and the production build passed.
+
+### Sideways ski release on K85
+
+A one-tick left press on DOS Kazakhstan K85 at tick **175** landed back on the inrun at tick **193**. The skier was already airborne at the lip on tick **372**, with the right ski yawed **90.72°** from straight ahead. Its tip-to-tail pitch changed by **0.073°** on the crossing tick. Two projection runs reproduced all **13** frames around the lip. The unmodified executable matched five overlapping frames. [DOS observations](fixtures/kazakhstan-k85-sideways-lip-dos.json) · [Native projection regression](skier-pose.test.mjs)
+
+The left ski on Pine Shelf K85 had a comparable sideways heading and saved pitch. The browser clearance fit held it much flatter until it cleared the high inrun edge. The new fit lets a nearly transverse, nose-down ski turn toward travel by up to **10°** as it passes the lip. It accepts the turn and the downward pitch only within the prior pose's clearance requirement, checked at vertices and at every snow segment the edges cross. The temporary yaw unwinds as the ski leaves the ledge.
+
+| Frame relative to the lip | DOS right ski | Browser left ski before | Browser left ski after |
+| ---: | ---: | ---: | ---: |
+| −2 | −45.00° | −14.24° | −15.81° |
+| −1 | −45.06° | −13.73° | −29.82° |
+| 0 | −45.14° | −45.26° | −45.26° |
+| +1 | −45.22° | −45.27° | −45.27° |
+| +2 | −45.29° | −45.27° | −45.27° |
+
+The largest pitch step at the simulation ticks fell from **31.53° to 15.45°**. At 1,024 subdivisions per tick it fell from **3.39° to 0.06°**. Across 60 Hz render phases, the worst step fell from **32.08° to 27.59°**. Neither binding, ski tip nor torso rose above its previous height at any of the **13,325** sampled K85 poses. [K85 rendering regression](../web/slope-view.test.mjs)
+
+The **82,080** lip poses and **236,541** full-fall poses across the 32 playable hills retained the minimum **0.003**-unit margin. Chromium replayed the K85 fall through full stop and displayed **No score**. All **580 tests** and the production build passed.

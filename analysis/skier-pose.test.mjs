@@ -246,6 +246,19 @@ test('the other 31 DOS hills show small ski pitch changes on the lip-crossing ti
   }
 });
 
+test('Kazakhstan K85 keeps a nearly transverse ski at its steep pitch over the lip', () => {
+  const archive = new URL('./fixtures/kazakhstan-k85-sideways-lip-dos.json', import.meta.url);
+  const { rows, columns, lipTick } = JSON.parse(readFileSync(archive));
+  const samples = readLipSamples(rows, columns, lipTick);
+  assert.deepEqual(samples.map(frame => frame.airborne), [1, 1, 1]);
+  const pitch = samples.map(frame => skiPitch(frame.tail2, frame.tip2) * 180 / Math.PI);
+  const yaw = samples.map(({ tail2, tip2 }) => Math.atan2(tip2[2] - tail2[2], tip2[0] - tail2[0]) * 180 / Math.PI);
+  assert.ok(pitch.every(angle => angle > -45.3 && angle < -45));
+  assert.ok(yaw.every(angle => angle > -91 && angle < -90.5));
+  assert.ok(pitch[0] - pitch[1] > 0.07 && pitch[0] - pitch[1] < 0.08);
+  assert.ok(Math.abs(yaw[0] - yaw[1]) < 0.05);
+});
+
 test('Finland rebounds preserve smooth body and ski heights between the DOS frames', () => {
   const columns = Object.fromEntries(dosHeights.columns.map((key, index) => [key, index]));
   const track = createSnowTrack({ geometry: finlandK105, finishX: 280 });
