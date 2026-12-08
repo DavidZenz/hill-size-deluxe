@@ -9,8 +9,8 @@ import { createCupView } from './cup-view.mjs';
 
 const byId = id => document.getElementById(id);
 const elements = Object.fromEntries([
-  'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-select', 'fullscreen',
-  'phase-label', 'gate-light', 'gate-seconds', 'speed-value', 'cue', 'live-distance', 'gl-error', 'profile', 'profile-status',
+  'hill-title', 'hill-k', 'hill-class', 'wind-value', 'best-value', 'stage', 'scene', 'camera-select', 'fullscreen', 'skier-side-view',
+  'phase-label', 'gate-light', 'gate-seconds', 'speed-value', 'cue', 'live-distance', 'distance-label', 'gl-error', 'profile', 'profile-status',
   'hill-select', 'hill-count', 'setup-class', 'pause-jump', 'pause-dialog', 'resume-jump', 'end-jump', 'cup-target',
   'setup-k', 'guide-toggle', 'start-jump', 'watch-demo', 'result-label', 'result-distance', 'result-points', 'result-points-label', 'judges',
   'result-note', 'play-last', 'lock-pointer', 'notice', 'open-controls', 'open-replays', 'controls-dialog', 'replays-dialog',
@@ -504,7 +504,7 @@ function frame(timestamp) {
   const delta = Math.min(0.1, Math.max(0, (timestamp - lastFrame) / 1000));
   lastFrame = timestamp;
   const alpha = advance(timestamp);
-  view?.render(run, alpha, cameraSelect.value, delta);
+  const skiClearance = view?.render(run, alpha, cameraSelect.value, delta);
   drawProfile();
   const cue = timingCue(run, hill);
   const mode = session?.mode;
@@ -529,7 +529,13 @@ function frame(timestamp) {
     : !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '');
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
   write(elements['speed-value'], Math.round(run.state.motion.speed * 3.6).toString());
-  write(elements['live-distance'], run.result && !run.result.disqualified ? run.result.distance.toFixed(2) : '—');
+  if (skiClearance !== undefined) {
+    write(elements['live-distance'], skiClearance < 0.1 ? '<0.1' : skiClearance.toFixed(1));
+    write(elements['distance-label'], 'M TO SNOW');
+  } else {
+    write(elements['live-distance'], run.result && !run.result.disqualified ? run.result.distance.toFixed(2) : '—');
+    write(elements['distance-label'], 'METERS');
+  }
   const wind = run.state.wind.x;
   const direction = Math.abs(wind) < 0.1 ? 'Calm' : wind < 0 ? 'headwind' : 'tailwind';
   write(elements['wind-value'], direction === 'Calm' ? direction : `${Math.abs(wind).toFixed(1)} m/s ${direction}`);
@@ -601,7 +607,7 @@ elements['replay-file'].addEventListener('change', async event => {
   }
 });
 
-try { view = createSlopeView(elements.scene); }
+try { view = createSlopeView(elements.scene, elements['skier-side-view']); }
 catch {
   elements['gl-error'].hidden = false;
   write(elements['gl-error'], 'The 3D view needs WebGL 2. The hill profile and controls are still available.');

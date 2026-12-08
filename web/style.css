@@ -56,7 +56,7 @@ h1 { margin: 0; font-size: clamp(34px, 4.1vw, 62px); line-height: 1.035; font-we
 
 .practice-grid { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 16px; align-items: start; }
 .jump-view { border-radius: 12px; overflow: hidden; border: 1px solid #304552; background: var(--surface); }
-.stage { height: clamp(360px, 43vw, 524px); background: #afc7d3; position: relative; isolation: isolate; }
+.stage { height: clamp(360px, 43vw, 524px); background: #afc7d3; position: relative; isolation: isolate; container: jump-stage / size; }
 .scene, .scene canvas { position: absolute; width: 100%; height: 100%; inset: 0; display: block; }
 .stage::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(12,29,39,.23), transparent 18%, transparent 69%, rgba(13,28,40,.50)); }
@@ -74,6 +74,15 @@ h1 { margin: 0; font-size: clamp(34px, 4.1vw, 62px); line-height: 1.035; font-we
 .view-button:disabled { opacity: .43; cursor: default; }
 select.view-button { width: auto; cursor: pointer; }
 .view-button.fullscreen { padding: 5px 8px; font-size: 17px; min-width: 34px; justify-content: center; }
+.skier-side-view { position: absolute; z-index: 2; top: 57px; right: 14px; width: clamp(120px, 16cqw, 146px);
+  background: #10202df2; border: 1px solid #d6e3e752; border-radius: 6px; pointer-events: none; }
+.skier-side-view > div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px;
+  padding: 5px 7px; border-bottom: 1px solid #d6e3e726; color: #d3e2e8; font-size: 10px; font-weight: 650; }
+.skier-side-view strong { color: var(--amber); font-size: 12px; font-variant-numeric: tabular-nums; }
+.skier-side-view canvas { display: block; width: 100%; height: auto; }
+@container jump-stage (max-aspect-ratio: 6 / 5) {
+  .skier-side-view { width: 110px; }
+}
 .view-bottom { bottom: 15px; align-items: flex-end; }
 .speed, .stage-distance { min-width: 84px; color: #fbffff; text-shadow: 0 2px 15px #102e43; font-variant-numeric: tabular-nums; }
 .speed b, .stage-distance b { font-size: clamp(23px, 3.3vw, 42px); line-height: 1; letter-spacing: -.075em; }
@@ -89,6 +98,7 @@ select.view-button { width: auto; cursor: pointer; }
 .cue-active span { color: #354047; }
 .stage:fullscreen { height: 100%; }
 .stage:fullscreen .hud, .stage:fullscreen .view-bottom { left: 24px; right: 24px; }
+.stage:fullscreen .skier-side-view { right: 24px; }
 .gl-error { position: absolute; z-index: 3; max-width: 260px; top: 56px; left: 14px; background: #0e202bef; border-radius: 6px; padding: 8px 11px; font-size: 12px; }
 .course-strip { display: flex; align-items: center; border-top: 1px solid #293b45; padding: 10px 16px; height: 58px; }
 .profile-copy { flex: 0 0 102px; }
@@ -188,6 +198,7 @@ kbd { display: inline-flex; justify-content: center; align-items: center; min-wi
   .session-stats { align-items: start; margin-top: 3px; }
   .stage { height: 300px; }
   .hud, .view-bottom { left: 8px; right: 8px; }
+  .skier-side-view { right: 8px; }
   .cue { padding: 7px 6px; }
   .cue strong { font-size: 12px; }
   .cue span { font-size: 10px; }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { setCameraProjection, setCameraTargets } from './jump-camera.mjs';
+import { createSkierSideView } from './skier-side-view.mjs';
 import { createSkierJoints, positionSkierJoints, setSkiDirection } from './skier-pose.mjs';
 import { createBodyContact, createSkiContact, createSnowClearance } from './snow-clearance.mjs';
 
@@ -225,7 +226,7 @@ function createCourse(group, hill, track) {
     x => track.landing.topAt(x) + paintOffset, undefined, columns);
 }
 
-export function createSkier(scene) {
+export function createSkier(scene, drawSideView) {
   const root = new THREE.Group();
   scene.add(root);
   const skis = [-0.22, 0.22].map((side, index) => {
@@ -261,6 +262,7 @@ export function createSkier(scene) {
   }));
   const legs = segments(legGeometry, 'thigh', 'shin');
   const arms = segments(armGeometry, 'upper-arm', 'forearm');
+  const sideViewParts = { upper, head, skis, legs, arms };
   for (const part of [torso, helmetMesh, mask, ...arms.flat(), ...legs.flat()]) part.layers.set(skierBodyLayer);
   const core = 0;
   const supports = [[upper, head], ...skis.map(ski => [ski])];
@@ -349,11 +351,14 @@ export function createSkier(scene) {
       if (track && jointBlend) skiContact[index](pitchOrigin, track, jointBlend);
     }
     clearSnow(track, jointBlend);
-    if (eyes) head.localToWorld(eyes.set(0.13, 0.02, 0));
+    if (eyes) {
+      head.localToWorld(eyes.set(0.13, 0.02, 0));
+      return drawSideView?.(sideViewParts, root.position, track?.landing, motion);
+    }
   };
 }
 
-export function createSlopeView(container) {
+export function createSlopeView(container, sideViewPanel) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -369,7 +374,8 @@ export function createSlopeView(container) {
   scene.add(sunshine);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.36, 2000);
   camera.layers.enable(skierBodyLayer);
-  const placeSkier = createSkier(scene);
+  const drawSideView = createSkierSideView(sideViewPanel);
+  const placeSkier = createSkier(scene, drawSideView);
   const eyes = new THREE.Vector3();
   const target = new THREE.Vector3();
   const nextCamera = new THREE.Vector3();
@@ -409,9 +415,10 @@ export function createSlopeView(container) {
   function render(run, alpha, mode, delta) {
     const firstPerson = mode === 'first-person';
     const changedMode = mode !== previousMode;
-    placeSkier(run.state, run.previous, alpha, track, firstPerson ? eyes : undefined);
+    const skiClearance = placeSkier(run.state, run.previous, alpha, track, firstPerson ? eyes : undefined);
     setCameraTargets(mode, run, course.geometry, track, eyes, alpha, nextCamera, nextTarget);
     if (changedMode) {
+      if (drawSideView) sideViewPanel.hidden = !firstPerson;
       if (firstPerson) camera.layers.disable(skierBodyLayer);
       else camera.layers.enable(skierBodyLayer);
       setCameraProjection(camera, mode);
@@ -423,6 +430,7 @@ export function createSlopeView(container) {
     previousMode = mode;
     camera.lookAt(target);
     renderer.render(scene, camera);
+    return skiClearance;
   }
 
   return { setHill, render, setLoop: callback => renderer.setAnimationLoop(callback) };

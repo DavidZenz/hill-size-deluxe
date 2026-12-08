@@ -53,12 +53,16 @@
                 <button class="view-button fullscreen" id="fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button>
               </div>
             </div>
+            <div class="skier-side-view" id="skier-side-view" hidden>
+              <div><span>Torso to ski</span><strong>—</strong></div>
+              <canvas width="320" height="192" role="img" aria-label="Right-side view of the jumper and nearby snow"></canvas>
+            </div>
             <div class="view-bottom">
               <div class="speed"><b id="speed-value">0</b><small>KM/H</small></div>
               <p class="cue" id="cue" aria-live="polite">
                 <strong>At the gate</strong><span>Start your jump</span><span id="cup-target"></span>
               </p>
-              <div class="stage-distance"><b id="live-distance">—</b><small>METERS</small></div>
+              <div class="stage-distance"><b id="live-distance">—</b><small id="distance-label">METERS</small></div>
             </div>
             <div class="touch-controls" aria-label="Touch controls">
               <div>

@@ -51,7 +51,7 @@ function liftAtLip(crossings, x, y, lip, clearanceHeight) {
   return lift;
 }
 
-function forEachTrackKnot(fromX, toX, sections, visit) {
+export function forEachTrackKnot(fromX, toX, sections, visit) {
   if (fromX === toX) return;
   const minX = Math.min(fromX, toX), maxX = Math.max(fromX, toX);
   for (const section of sections) {
