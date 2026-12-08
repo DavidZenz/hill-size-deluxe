@@ -2,7 +2,7 @@ import { attachBrowserMouse, tickHz } from '../analysis/fixed-tick-input.mjs';
 import { hills, defaultHill } from './hills.mjs';
 import { createLiveJumpInput } from './live-jump-input.mjs';
 import {
-  createCupRun, createPracticeRun, createRun, demoInput, gateSignal, readReplay, replayInput, resultPresentation, timingCue,
+  createCupRun, createPracticeRun, createRun, demoInput, gateSignal, gateTick, readReplay, replayInput, resultPresentation, timingCue,
 } from './simulation.mjs';
 import { createSlopeView } from './slope-view.mjs';
 import { createCupView } from './cup-view.mjs';
@@ -508,25 +508,33 @@ function frame(timestamp) {
   drawProfile();
   const cue = timingCue(run, hill);
   const mode = session?.mode;
+  const watchingOpponent = Boolean(session?.cupTurn?.cpu);
+  const awaitingGateStart = session?.input && !watchingOpponent && run.phase === 'ready';
+  const gateOpening = awaitingGateStart && run.state.tick < gateTick - 1;
+  const phaseLabel = gateOpening ? 'Gate opening' : cue.label;
   elements['pause-jump'].hidden = !session || session.ended;
   write(elements['phase-label'], session?.pausedAt != null ? 'Paused' : mode === 'demo' && !session.ended
     ? 'Demo' : mode === 'replay' && !session.ended ? 'Replay' : session?.cupTurn && !session.ended
-      ? session.cupTurn.name : cue.label);
+      ? session.cupTurn.name : phaseLabel);
   const light = session && !session.ended ? gateSignal(run.state) : '';
   if (elements['gate-light'].dataset.signal !== light) elements['gate-light'].dataset.signal = light;
   const seconds = run.state.gateSeconds;
   const showCountdown = Boolean(light) && seconds > 0 && seconds < 16;
   elements['gate-seconds'].hidden = !showCountdown;
   if (showCountdown) write(elements['gate-seconds'], `${seconds} s`);
-  write(elements['profile-status'], cue.label);
-  write(cueTitle, cue.label);
-  const watchingOpponent = Boolean(session?.cupTurn?.cpu);
-  const awaitingGateStart = session?.input && !watchingOpponent && run.phase === 'ready';
+  write(elements['profile-status'], phaseLabel);
+  write(cueTitle, phaseLabel);
   const target = run.phase === 'ready' && run.state.tick > 1 ? session?.cupTurn?.target : null;
   write(elements['cup-target'], target ? `To tie the lead · ${target.points.toFixed(1)} pts (≈${target.meters} m)` : '');
-  write(cueHelp, awaitingGateStart ? 'Press Z or the left mouse button to leave the gate'
-    : session?.input && run.canDismissResult ? 'Press either jump control or choose Continue'
-    : !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '');
+  let action = !watchingOpponent && guide.checked && !(mode === 'replay' && run.phase === 'gate-timeout') ? cue.action : '';
+  if (session?.input && run.canDismissResult) action = 'Press either jump control or choose Continue';
+  if (awaitingGateStart) {
+    if (gateOpening) action = '';
+    else if (coarsePointer.matches) action = 'Tap Z to leave the gate';
+    else if (document.pointerLockElement === elements.scene) action = 'Left-click to leave the gate';
+    else action = 'Press Z or choose Use mouse';
+  }
+  write(cueHelp, action);
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
   write(elements['speed-value'], Math.round(run.state.motion.speed * 3.6).toString());
   if (skiClearance !== undefined) {
