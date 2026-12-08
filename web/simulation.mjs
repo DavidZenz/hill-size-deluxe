@@ -253,15 +253,15 @@ export function resultPresentation(result, lastJudgeTick, displayTick) {
   return { marks, showPoints: displayTick >= lastJudgeTick + 50 };
 }
 
-export function timingCue(run, hill) {
+export function timingCue(run, hill, leftKey = 'Z') {
   const { state, phase } = run;
   const { x, height, speed, velocityX, velocityDown, surfaceAngle } = state.motion;
   if (phase === 'ready') return { label: 'Ready at the gate', action: 'Start your jump' };
   if (phase === 'inrun') {
     if (state.phase >= 4) return { label: 'Takeoff', action: 'Hold both controls through the lip' };
     const seconds = (hill.geometry.takeoffX - x) / Math.max(1, speed * Math.cos(surfaceAngle));
-    if (state.phase === 3 && seconds <= 0.22) return { label: 'Takeoff now', action: 'Press Z + X together', highlight: true };
-    if (state.phase === 3 && seconds <= 0.65) return { label: 'Approaching the lip', action: 'Get ready to press Z + X' };
+    if (state.phase === 3 && seconds <= 0.22) return { label: 'Takeoff now', action: `Press ${leftKey} + X together`, highlight: true };
+    if (state.phase === 3 && seconds <= 0.65) return { label: 'Approaching the lip', action: `Get ready to press ${leftKey} + X` };
     return { label: 'Inrun', action: 'Wait for the takeoff cue' };
   }
   if (phase === 'flight') {
@@ -269,7 +269,7 @@ export function timingCue(run, hill) {
     if (state.phase >= 8) return { label: 'Landing', action: 'Hold your landing position' };
     const closure = velocityDown + velocityX * hill.geometry.surfaceSlope(x);
     const seconds = (height - hill.geometry.surfaceHeight(x)) / Math.max(0.1, closure);
-    if (closure > 0 && seconds < 0.37) return { label: 'Land now', action: 'Press Z or X for a telemark', highlight: true };
+    if (closure > 0 && seconds < 0.37) return { label: 'Land now', action: `Press ${leftKey} or X for a telemark`, highlight: true };
     if (closure > 0 && seconds < 0.75) return { label: 'Flight', action: 'Get ready to land' };
     if (state.pose > practicePose + 0.09) return { label: 'Flight', action: 'Tap ↓ or move the mouse down' };
     if (state.pose < practicePose - 0.09) return { label: 'Flight', action: 'Tap ↑ or move the mouse up' };

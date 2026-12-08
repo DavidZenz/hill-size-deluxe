@@ -17,6 +17,8 @@ Choose **Watch demo** to see the timing on your current hill. In **Practice**, l
 3. In the air, make small pitch adjustments with **↑** and **↓**.
 4. Just before touchdown, press **Z** or **X** for a telemark, or both for a two-footed landing. Check your distance and the five judges’ marks after you land.
 
+On a German QWERTZ keyboard, use **Y** for the left ski control.
+
 **Mouse.** Select **Use mouse** after starting a jump. Left-click to leave the gate, hold both buttons at takeoff, and move the mouse up or down to steer. Use one button or both to land, and press **Esc** to release the pointer.
 
 **Touchscreen.** Use the on-screen **Z**, **X**, and arrow buttons. Hold **Z** and **X** with two fingers at takeoff.

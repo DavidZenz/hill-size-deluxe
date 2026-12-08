@@ -32,7 +32,7 @@ const pauseDialog = elements['pause-dialog'];
 const inputs = { keyboard: 0, mouse: 0, touch: 0 };
 const pitchInputs = { keyboard: 0, touch: 0 };
 const touchPointers = new Map();
-const inputButtons = new Map([['z', 1], ['x', 2]]);
+const inputButtons = new Map([['KeyZ', 1], ['KeyX', 2]]);
 const pitchButtons = new Map([['ArrowUp', 1], ['ArrowDown', 2]]);
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 const coarsePointer = window.matchMedia('(pointer: coarse)');
@@ -175,7 +175,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 function keyboard(event, pressed) {
-  const action = inputButtons.get(event.key.toLowerCase());
+  const action = inputButtons.get(event.code);
   if (action) heldKeyboard = pressed ? heldKeyboard | action : heldKeyboard & ~action;
   const direction = pitchButtons.get(event.key);
   const editing = controlDialog.open || replayDialog.open || cupDialog.open || event.target.closest?.('input, select, textarea');
@@ -506,7 +506,8 @@ function frame(timestamp) {
   const alpha = advance(timestamp);
   const skiClearance = view?.render(run, alpha, cameraSelect.value, delta);
   drawProfile();
-  const cue = timingCue(run, hill);
+  const leftKey = coarsePointer.matches ? 'Z' : 'Z/Y';
+  const cue = timingCue(run, hill, leftKey);
   const mode = session?.mode;
   const watchingOpponent = Boolean(session?.cupTurn?.cpu);
   const awaitingGateStart = session?.input && !watchingOpponent && run.phase === 'ready';
@@ -532,7 +533,7 @@ function frame(timestamp) {
     if (gateOpening) action = '';
     else if (coarsePointer.matches) action = 'Tap Z to leave the gate';
     else if (document.pointerLockElement === elements.scene) action = 'Left-click to leave the gate';
-    else action = 'Press Z or choose Use mouse';
+    else action = `Press ${leftKey} or choose Use mouse`;
   }
   write(cueHelp, action);
   elements.cue.classList.toggle('cue-active', guide.checked && Boolean(cue.highlight));
